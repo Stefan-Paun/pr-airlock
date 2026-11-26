@@ -2,7 +2,7 @@
 
 **A gate for incoming pull requests.** Schleuse reads a PR as *data* through the GitHub API, never checks it out and never runs it, and blocks the way repository-poisoning campaigns like **PolinRider** smuggle code into popular projects.
 
-In 2026 a DPRK-attributed campaign appended obfuscated JavaScript to the end of ordinary config files (`postcss.config.mjs`, `tailwind.config.js`, `eslint.config.mjs`, `next.config.mjs`), hidden behind 500 to 2 000 spaces so it sits off-screen in any diff viewer, shipped loaders disguised as `fa-solid-400.woff2`, and used `.vscode/tasks.json` to run on folder open. Thousands of repositories were infected, and maintainers of large projects (shadcn/ui, NestJS, Prisma, Apache Superset, neutralino) received pull requests carrying the payload inside otherwise plausible changes. Several of them wrote their own grep workflows. Schleuse is that workflow, packaged, dependency-free, and built on *structure* rather than on markers the attacker has already rotated twice.
+In 2026 a DPRK-attributed campaign appended obfuscated JavaScript to the end of ordinary config files (`postcss.config.mjs`, `tailwind.config.js`, `eslint.config.mjs`, `next.config.mjs`), hidden behind 500 to 2 000 spaces so it sits off-screen in any diff viewer, shipped loaders disguised as `fa-solid-400.woff2`, and used `.vscode/tasks.json` to run on folder open. Thousands of repositories were infected, and maintainers of large projects (shadcn/ui, NestJS, Prisma, Apache Superset, neutralino) received pull requests carrying the payload inside otherwise plausible changes. Several of them wrote their own grep workflows. Schleuse is that workflow, packaged and dependency-free. It recognises the attacks mainly by their *shape* (code after long whitespace padding, fonts that are really text, tasks that run on folder open) and additionally by known markers from published reports (`marker/*`), which the attacker has already rotated twice.
 
 > Schleuse (German: *lock*, as in a canal lock) lets a PR through only after it has been looked at.
 
@@ -19,7 +19,7 @@ jobs:
   gate:
     runs-on: ubuntu-latest
     steps:
-      - uses: Stefan-Paun/schleuse@v1
+      - uses: Stefan-Paun/pr-airlock@v1
         with:
           comment: true       # one sticky comment with the findings, updated on every push
 ```
@@ -126,6 +126,8 @@ What this does not stop: an exception is trusted once a maintainer has merged it
 | latest merged PRs of next.js, tailwindcss, shadcn/ui, NestJS, Prisma | 15 | clean |
 | merged PRs whose title names `postcss.config.mjs`, `tailwind.config` or `eslint.config.mjs` | 10 | clean |
 | merged PRs adding `.woff2` fonts | 6 | clean |
+
+The three attack PRs were known while the rules were built (the padding thresholds of `anhang/fuellung` were measured on real PolinRider PRs, see above). The first row therefore shows that the rules catch the cases they were tuned on; it is not a detection rate, and new variants are untested. The 31 merged PRs are a sample check for false alarms.
 
 ## What it does not do
 
