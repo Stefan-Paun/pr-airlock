@@ -30,7 +30,7 @@ test('Code-Datei am Größenlimit → block, weil das Ende ungeprüft bleibt; Bi
   assert.equal(u?.stufe, 'block');
   assert.match(u.warum, /the end was not checked/);
   const font = { filename: 'a.woff2', status: 'added', additions: 0, sha: 'b'.repeat(40) };
-  const r2 = await pruefeDateien([font], { ladeBytes: async (d, max) => Buffer.concat([Buffer.from('774f4632', 'hex'), Buffer.alloc(max, 1)]).subarray(0, max) });
+  const r2 = await pruefeDateien([font], { ladeBytes: async (d, max) => Buffer.concat([Buffer.from('774f46320001000000015ff0', 'hex'), Buffer.alloc(max, 1)]).subarray(0, max) });
   assert.deepEqual(r2.befunde, []);
 });
 

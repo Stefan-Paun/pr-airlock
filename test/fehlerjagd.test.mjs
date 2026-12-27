@@ -143,3 +143,30 @@ test('appended/padding: ein zweiter, längerer Weißraum-Lauf verdeckt den erste
   const tabelle = 'a: 1,' + fuellung(130) + '// fetch(x)' + fuellung(210) + '// b';
   assert.deepEqual((await pruefeDateien([datei('src/t.js', [tabelle])])).befunde, []);
 });
+
+// ---------------------------------------------------------------- Tarnung: druckbare Signatur am Anfang einer Textdatei
+
+test('disguise/magic-bytes: Text oder kaputter Kopf hinter einer druckbaren Signatur → block, echte Köpfe → nichts', async () => {
+  const MB = 'disguise/magic-bytes';
+  const stufe = async (pfad, bytes) => finde(await pruefeDateien([{ filename: pfad, status: 'added', additions: 0, deletions: 0, sha: 'a'.repeat(40) }], { ladeBytes: async () => Buffer.from(bytes) }), MB)?.stufe;
+  const rest = "=0;console.log('platzhalter');\n".repeat(20);
+  for (const [pfad, kopf] of [['a.woff2', 'wOF2'], ['a.woff', 'wOFF'], ['a.ttf', 'true'], ['a.otf', 'OTTO'], ['a.llf', 'wOF2'], ['a.gif', 'GIF89a'], ['a.gif', 'GIF87a'], ['a.mp3', 'ID3']]) {
+    assert.equal(await stufe(pfad, kopf + rest), 'block', `${pfad} ${kopf}`);
+  }
+  // Ein NUL-Byte in einem Kommentar macht aus Text keine Schrift: Hinter der Signatur muss der Aufbau stimmen.
+  for (const [pfad, kopf] of [['a.woff2', 'wOF2'], ['a.woff2', 'wOF2OTTO'], ['a.woff', 'wOFF'], ['a.ttf', 'true'], ['a.otf', 'OTTO']]) {
+    assert.equal(await stufe(pfad, `${kopf}=0;/*\0*/${rest}`), 'block', `${pfad} ${kopf} mit NUL`);
+  }
+  const hex = (h) => Buffer.concat([Buffer.from(h, 'hex'), Buffer.alloc(40)]);
+  for (const [pfad, kopf] of [['a.woff2', '774f46320001000000015ff000130000'], ['a.woff2', '774f46324f54544f00015ff000130000'], ['a.woff', '774f46460001000000015ff000130000'], ['a.ttf', '74727565000c008000030040'], ['a.ttf', '00010000000c008000030040'], ['a.otf', '4f54544f000c008000030040'], ['a.gif', '4749463839612c012c01f70000']]) {
+    assert.equal(await stufe(pfad, hex(kopf)), undefined, `${pfad} ${kopf}`);
+  }
+  assert.equal(await stufe('a.pdf', '%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n'), undefined, 'PDF darf reiner Text sein');
+});
+
+test('disguise/magic-bytes: .eot wird geprüft (Kennung an Byte 34)', async () => {
+  const eot = Buffer.alloc(80); eot.writeUInt32LE(80, 0); eot.write('LP', 34, 'latin1');
+  const pruefe = async (bytes) => finde(await pruefeDateien([{ filename: 'fa-solid-900.eot', status: 'added', additions: 0, deletions: 0, sha: 'a'.repeat(40) }], { ladeBytes: async () => bytes }), 'disguise/magic-bytes');
+  assert.equal(await pruefe(eot), undefined);
+  assert.equal((await pruefe(Buffer.from("console.log('platzhalter');\n".repeat(5))))?.stufe, 'block');
+});
