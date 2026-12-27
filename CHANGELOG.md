@@ -11,13 +11,14 @@
 - `diff`, `scan` and `--base` no longer let git fetch missing objects. Before, a repository whose `.git/config` marked it as a partial clone could make git start a program named there. That needs a `.git` folder from someone else (an archive, a shared folder); a normal `git clone` does not copy `.git/config`.
 - A prepared file can no longer abort the whole check (exit code 2, no report). If a rule stops with an error on one file, that file is a `check/incomplete` block and all other findings stay in the report.
 - `files` names a file by its path from the repository root, always with `/`. Before, rules for certain paths (`.vscode/tasks.json`, workflows, agent hooks) did not match when it was called from a subfolder, or on Windows. Outside a git repository a note says that names count from the current folder. (Windows paths are covered by unit tests; nothing was run on Windows.)
+- Files without a diff whose type no rule reads whole (`.go`, `.css`, `Makefile`, `.exe`, …) are always named in a note. Before, a file that git or GitHub treats as binary was skipped without a word. A `package.json` without a diff is always reported as `check/incomplete`.
 
 ## 1.1.0
 
 ### Upgrading from 1.0.0
 - **Rule ids and output are English now** (for example `tarnung/magic-bytes` → `disguise/magic-bytes`), and so are the field names of `--json`. If you filter code scanning alerts by rule id or read the JSON, switch to the new names; the README has a table.
 - There are more rules, and some checks are stricter. A PR that passed with 1.0.0 can now be reported or blocked.
-- A truncated file list is now `block`: if not every file could be checked, the gate stays closed.
+- A truncated file list is now `block`: if GitHub returns fewer files than the PR has, the gate stays closed.
 - Public repositories: since 2 December 2026 GitHub blocks `pull_request_target` by default. The README describes the event policy it needs and an alternative with `pull_request`.
 
 ### Added

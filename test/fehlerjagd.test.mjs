@@ -279,3 +279,48 @@ test('files: der aktuelle Ordner entscheidet nicht mit, es zählt der Pfad ab de
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+// ---------------------------------------------------------------- Andere Dateien ohne Diff: nie ganz still
+
+test('Datei ohne Diff, die keine Regel ganz liest: ein Hinweis mit Namen, auch bei additions = 0', async () => {
+  const namen = ['main.go', 'Makefile', 'styles.css', 'logo.svg', 'tool.exe', '.gitignore'];
+  for (const additions of [0, 5000]) {
+    const r = await pruefeDateien(namen.map((n) => ohneDiff(n, { status: 'modified', additions, changes: additions })));
+    assert.deepEqual(r.befunde, []);
+    assert.equal(r.hinweise.length, 1, 'gesammelt, nicht einer je Datei');
+    assert.match(r.hinweise[0], /^6 file\(s\) .*not checked/);
+    for (const n of namen) assert.ok(r.hinweise[0].includes(n), n);
+  }
+  const viele = await pruefeDateien(Array.from({ length: 50 }, (_, i) => ohneDiff(`a${i}.exe`)));
+  assert.match(viele.hinweise[0], /^50 file\(s\) .* and 40 more$/);
+  // Nichts zu melden: nur umbenannt, gelöscht, leer angelegt (dafür gibt es auch keinen Diff).
+  const still = await pruefeDateien([ohneDiff('a.go', { status: 'renamed', previous_filename: 'b.go' }), ohneDiff('c.go', { status: 'removed' }),
+    ohneDiff('.gitkeep', { sha: 'e69de29bb2d1d6434b8b29ae775ad8c2e48c5391' })]);
+  assert.deepEqual(still.hinweise, []);
+});
+
+test('package.json ohne Diff und ohne Zeilenzahlen: Lieferkette gilt als nicht geprüft, reines Umbenennen nicht', async () => {
+  const lade = mitInhalt('{"name":"a"}');
+  const b = finde(await pruefeDateien([ohneDiff('package.json', { status: 'modified' })], lade), 'check/incomplete');
+  assert.equal(b?.stufe, 'warn');
+  assert.match(b.warum, /dependencies not compared/);
+  assert.equal(finde(await pruefeDateien([ohneDiff('b/package.json', { status: 'renamed', previous_filename: 'a/package.json' })], lade), 'check/incomplete'), undefined);
+});
+
+test('Binär gewertete und übergroße Textdatei über echtes git: diff und scan sagen, dass sie nicht geprüft wurde', async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'schleuse-t-'));
+  const env = { ...gitUmgebung(), GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.invalid', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.invalid' };
+  const g = (...args) => execFileSync('git', args, { cwd: dir, env, stdio: ['ignore', 'pipe', 'pipe'] });
+  try {
+    g('init', '-q', '-b', 'main');
+    writeFileSync(path.join(dir, 'a.txt'), '1\n'); g('add', '-A'); g('commit', '-q', '-m', 'a');
+    writeFileSync(path.join(dir, 'Makefile'), 'all:\n\techo \0\n'); writeFileSync(path.join(dir, 'big.css'), 'a{b:c}\n'.repeat(160000)); writeFileSync(path.join(dir, '.gitkeep'), '');
+    g('add', '-A'); g('commit', '-q', '-m', 'b');
+    for (const r of [await pruefeDiff(dir, 'HEAD~1..HEAD'), await pruefeScan(dir)]) {
+      const h = r.meta.hinweise.filter((x) => /not checked/.test(x));
+      assert.equal(h.length, 1);
+      assert.match(h[0], /^2 file\(s\)/);
+      assert.ok(h[0].includes('Makefile') && h[0].includes('big.css'));
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
