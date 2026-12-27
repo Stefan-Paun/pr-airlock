@@ -10,6 +10,7 @@
 - `disguise/magic-bytes` no longer trusts the signature alone: `wOF2`, `wOFF`, `true`, `OTTO` and `GIF89a` are printable, so a script could start with them. `.eot` files are checked too.
 - `diff`, `scan` and `--base` no longer let git fetch missing objects. Before, a repository whose `.git/config` marked it as a partial clone could make git start a program named there. That needs a `.git` folder from someone else (an archive, a shared folder); a normal `git clone` does not copy `.git/config`.
 - A prepared file can no longer abort the whole check (exit code 2, no report). If a rule stops with an error on one file, that file is a `check/incomplete` block and all other findings stay in the report.
+- `files` names a file by its path from the repository root, always with `/`. Before, rules for certain paths (`.vscode/tasks.json`, workflows, agent hooks) did not match when it was called from a subfolder, or on Windows. Outside a git repository a note says that names count from the current folder. (Windows paths are covered by unit tests; nothing was run on Windows.)
 
 ## 1.1.0
 

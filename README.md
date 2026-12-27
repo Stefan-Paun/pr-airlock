@@ -99,6 +99,8 @@ node ~/pr-airlock/bin/schleuse.mjs files postcss.config.mjs public/fonts/icons.w
 node ~/pr-airlock/bin/schleuse.mjs pr owner/repo#1 --md report.md --sarif report.sarif --fail-on warn
 ```
 
+`files` names each file by its path from the root of the repository you are in, so it does not matter from which subfolder you call it. Outside a git repository call it from the top folder of the project; a note reminds you. Windows is not tested.
+
 `--help` lists all commands. It writes `schleuse` for `node <clone>/bin/schleuse.mjs`.
 
 Exit codes: 0 clean or below threshold, 1 findings at or above `--fail-on`, 2 usage or API error.

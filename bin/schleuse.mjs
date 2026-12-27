@@ -5,7 +5,7 @@ import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { githubToken, client, parsePrRef } from '../lib/github.mjs';
 import { pruefePr, pruefeLokal } from '../lib/pruefung.mjs';
-import { pruefeDiff, pruefeScan, repoPfad } from '../lib/lokal.mjs';
+import { pruefeDiff, pruefeScan, repoPfad, repoWurzel, pfadAb } from '../lib/lokal.mjs';
 import { toConsole } from '../lib/bericht/konsole.mjs';
 import { toMarkdown } from '../lib/bericht/markdown.mjs';
 import { toSarif } from '../lib/bericht/sarif.mjs';
@@ -139,10 +139,13 @@ async function main() {
     ergebnis = await pruefeScan(repoPfad(o.ziel[0]), { log, basis: o.base, eingaben });
   } else {
     const dateien = [];
-    for (const p of o.ziel) dateien.push({ pfad: path.relative(process.cwd(), p) || p, bytes: await readFile(p) });
+    const wurzel = repoWurzel(process.cwd());
+    for (const p of o.ziel) dateien.push({ pfad: pfadAb(wurzel ?? process.cwd(), path.resolve(p)), bytes: await readFile(p) });
     // Konfiguration nur mit --base, und dann vom Merge-Base, nie aus dem Arbeitsstand.
     const basisText = o.base ? (await konfigAusMergeBase(o.base)).text : undefined;
     ergebnis = await pruefeLokal(dateien, { basisText, eingaben });
+    // meta.hinweise ist dieselbe Liste, die auch die Berichte lesen.
+    if (!wurzel) ergebnis.meta.hinweise.push('This folder is not inside a git repository, so file names count from here. Rules for certain paths (.vscode/tasks.json, .github/workflows/, ...) only match if you call this from the top folder of the project.');
   }
   await schreibeBerichte(o, ergebnis);
   console.log(toConsole(ergebnis));

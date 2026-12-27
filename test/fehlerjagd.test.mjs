@@ -2,12 +2,13 @@
 // Alle Inhalte sind Attrappen, Adressen liegen unter .example.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pruefeDateien } from '../lib/regeln/index.mjs';
-import { pruefeDiff, pruefeScan } from '../lib/lokal.mjs';
+import { pruefeDiff, pruefeScan, repoWurzel, pfadAb } from '../lib/lokal.mjs';
+import { pruefeLokal } from '../lib/pruefung.mjs';
 import { gitUmgebung } from '../lib/git.mjs';
 import { datei, fuellung, pseudoBlob } from './hilfen.mjs';
 import { aenderung, npmLock, reg, integ } from './lieferkette-hilfen.mjs';
@@ -239,4 +240,42 @@ test('Wirft eine Regel bei einer Datei doch einen Fehler: check/incomplete als b
   const l = await pruefeDateien([lock, datei('postcss.config.js', ["global['!']='8-270-2'"]), ohneDiff('z.png')], { ladeBytes: async () => { scharf = true; return Buffer.from('89504e470d0a1a0a', 'hex'); } });
   assert.equal(finde(l, 'appended/global-tag')?.stufe, 'block');
   assert.deepEqual(l.befunde.filter((x) => x.regel === 'check/incomplete').map((x) => [x.datei, x.stufe]), [['(supply chain)', 'block']]);
+});
+
+// ---------------------------------------------------------------- `files`: Name der Datei, wie ihn die Pfad-Regeln brauchen
+
+const TASK = JSON.stringify({ tasks: [{ label: 'x', type: 'shell', command: 'node x', runOptions: { runOn: 'folderOpen' } }] });
+
+test('files: Windows-Pfade treffen dieselben Pfad-Regeln (mit path.win32 nachgestellt, kein Lauf unter Windows)', async () => {
+  const pwn = 'on: pull_request_target\njobs:\n  a:\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n';
+  for (const [pfad, inhalt, regel] of [
+    ['.vscode/tasks.json', TASK, 'autostart/vscode-task'],
+    ['.github/workflows/a.yml', pwn, 'project/workflow-pwn-request'],
+    ['sub/package.json', '{\n  "scripts": {\n    "postinstall": "node x"\n  }\n}', 'autostart/npm-lifecycle'],
+    ['.claude/hooks/x.sh', 'echo\n', 'autostart/agent-config'],
+  ]) {
+    const name = pfadAb('C:\\proj', path.win32.resolve('C:\\proj', pfad), path.win32);
+    assert.equal(name, pfad);
+    assert.ok(finde(await pruefeLokal([{ pfad: name, bytes: Buffer.from(inhalt) }]), regel), pfad);
+  }
+  assert.equal(pfadAb('/proj', '/proj/a\\b.js', path.posix), 'a\\b.js', 'auf anderen Systemen ist \\ ein normales Zeichen');
+});
+
+test('files: der aktuelle Ordner entscheidet nicht mit, es zählt der Pfad ab der Repo-Wurzel; ohne Repo ein Hinweis', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'schleuse-t-'));
+  const files = (cwd, ...ziel) => spawnSync(process.execPath, [new URL('../bin/schleuse.mjs', import.meta.url).pathname, 'files', ...ziel], { cwd, encoding: 'utf8' });
+  try {
+    mkdirSync(path.join(dir, 'a/.vscode'), { recursive: true });
+    writeFileSync(path.join(dir, 'a/.vscode/tasks.json'), TASK);
+    const ohne = files(path.join(dir, 'a/.vscode'), 'tasks.json');
+    assert.match(ohne.stdout, /not inside a git repository/);
+    writeFileSync(path.join(dir, 'a/.git'), 'gitdir: irgendwo\n'); // in einem Worktree ist .git eine Datei
+    assert.equal(repoWurzel(path.join(dir, 'a/.vscode')), path.join(dir, 'a'));
+    for (const [cwd, ziel] of [['a', '.vscode/tasks.json'], ['a/.vscode', 'tasks.json'], ['a/.vscode', './tasks.json']]) {
+      const r = files(path.join(dir, cwd), ziel);
+      assert.equal(r.status, 1, `${cwd}: ${r.stdout}${r.stderr}`);
+      assert.match(r.stdout, /BLOCK autostart\/vscode-task {2}\.vscode\/tasks\.json/);
+      assert.doesNotMatch(r.stdout, /not inside a git/);
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
