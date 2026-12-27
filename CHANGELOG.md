@@ -33,6 +33,7 @@
 - Two files whose names differ only in invisible characters (or only after 300 characters) no longer share one finding. Before, an exception for the clean name could hide the finding of the other file. Excerpts and reasons lose bidi characters too, as the README said; before, only file names did.
 - A family in `rules` now raises protected rules as well: `"disguise/*": "block"` also lifts the warnings of `disguise/magic-bytes`. Before, they stayed at warn without a word. Lowering them is still impossible, and taking such a line out is listed as a loosening in `config/changed`.
 - `diff` and `scan` say when they leave out a submodule, as the README said. Before, submodules were skipped without a word.
+- `diff` and `scan` say what to do in a shallow or partial clone. Before, the messages were `git merge-base failed: exit code 1` and `Unexpected git output (ls-tree)`.
 
 ## 1.1.0
 

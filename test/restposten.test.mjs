@@ -89,3 +89,33 @@ test('diff und scan nennen Submodule, die sie nicht lesen', async () => {
     assert.equal(cli(d, ['diff', 'HEAD~1..HEAD']).status, 0);
   });
 });
+
+test('Flacher und partieller Klon: Die Meldung nennt den Befehl, der hilft, und er hilft', async () => {
+  await mitOrdner(async (d) => {
+    const quelle = path.join(d, 'quelle');
+    g(d, 'init', '-q', '-b', 'main', quelle);
+    g(quelle, 'config', 'uploadpack.allowFilter', 'true'); g(quelle, 'config', 'uploadpack.allowAnySHA1InWant', 'true');
+    const commit = (name, inhalt) => { writeFileSync(path.join(quelle, name), inhalt); g(quelle, 'add', name); g(quelle, 'commit', '-qm', name); };
+    commit('a.js', '1\n'); commit('a.js', '2\n');
+    g(quelle, 'checkout', '-q', '-b', 'pr'); commit('b.js', '3\n');
+    g(quelle, 'checkout', '-q', 'main'); commit('a.js', '4\n');
+
+    const flach = path.join(d, 'flach');
+    g(d, 'clone', '-q', '--depth', '1', '--no-single-branch', `file://${quelle}`, flach);
+    const vorher = cli(flach, ['diff', '--base', 'origin/main', 'origin/pr']);
+    assert.equal(vorher.status, 2);
+    assert.match(vorher.stderr, /No common ancestor found\. .*git fetch --unshallow/);
+    g(flach, 'fetch', '-q', '--unshallow');
+    assert.equal(cli(flach, ['diff', '--base', 'origin/main', 'origin/pr']).status, 0);
+
+    const teil = path.join(d, 'teil');
+    g(d, 'clone', '-q', '--no-checkout', '--filter=blob:none', `file://${quelle}`, teil);
+    for (const args of [['scan', '.'], ['diff', 'HEAD~1..HEAD']]) {
+      const r = cli(teil, args);
+      assert.equal(r.status, 2, args[0]);
+      assert.match(r.stderr, /partial clone.*git fetch --refetch --no-filter/, args[0]);
+    }
+    g(teil, 'fetch', '-q', '--refetch', '--no-filter');
+    for (const args of [['scan', '.'], ['diff', 'HEAD~1..HEAD']]) assert.equal(cli(teil, args).status, 0, args[0]);
+  });
+});
