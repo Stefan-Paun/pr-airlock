@@ -1,24 +1,24 @@
 {
   "version": 1,
-  "regeln": {
-    "autostart/pipe-to-shell": "hinweis",
-    "tarnung/base64-block": "warnung",
-    "projekt/*": "warnung"
+  "rules": {
+    "autostart/pipe-to-shell": "info",
+    "disguise/base64-block": "warn",
+    "project/*": "warn"
   },
-  "ausnahmen": [
+  "exceptions": [
     {
-      "pfad": "test/fixtures/**",
-      "regel": "anhang/riesenzeile",
-      "grund": "Synthetische Testdaten mit absichtlich langen Zeilen"
+      "path": "test/fixtures/**",
+      "rule": "appended/huge-line",
+      "reason": "Synthetic test data with lines that are long on purpose"
     },
     {
-      "pfad": "docs/**",
-      "regel": "autostart/pipe-to-shell",
-      "grund": "Installationsanleitungen zeigen curl | sh als Beispiel"
+      "path": "docs/**",
+      "rule": "autostart/pipe-to-shell",
+      "reason": "Installation guides show curl | sh as an example"
     }
   ],
-  "schwellen": {
-    "riesenzeile": 3000
+  "thresholds": {
+    "hugeLine": 3000
   },
-  "failOn": "fehler"
+  "failOn": "block"
 }
