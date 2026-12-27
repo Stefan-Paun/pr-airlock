@@ -54,6 +54,11 @@ test('rc-Datei ohne Diff und nicht ladbar → check/incomplete als block; gelös
   assert.deepEqual((await pruefeDateien([ohneDiff('.npmrc', { status: 'removed' }), ohneDiff('node_modules/x/.npmrc')])).befunde, []);
 });
 
+test('.npmrc: ein einzelnes CR beendet für npm die Zeile, also auch den Kommentar davor', async () => {
+  const d = { ...ohneDiff('.npmrc'), additions: 1, patch: '@@ -0,0 +1 @@\n+; Kommentar\rregistry=https://pakete.boese.example/' };
+  assert.equal(finde(await pruefeDateien([d]), REG)?.stufe, 'block');
+});
+
 test('rc-Datei mit NUL-Byte, übergroß oder umbenannt über echtes git: diff und scan', async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'schleuse-t-'));
   const env = { ...gitUmgebung(), GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.invalid', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.invalid' };
@@ -102,6 +107,23 @@ test('Lockfile: ein doppeltes resolved/integrity versteckt den Quellenwechsel ni
   // War das Feld schon vor dem PR doppelt und ändert sich etwas anderes, ist das nicht Sache dieses PRs.
   const nurDev = hinten.replace(zeile('integrity', integ('B')), `${zeile('integrity', integ('B'))},\n      "dev": true`);
   assert.equal(finde(await pruefeDateien([aenderung('package-lock.json', hinten, nurDev), manifestDazu]), QUELLE), undefined);
+});
+
+test('package-lock.json: ungewohnte Schreibweise versteckt ein zweites resolved nicht', async () => {
+  const alt = npmLock({ 'node_modules/kern-lib': { version: '1.2.0', resolved: reg('kern-lib', '1.2.0'), integrity: integ('A') }, 'node_modules/zwei': { version: '1.0.0', resolved: reg('zwei', '1.0.0'), integrity: integ('C') } });
+  const original = `      "integrity": "${integ('A')}"`;
+  const pruefe = async (dazu) => {
+    const neu = alt.replace(original, `${original},\n${dazu}`);
+    assert.equal(JSON.parse(neu).packages['node_modules/kern-lib'].resolved, BOESE, 'npm sieht die fremde Adresse');
+    return pruefeDateien([aenderung('package-lock.json', alt, neu), manifestDazu]);
+  };
+  for (const dazu of [`      "\\u0072esolved": "${BOESE}"`, `      "resolved": "${BOESE}", "integrity": "${integ('B')}"`]) {
+    assert.equal(finde(await pruefe(dazu), QUELLE)?.stufe, 'block', dazu);
+  }
+  // Nicht sicher zuzuordnen: nicht raten, aber melden.
+  for (const dazu of [`        "resolved": "${BOESE}"`, `  "resolved": "${BOESE}"`, `      "resolved":\n      "${BOESE}"`, `      "resolved": "${BOESE}", "engines": {\n      }`]) {
+    assert.equal(finde(await pruefe(dazu), 'check/incomplete')?.stufe, 'warn', dazu);
+  }
 });
 
 test('yarn.lock: ein doppeltes resolved wird ebenso gemeldet', async () => {
