@@ -6,15 +6,29 @@ In 2026 a DPRK-attributed campaign appended obfuscated JavaScript to the end of 
 
 > Schleuse (German: *lock*, as in a canal lock) lets a PR through only after it has been looked at.
 
-## Three lines in a workflow
+## Use it as a workflow
+
+> **Public repositories: read this first.** Since 2 December 2026 GitHub [blocks `pull_request_target` by default in public repositories](https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/) unless an Actions event policy allows it. Without that policy the workflow in option A fails with an error and checks nothing. Private and internal repositories are not affected.
+
+| | A: `pull_request_target` + policy | B: `pull_request` |
+|---|---|---|
+| Setup in a public repository | workflow file and an event policy | workflow file only |
+| Workflow file comes from | your default branch | the PR's merge commit, so **the PR can change or remove the check** |
+| Comment on PRs from forks | yes, with `pull-requests: write` | no, the token is read-only; findings are in the job log and summary |
+| PR with a merge conflict | runs | does not run |
+
+The table and the steps below follow GitHub's documentation ([securely using `pull_request_target`](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target), [events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request)). **Neither option has been run live since the change of 2 December 2026.**
+
+### A: `pull_request_target`, allowed by a policy
 
 ```yaml
+# .github/workflows/schleuse.yml (full file: examples/schleuse.yml)
 name: schleuse
 on:
-  pull_request_target:        # runs the base branch's workflow; the PR is only read through the API
+  pull_request_target:        # runs the workflow of your default branch; the PR is only read through the API
 permissions:
   contents: read
-  pull-requests: write        # only for comment: true; drop it otherwise
+  pull-requests: write        # for comment: true; without the comment, change it to read
 jobs:
   gate:
     runs-on: ubuntu-latest
@@ -24,9 +38,26 @@ jobs:
           comment: true       # one sticky comment with the findings, updated on every push
 ```
 
-Make the check required in branch protection and the gate is closed. No checkout step, no `npm install`, no `${{ }}` inside `run:`; a malicious PR cannot edit the check away because `pull_request_target` always runs the workflow as it exists on the base branch.
+Then allow the event for this one file ([GitHub's guide](https://docs.github.com/en/actions/how-tos/administer/control-workflow-execution)):
+
+1. In the repository: **Settings → Actions → Policies**, create a policy.
+2. Target only the workflow file `.github/workflows/schleuse.yml`. The event stays blocked for every other workflow.
+3. Under the event rules, allow `pull_request_target`, and set the policy to active.
+4. Open a test PR and look at the run. **Policy insights**, next to the policies, lists blocked runs. An organisation or enterprise can add restrictions of its own.
+
+GitHub blocks the event because workflows that check out and run PR code with it leak secrets. Schleuse does neither: no checkout step, no `npm install`, no `${{ }}` inside `run:`. Keep it that way and add no other steps to this workflow. Make the check required in branch protection and the gate is closed; the PR cannot edit it away, because the workflow file comes from your default branch.
+
+### B: `pull_request`, without a policy
+
+[`examples/schleuse-pull-request.yml`](examples/schleuse-pull-request.yml) needs no policy and no write access. The rules and the configuration from the base branch are the same, but the gate is weaker: a fork can edit the workflow file in its own PR and turn the check into one that always passes. A required check does not prevent that. Schleuse reports a changed workflow from a fork (`projekt/workflow-aus-fork`, warn) only if it still runs. Treat B as a help for reviewers, and read changes under `.github/` yourself.
+
+### Inputs and outputs
 
 Inputs: `fail-on` (`block`, `warn`, `info`; unset means `failOn` from `.schleuse.json`, else `block`), `comment` (`false`), `sarif` (path; upload with `github/codeql-action/upload-sarif`), `token`. Outputs: `level`, `findings`.
+
+### Which version `@v1` is
+
+The tag `v1` is the state of 1 November 2026. This README describes the current code. Not in `v1`: `.schleuse.json`, the local commands `diff` and `scan`, `selbsttest`, the `lieferkette/*` rules and the lower severity for `tsc --watch` tasks.
 
 ## From the terminal
 
@@ -68,7 +99,7 @@ Same rules, same reports (`--json`, `--md`, `--sarif`, `--fail-on`) and exit cod
 | `marker/*` | block (`marker/blockchain-dead-drop`: warn) | literal indicators from the OpenSourceMalware dossier and later reports: markers of variants 1 to 3, shuffle seeds (only in context), decoder names, XOR keys, TRON/Aptos dead-drop addresses, C2 hosts, `temp_auto_push.bat` including the `GIT_AUTHOR_DATE` variant |
 | `tarnung/magic-bytes` | block / warn | a `.woff2`, `.ttf`, `.png`, `.jpg`, `.webp`, … whose first bytes are not that format. Block when the content is text or looks like JavaScript, warn when it is merely another binary format (a PNG named `.ico`). Only the first 256 KB of a binary blob are streamed from the API; code files without a diff are fetched up to 5 MB. At most 300 blobs and 50 MB per PR, riskiest first (code, then fonts, images last) |
 | `tarnung/base64-block` | warn | a ≥ 2 000-character Base64 run in a source file that is not a data-URL image |
-| `autostart/vscode-task` | block / warn | `.vscode/tasks.json` with `runOn: folderOpen` plus a command |
+| `autostart/vscode-task` | block / warn | `.vscode/tasks.json` with `runOn: folderOpen` plus a command. Warn when the only command is a plain TypeScript watcher (`npx tsc --watch` and close variants). Any `args`, `options`, per-OS override, second command, comment or escape sequence keeps it at block, and so does a PR that brings its own `tsc` or `node_modules/typescript` |
 | `autostart/vscode-settings`, `autostart/idea` | warn | workspace settings that enable automatic tasks; JetBrains startup configuration |
 | `autostart/npm-lifecycle` | warn (block if it pipes to a shell) | new or changed `preinstall`/`postinstall`/`prepare` scripts |
 | `autostart/pipe-to-shell` | warn (info in docs) | `curl … \| sh`, `iwr … \| iex`, encoded PowerShell |
@@ -85,7 +116,7 @@ Same rules, same reports (`--json`, `--md`, `--sarif`, `--fail-on`) and exit cod
 | `konfig/aenderung`, `konfig/ungueltig` | block | the PR changes `.schleuse.json`, or the base branch's configuration is invalid or unreadable; see [Configuration](#configuration-schleusejson). Not configurable |
 | `pruefung/unvollstaendig` | warn / block | something could not be checked: GitHub omitted a diff and the blob could not be read, the 3 000-file limit was hit, more than 300 blobs, a code file larger than 5 MB, fewer files returned than the PR reports. Block when the unchecked part is code or a font or the file list is truncated, warn when it is only images. |
 
-The `lieferkette/*` rules read only the diff of manifests and lockfiles, plus the head version of a changed `package.json` (≤ 1 MB, counted against the blob budget) to rebuild its base exactly; they make no registry requests. When a lockfile or manifest has no diff, or a changed line cannot be tied to a package because the diff context is too short, the run reports a `pruefung/unvollstaendig` warning (*not checkable*) instead of guessing. Lockfile entries are paired across all hunks of a file, so moving an entry while changing it does not hide the change. In a `scan` only `lieferkette/registry-umgebogen` applies.
+The `lieferkette/*` rules read only the diff of manifests and lockfiles, plus the head version of a changed `package.json` (≤ 1 MB, counted against the 300-blob and 50 MB limits) to rebuild its base exactly; they make no registry requests. When a lockfile or manifest has no diff, or a changed line cannot be tied to a package because the diff context is too short, the run reports a `pruefung/unvollstaendig` warning (*not checkable*) instead of guessing. Lockfile entries are paired across all hunks of a file, so moving an entry while changing it does not hide the change. In a `scan` only `lieferkette/registry-umgebogen` applies. Known false alarm: a new package from a private mirror gets a `quelle-gewechselt` warning when the diff context does not show that the lockfile already uses that mirror. The field test below predates these rules. A quick check on 2026-12-27 with 26 merged PRs of next.js, tailwindcss, shadcn/ui, NestJS and Prisma gave no block and one warning (*not checkable*); that is a smoke test, not a rate.
 
 One finding per file and rule, keeping the highest severity. Findings carry a sanitised 160-character excerpt. File names, excerpts and reasons are cleaned before they reach your terminal, the job summary or the comment: control and bidi characters are removed, line breaks become `␊`, Markdown syntax is escaped or wrapped in code spans, and a `::` at the start of a log line is neutralised so a file name cannot issue workflow commands. Comments are truncated below GitHub's 65 536-character limit, and only Schleuse's own bot comment is ever updated.
 
@@ -121,7 +152,7 @@ A gate that a pull request can reconfigure is no gate. So:
 
 1. **The configuration is read from the base, never from the code under review.** In the Action via the API at the target commit (`base.sha`), locally from the merge-base (`--base <ref>`).
 2. **A PR that touches `.schleuse.json`** (edits, creates, deletes or renames it) gets its own finding `konfig/aenderung` at level fehler, with a list of every loosening it contains (rules lowered, new exceptions, raised thresholds, later `failOn`). The change has no effect on that run; a maintainer reads it and merges it separately.
-3. **Protected rules cannot be turned off or lowered**, neither one by one nor by family: `anhang/fuellung`, `anhang/global-tag`, `tarnung/magic-bytes`, `autostart/vscode-task`, `projekt/workflow-pwn-request`, `pruefung/unvollstaendig` and every `marker/*` that blocks (all but `marker/blockchain-dead-drop`). They are the rules with the highest hit severity and practically no false positives; if one fires, the answer is to look, not to dial it down. The only way to silence one is an exception that names the rule exactly and the path, with a `grund`. An exception without `regel` or with a family never covers them.
+3. **Protected rules cannot be turned off or lowered**, neither one by one nor by family: `anhang/fuellung`, `anhang/global-tag`, `tarnung/magic-bytes`, `autostart/vscode-task`, `projekt/workflow-pwn-request`, `pruefung/unvollstaendig` and every `marker/*` that blocks (all but `marker/blockchain-dead-drop`). They are the rules with the highest hit severity, and none of them blocks a good case in the [self-test corpus](docs/KENNZAHLEN.md); if one fires, the answer is to look, not to dial it down. The only way to silence one is an exception that names the rule exactly and the path, with a `grund`. An exception without `regel` or with a family never covers them.
 4. **Nothing disappears silently.** Every finding removed by an exception or by `aus` is listed in the console, the job summary, the comment and the SARIF file (`suppressions`) as "unterdrückt wegen: …" with its reason; downgraded findings say what they were.
 5. File names that contain control or bidi characters never match an exception, and the `konfig/*` findings cannot be configured at all.
 
@@ -132,7 +163,7 @@ What this does not stop: an exception is trusted once a maintainer has merged it
 ```sh
 node bin/schleuse.mjs selbsttest                      # table per rule, exit 1 on an unmarked miss or false alarm
 node bin/schleuse.mjs selbsttest --regel 'anhang/*'   # one rule or family
-node bin/schleuse.mjs selbsttest --format md --datum 2026-11-27 > docs/KENNZAHLEN.md
+node bin/schleuse.mjs selbsttest --format md --datum 2026-12-27 > docs/KENNZAHLEN.md
 ```
 
 Every rule runs against a bundled corpus in [`korpus/`](korpus/): one folder per case with a `fall.json` (id, `boese`/`gut`, expected rules, reason) and the diff as a fixture. *Bad* cases reproduce only the **shape** of known attacks (padding, appended block, auto-run entry); the payload is an inert placeholder such as `console.log('platzhalter')`, and a hygiene check in `npm test` rejects execution calls, addresses outside reserved example domains, and Base64 or escape runs that decode to text. *Good* cases are harmless changes that are easy to confuse: minified files, build configs, long data lines, editor tasks, translations, lockfile updates. Rates always come with their counts. Known limits of a rule are marked in the case (`bekannt`, with the severity for a false alarm) and listed, not hidden; they count in the rates but do not fail the run. If one disappears or a known false alarm changes severity, the self-test fails until the corpus is updated. The current numbers are in [docs/KENNZAHLEN.md](docs/KENNZAHLEN.md) (German); `npm test` checks that the file matches the corpus. They say the rules catch the shapes they were built for, not that unknown attacks are caught.

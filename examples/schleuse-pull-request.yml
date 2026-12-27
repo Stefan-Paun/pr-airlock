@@ -1,0 +1,21 @@
+# Copy to .github/workflows/schleuse.yml in your repository. Works without an Actions event policy.
+# Limits: the PR brings its own version of this file, so a fork can change or remove the check. There is no comment on PRs
+# from forks (read-only token), and it does not run while the PR has a merge conflict. The stronger way is schleuse.yml.
+# Not run live yet.
+name: schleuse
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  gate:
+    name: PR poisoning gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # No checkout on purpose: the PR is read through the API as data and never executed.
+      - uses: Stefan-Paun/pr-airlock@v1
+        with:
+          fail-on: block
