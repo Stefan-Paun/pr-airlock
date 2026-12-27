@@ -487,3 +487,12 @@ test('autostart/npm-lifecycle: Name und Kommando in verschiedenen Zeilen', async
   const ganz = await pruefeDateien([ohneDiff('package.json')], mitInhalt('{"scripts": {\n"postinstall":\n"node -e 1"}}'));
   assert.equal(finde(ganz, 'autostart/npm-lifecycle')?.stufe, 'block', 'ohne Diff ganz gelesen');
 });
+
+// ---------------------------------------------------------------- Versions-Tag und CommonJS-Shim: gleichwertige Schreibweisen
+
+test('appended/global-tag: ohne Semikolon, mit globalThis und mit Backticks', async () => {
+  const stufe = async (zeile) => finde(await pruefeDateien([datei('postcss.config.mjs', [zeile])]), 'appended/global-tag')?.stufe;
+  for (const z of ["global['r']=require", "global['r']=require  ", "global['r']=require // x", "{global.m=module}", "globalThis['r']=require;", 'global[`r`]=require', "globalThis.m = module\r",
+    "globalThis['!']='8-270-2';", "global['x']=`8-270-2`;", 'globalThis[`!`]=`8-270-2`', "globalThis.o='5-3-235-du'"]) assert.equal(await stufe(z), 'block', z);
+  for (const z of ["global.r = require('./r')", 'global.r = require.resolve', 'global.m = module.exports', 'global.m = modules', "globalThis.foo = 'bar'", "globalThis.TZ = 'UTC'", 'global.x = `${a}`', 'globalThis.fetch = require', "myglobalThis.r = '1'"]) assert.equal(await stufe(z), undefined, z);
+});
