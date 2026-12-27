@@ -26,3 +26,9 @@ test('genau eine Metadaten-Datei im Stamm, und ihr Einstieg existiert', async ()
   assert.deepEqual(stamm.filter((n) => /^action\.ya?ml$/.test(n)), ['action.yml']);
   await access(new URL(feld('main', 2), wurzel));
 });
+
+test('Änderungsliste hat einen Abschnitt für die Version aus package.json', async () => {
+  const { version } = JSON.parse(await readFile(new URL('package.json', wurzel), 'utf8'));
+  const zeilen = (await readFile(new URL('CHANGELOG.md', wurzel), 'utf8')).split(/\r?\n/);
+  assert.ok(zeilen.includes(`## ${version}`), `CHANGELOG.md: Abschnitt ${version} fehlt`);
+});
