@@ -210,7 +210,7 @@ How often does Schleuse complain about ordinary pull requests? The 100 most rece
 - **11 of 500 PRs got a warning at most.** In 9 of them GitHub returned no diff for a large `pnpm-lock.yaml`, so Schleuse says *not checkable*. One is a workflow file changed from a fork, one a package name that resembles another one (`@ui-sdk/react` and `@ai-sdk/react`; a false alarm).
 - **27 of 500 PRs got only an info**: Dependabot or Renovate updated a lockfile without its `package.json`.
 
-Every finding with its classification is in [docs/FIELD-TEST.md](docs/FIELD-TEST.md). `node scripts/feldtest.mjs run --check` repeats the test from the stored PR list, through git instead of the API; git also has the large diffs, so there it is 1 block, 2 warnings and 28 infos.
+Every finding with its classification is in [docs/FIELD-TEST.md](docs/FIELD-TEST.md). `node scripts/feldtest.mjs run --check` repeats the test from the stored PR list, through git instead of the API; git also has the large diffs, so there it is 1 block, 2 warnings and 28 infos. A second run from fresh clones on the same day gave the same findings for all 500 PRs.
 
 Limits: five JavaScript and TypeScript projects, 113 PRs by bots, 110 from forks. Among the 9,074 changed files only one is a font or an image, so this says next to nothing about false alarms of `disguise/magic-bytes`. In the first, smaller test on 1 November 2026, with the rules of that time, 31 merged PRs were clean, 6 of them adding `.woff2` fonts.
 
