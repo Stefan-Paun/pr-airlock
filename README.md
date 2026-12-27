@@ -21,8 +21,6 @@ Two ways to use it: [as a workflow](#use-it-as-a-workflow) that checks every inc
 
 The table and the steps below follow GitHub's documentation ([securely using `pull_request_target`](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target), [events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request)). **Neither option has been run live since the change of 2 December 2026.**
 
-> **`@v1` in the examples is older than this README.** It is the state of 1 November 2026, with German output and fewer rules ([what is missing](#which-version-v1-is)). For the current code, put the full commit SHA of a commit on `main` in place of `v1`.
-
 ### A: `pull_request_target`, allowed by a policy
 
 ```yaml
@@ -61,7 +59,7 @@ Inputs: `fail-on` (`block`, `warn`, `info`; unset means `failOn` from `.schleuse
 
 ### Which version `@v1` is
 
-The tag `v1` is the state of 1 November 2026. This README describes the current code. In `v1` the output is German and the rules have their old German ids ([table](#names-before-the-switch-to-english)); a code scanning setup that filters by rule id has to switch to the new ones, and `--json` has English field names now. Not in `v1`: `.schleuse.json`, the local commands `diff` and `scan`, `selftest`, the `supply-chain/*` rules, `autostart/agent-config`, `disguise/invisible`, `disguise/chain-loader`, the Ethereum markers, the comparison of whole workflow and task files, and the lower severity for `tsc --watch` tasks.
+The tag `v1` points to the newest 1.x release, at the moment v1.1.0. To pin one exact state, use the full commit SHA instead of the tag. Coming from v1.0.0 (1 November 2026): the output is English now and the rules have new ids ([table](#names-before-the-switch-to-english)); a code scanning setup that filters by rule id has to switch to them, and `--json` has English field names.
 
 ## From the terminal
 
