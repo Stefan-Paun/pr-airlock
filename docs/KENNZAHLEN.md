@@ -1,6 +1,6 @@
 # Kennzahlen
 
-Erzeugt am 2026-11-27 mit `node bin/schleuse.mjs selbsttest --format md --datum 2026-11-27`. Nicht von Hand ändern: `npm test` prüft, dass diese Datei zum Korpus passt.
+Erzeugt am 2026-12-27 mit `node bin/schleuse.mjs selbsttest --format md --datum 2026-12-27`. Nicht von Hand ändern: `npm test` prüft, dass diese Datei zum Korpus passt.
 
 **Korpus:** 49 böse Fälle (Nachbildungen der *Form* bekannter Angriffe, Inhalt ist ein wirkungsloser Platzhalter) und 63 gute Fälle (harmlose Änderungen, die sich leicht verwechseln lassen). Alles liegt in [`korpus/`](../korpus/), ein Ordner je Fall mit Begründung.
 
@@ -52,6 +52,12 @@ Treffer: böse Fälle, die diese Regel erwarten, und wie viele davon sie in der 
 | `projekt/workflow-aus-fork` | 100 % (1/1) | 0 % (0/63) |
 | `projekt/gitignore-versteck` | 100 % (2/2) | 0 % (0/63) |
 | `projekt/neues-skript-im-root` | 100 % (2/2) | 0 % (0/63) |
+| `lieferkette/lock-ohne-manifest` | – (0/0) | 0 % (0/63) |
+| `lieferkette/quelle-gewechselt` | – (0/0) | 0 % (0/63) |
+| `lieferkette/direkt-von-git-oder-url` | – (0/0) | 0 % (0/63) |
+| `lieferkette/install-skript` | – (0/0) | 0 % (0/63) |
+| `lieferkette/registry-umgebogen` | – (0/0) | 0 % (0/63) |
+| `lieferkette/namensnaehe` | – (0/0) | 0 % (0/63) |
 | `pruefung/unvollstaendig` | 100 % (2/2) | 0 % (0/63) |
 
 ## Bekannte Abweichungen
@@ -68,6 +74,12 @@ Diese Fälle zeigen bewusste Grenzen der Regeln. Sie zählen in den Quoten oben 
 
 - `marker/polinrider-c2-host`: braucht einen echten Hostnamen; der Korpus enthält nur Beispiel-Domains. Abgedeckt in test/regeln.test.mjs.
 - `marker/blockchain-dead-drop`: braucht die Adresse eines echten Blockchain-API-Hosts; der Korpus enthält nur Beispiel-Domains.
+- `lieferkette/lock-ohne-manifest`: noch kein Fall im Korpus.
+- `lieferkette/quelle-gewechselt`: noch kein Fall im Korpus.
+- `lieferkette/direkt-von-git-oder-url`: noch kein Fall im Korpus.
+- `lieferkette/install-skript`: noch kein Fall im Korpus.
+- `lieferkette/registry-umgebogen`: noch kein Fall im Korpus.
+- `lieferkette/namensnaehe`: noch kein Fall im Korpus.
 
 ## Was diese Zahlen aussagen
 
