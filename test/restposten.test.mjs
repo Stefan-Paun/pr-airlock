@@ -18,6 +18,7 @@ import { toMarkdown } from '../lib/bericht/markdown.mjs';
 import { toSarif } from '../lib/bericht/sarif.mjs';
 import { toJson } from '../lib/bericht/json.mjs';
 import { ladeKorpus, KORPUS_STANDARD } from '../lib/selbsttest/korpus.mjs';
+import { schwaerze } from '../lib/regeln/lieferkette.mjs';
 import { gitUmgebung } from '../lib/git.mjs';
 import { datei, fuellung, pseudoBlob } from './hilfen.mjs';
 
@@ -143,4 +144,21 @@ test('Nicht schreibbarer Berichtspfad: Das Ergebnis steht trotzdem da, die ander
     assert.match(r.stderr, /Could not write --json fehlt\/x\.json: the folder does not exist/);
     assert.match(readFileSync(path.join(d, 'da.md'), 'utf8'), /appended\/padding/);
   });
+});
+
+test('.npmrc und .yarnrc: präparierte lange Zeilen kosten lineare Zeit, Zugangsdaten bleiben geschwärzt', async () => {
+  const n = 200_000;
+  const zeilen = ['a.'.repeat(n), 'token' + ' '.repeat(n), 'strict-ssl' + ' '.repeat(n) + 'x', 'registry' + ' '.repeat(n), '@a'.repeat(n), '://'.repeat(n), 'npmRegistryServer '.repeat(n / 10), "'".repeat(n), ' '.repeat(n) + 'x'];
+  for (const name of ['.npmrc', '.yarnrc', '.yarnrc.yml']) for (const z of zeilen) {
+    const von = process.cpuUsage();
+    await pruefeDateien([datei(name, [z])]);
+    const { user, system } = process.cpuUsage(von);
+    assert.ok((user + system) / 1e6 < 5, `${name}, Zeile "${z.slice(0, 20).trim()}…": ${((user + system) / 1e6).toFixed(1)} s`);
+  }
+  assert.equal(schwaerze('x = https://nutzer:geheim@pakete.example/pfad?t=geheim'), 'x = https://***@pakete.example/pfad?***');
+  assert.equal(schwaerze('//pakete.example/:_authToken = geheim'), '//pakete.example/:_authToken = ***');
+  assert.equal(schwaerze('"npmAuthToken" : "geheim"'), '"npmAuthToken" : ***');
+  assert.ok(!schwaerze(`${'sehr-langes-schema'.repeat(9)}://nutzer:geheim@pakete.example`).includes('geheim'));
+  const tls = await pruefeDateien([datei('.npmrc', ['strict-ssl = false']), datei('.yarnrc', ['"strict-ssl" false'])]);
+  assert.deepEqual(tls.befunde.map((b) => b.stufe), ['block', 'block']);
 });

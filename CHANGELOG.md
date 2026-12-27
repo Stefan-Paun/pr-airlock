@@ -37,6 +37,7 @@
 - A clone with `core.autocrlf=true` (the default of Git for Windows) keeps LF line endings, so `npm test` passes there. Tried with that setting on macOS, not on Windows.
 - `selftest` ignores `.DS_Store`, `Thumbs.db` and `desktop.ini` in the corpus. Before, opening `korpus/` in the macOS Finder could make it stop with exit code 2.
 - A report path that cannot be written (`--json`, `--md`, `--sarif`) no longer discards the result: the findings are printed first, then the message names the option and the path. The exit code stays 2.
+- One prepared long line in an `.npmrc` or `.yarnrc*` can no longer keep the check busy: the time now grows with the length of the line, not with its square.
 
 ## 1.1.0
 
