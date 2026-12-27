@@ -10,7 +10,7 @@ import { toSarif } from '../lib/bericht/sarif.mjs';
 import { toConsole } from '../lib/bericht/konsole.mjs';
 import { STUFEN, hoechsteStufe } from '../lib/befund.mjs';
 
-export async function lauf({ env = process.env, fetchImpl = fetch, log = (s) => console.log(s) } = {}) {
+export async function lauf({ env = process.env, fetchImpl = fetch, log = (s) => console.log(s), standWarteSek } = {}) {
   // Der Runner setzt INPUT_<NAME> in Großbuchstaben und lässt Bindestriche stehen (INPUT_FAIL-ON); @actions/core ersetzt nur Leerzeichen.
   const eingabe = (name, std = '') => String(env[`INPUT_${name.toUpperCase()}`] ?? env[`INPUT_${name.toUpperCase().replace(/-/g, '_')}`] ?? std).trim();
   // Fremdtext darf im Job-Log keine Workflow-Commands bilden: ein `::` am Zeilenanfang wird entschärft.
@@ -30,7 +30,7 @@ export async function lauf({ env = process.env, fetchImpl = fetch, log = (s) => 
   const api = env.GITHUB_API_URL || 'https://api.github.com';
   const gh = client({ token, fetchImpl, api, log: (s) => logSicher(`  · ${s}`) });
 
-  const ergebnis = await pruefePr(gh, { owner, repo, nummer: pr.number }, { log: (s) => logSicher(`  · ${s}`), eingaben: { failOn: failOnEingabe } });
+  const ergebnis = await pruefePr(gh, { owner, repo, nummer: pr.number, headSha: pr.head?.sha }, { log: (s) => logSicher(`  · ${s}`), eingaben: { failOn: failOnEingabe }, standWarteSek });
   const failOn = ergebnis.konfig.failOn;
   const stufe = ergebnis.befunde.length ? hoechsteStufe(ergebnis.befunde) : 'none';
   logSicher(toConsole(ergebnis, { farben: false }));

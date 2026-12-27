@@ -57,6 +57,10 @@ GitHub blocks the event because workflows that check out and run PR code with it
 
 Inputs: `fail-on` (`block`, `warn`, `info`; unset means `failOn` from `.schleuse.json`, else `block`), `comment` (`false`), `sarif` (path; upload with `github/codeql-action/upload-sarif`), `token`. Outputs: `level`, `findings`.
 
+### Which commit is judged
+
+A run judges only the commit it was started for. GitHub's file list always shows the newest state of a PR, so Schleuse compares the head commit before and after reading the list. If a newer push is already there, the run fails with a message and judges nothing; the push has its own run. Re-running the job of an older commit fails for the same reason. The report and the comment name the commit.
+
 ### Which version `@v1` is
 
 The tag `v1` points to the newest 1.x release, at the moment v1.1.0. To pin one exact state, use the full commit SHA instead of the tag. Coming from v1.0.0 (1 November 2026): the output is English now and the rules have new ids ([table](#names-before-the-switch-to-english)); a code scanning setup that filters by rule id has to switch to them, and `--json` has English field names.
@@ -75,7 +79,7 @@ node bin/schleuse.mjs pr prisma/prisma-examples#8391   # a real PolinRider PR fr
 The second command ends with exit code 1, because it finds something. Shortened output:
 
 ```text
-Schleuse · prisma/prisma-examples#8391 · 15 files checked
+Schleuse · prisma/prisma-examples#8391 · commit 57475fa · 15 files checked
   65 block · 1 warn · 0 info
   BLOCK appended/padding  accelerate/accelerate-hacker-news/postcss.config.mjs:12
         Code hidden behind 507 whitespace characters inside a line (fromCharCode, .split(, .join(). This is how PolinRider appends its loader to config files.
@@ -87,7 +91,7 @@ A clean run ends with exit code 0 and says:
   Nothing suspicious. That does not mean safe, only: none of the shapes Schleuse knows.
 ```
 
-**Token.** `pr` works without a token for public repositories, but GitHub then allows only [60 requests per hour](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) for your IP address. A PR takes at least three requests, plus one for each file that has to be read whole. For more than a few PRs set `GITHUB_TOKEN`, or log in once with `gh auth login`; Schleuse then uses that token. When the limit is used up and the reset is more than six minutes away, it stops with a message instead of waiting.
+**Token.** `pr` works without a token for public repositories, but GitHub then allows only [60 requests per hour](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) for your IP address. A PR takes at least four requests, plus one for each file that has to be read whole. For more than a few PRs set `GITHUB_TOKEN`, or log in once with `gh auth login`; Schleuse then uses that token. When the limit is used up and the reset is more than six minutes away, it stops with a message instead of waiting.
 
 **Network.** A read from the API that fails on the way (connection error, or status 500, 502, 503, 504) is repeated up to two times, at most ten times per run; if it still fails, the file counts as unchecked, or the run ends with exit code 2 and the reason. Behind a proxy: Node ignores `HTTPS_PROXY` unless you also set `NODE_USE_ENV_PROXY=1`, which needs [Node 22.21](https://nodejs.org/docs/latest-v22.x/api/cli.html#node_use_env_proxy1) or 24.
 

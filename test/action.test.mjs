@@ -8,16 +8,17 @@ import { pseudoBlob, fuellung, datei } from './hilfen.mjs';
 
 const antwort = (daten) => ({ ok: true, status: 200, headers: new Headers(), text: async () => JSON.stringify(daten) });
 
-async function simuliere({ dateien, comment = 'false', failOn = 'block', vorhandeneKommentare = [] }) {
+async function simuliere({ dateien, comment = 'false', failOn = 'block', vorhandeneKommentare = [], eventHead, apiHeads = ['abc'] }) {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'schleuse-action-'));
   const event = path.join(dir, 'event.json');
-  await writeFile(event, JSON.stringify({ pull_request: { number: 7 }, repository: { full_name: 'org/repo' } }));
+  await writeFile(event, JSON.stringify({ pull_request: { number: 7, ...(eventHead ? { head: { sha: eventHead } } : {}) }, repository: { full_name: 'org/repo' } }));
   const summary = path.join(dir, 'summary.md'); const output = path.join(dir, 'out.txt'); const sarif = path.join(dir, 'r.sarif');
   await writeFile(summary, ''); await writeFile(output, '');
   const posts = [];
+  let prAbrufe = 0; // `apiHeads`: Head-SHA je Abruf des PRs, der letzte Wert gilt weiter
   const fetchImpl = async (url, init) => {
     if (init.method === 'POST' || init.method === 'PATCH') { posts.push({ url, method: init.method, body: JSON.parse(init.body).body }); return antwort({ id: 1 }); }
-    if (url.endsWith('/pulls/7')) return antwort({ number: 7, title: 't', user: { login: 'u' }, head: { sha: 'abc', repo: { full_name: 'x/repo' } }, base: { repo: { full_name: 'org/repo' } } });
+    if (url.endsWith('/pulls/7')) return antwort({ number: 7, title: 't', user: { login: 'u' }, head: { sha: apiHeads[Math.min(prAbrufe++, apiHeads.length - 1)], repo: { full_name: 'x/repo' } }, base: { repo: { full_name: 'org/repo' } } });
     if (url.includes('/pulls/7/files')) return antwort(dateien);
     if (url.includes('/issues/7/comments')) return antwort(vorhandeneKommentare);
     return antwort({});
@@ -25,7 +26,7 @@ async function simuliere({ dateien, comment = 'false', failOn = 'block', vorhand
   const env = { GITHUB_EVENT_PATH: event, GITHUB_REPOSITORY: 'org/repo', GITHUB_STEP_SUMMARY: summary, GITHUB_OUTPUT: output, GITHUB_TOKEN: 't', INPUT_COMMENT: comment, 'INPUT_FAIL-ON': failOn, INPUT_SARIF: sarif };
   const logs = [];
   try {
-    const r = await lauf({ env, fetchImpl, log: (s) => logs.push(s) });
+    const r = await lauf({ env, fetchImpl, log: (s) => logs.push(s), standWarteSek: [0.01, 0.01] });
     return { ...r, summary: await readFile(summary, 'utf8'), output: await readFile(output, 'utf8'), sarif: JSON.parse(await readFile(sarif, 'utf8')), posts, logs };
   } finally {
     await rm(dir, { recursive: true, force: true });
@@ -97,4 +98,21 @@ test('Action: ohne pull_request im Event klare Fehlermeldung', async () => {
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test('Action: beurteilt nur den Commit, für den der Lauf gilt', async () => {
+  const [A, B] = ['a'.repeat(40), 'b'.repeat(40)];
+  const harmlos = [datei('src/a.js', ['ok'])];
+  const mit = (eventHead, apiHeads, mehr = {}) => simuliere({ dateien: harmlos, eventHead, apiHeads, ...mehr });
+  await assert.rejects(mit(A, [B]), /This run is for commit aaaaaaa, but the pull request is at bbbbbbb now\. Nothing was judged/);
+  await assert.rejects(mit(A, [A, B]), /changed from commit aaaaaaa to bbbbbbb while its files were being read\. Nothing was judged/);
+  await assert.rejects(mit(undefined, [A, B]), /while its files were being read/, 'auch ohne SHA im Event');
+  // Kurz nach dem Push kann die API noch den alten Stand liefern: dann noch einmal lesen statt rot werden.
+  const spaet = await mit(A, [B, A]);
+  assert.equal(spaet.stufe, 'none');
+  assert.ok(spaet.logs.some((l) => /still shows commit bbbbbbb/.test(l)));
+  // Bericht, Kommentar und Konsole nennen den beurteilten Commit.
+  const boese = [datei('eslint.config.mjs', ['export default [];' + fuellung(600) + pseudoBlob(3000) + 'fromCharCode('])];
+  const r = await mit(A, [A], { dateien: boese, comment: 'true' });
+  for (const t of [r.summary, r.posts[0].body, r.logs.find((l) => l.startsWith('Schleuse'))]) assert.match(t, /org\/repo\\?#7 · commit aaaaaaa\b/);
 });

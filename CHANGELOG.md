@@ -26,6 +26,7 @@
 - `diff`, `scan` and `--base` say why git cannot read the folder: git not found, not a folder, not a git repository, no commits yet, or a repository that belongs to another user. Before, all of these were `Revision not found: "HEAD"`.
 - One network error no longer blocks a clean PR: reading from the GitHub API is repeated up to two times after a connection error or a status of 500, 502, 503 or 504 (at most ten times per run; comments are never sent twice). The message names the host and the cause, such as `Could not reach api.github.com (ENOTFOUND)`, instead of `fetch failed`.
 - `config show --base` and `files --base` stop with an error (exit code 2) when `.schleuse.json` is in the merge-base but git cannot read it, and `scan` reports `config/invalid`. Before, an unreadable configuration was treated like a missing one, so the defaults applied without a word.
+- The action judges only the commit its run was started for, and `pr` stops if the head changes while the file list is read. Before, a run could carry the result of a newer push without a word. The report, the comment and the console name the commit.
 
 ## 1.1.0
 
