@@ -110,9 +110,15 @@ export function exitCode(ergebnis, failOn) {
 }
 
 async function schreibeBerichte(o, ergebnis) {
-  if (o.json) await writeFile(o.json, JSON.stringify(toJson(ergebnis), null, 1));
-  if (o.md) await writeFile(o.md, toMarkdown(ergebnis));
-  if (o.sarif) await writeFile(o.sarif, JSON.stringify(toSarif(ergebnis), null, 1));
+  const fehler = [];
+  const schreibe = async (option, pfad, text) => {
+    if (!pfad) return;
+    try { await writeFile(pfad, text()); } catch (e) { fehler.push(`Could not write ${option} ${pfad}: ${e.code === 'ENOENT' ? 'the folder does not exist' : e.message}`); }
+  };
+  await schreibe('--json', o.json, () => JSON.stringify(toJson(ergebnis), null, 1));
+  await schreibe('--md', o.md, () => toMarkdown(ergebnis));
+  await schreibe('--sarif', o.sarif, () => JSON.stringify(toSarif(ergebnis), null, 1));
+  if (fehler.length) throw new Error(fehler.join('; '));
 }
 
 async function main() {
@@ -147,8 +153,8 @@ async function main() {
     // meta.hinweise ist dieselbe Liste, die auch die Berichte lesen.
     if (!wurzel) ergebnis.meta.hinweise.push('This folder is not inside a git repository, so file names count from here. Rules for certain paths (.vscode/tasks.json, .github/workflows/, ...) only match if you call this from the top folder of the project.');
   }
+  console.log(toConsole(ergebnis)); // zuerst: Ein falscher Berichtspfad darf das Ergebnis nicht verschlucken
   await schreibeBerichte(o, ergebnis);
-  console.log(toConsole(ergebnis));
   return exitCode(ergebnis, o.failOn);
 }
 

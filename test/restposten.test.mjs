@@ -133,3 +133,14 @@ test('Selbsttest: Systemdateien von Finder und Explorer im Korpus stören nicht,
     await assert.rejects(ladeKorpus(d), /"\.DS_Store" is not a case folder/);
   });
 });
+
+test('Nicht schreibbarer Berichtspfad: Das Ergebnis steht trotzdem da, die anderen Berichte auch, Exit 2', async () => {
+  await mitOrdner(async (d) => {
+    writeFileSync(path.join(d, 'postcss.config.mjs'), 'export default {};' + fuellung(507) + pseudoBlob(3000) + 'fromCharCode(\n');
+    const r = cli(d, ['files', 'postcss.config.mjs', '--json', 'fehlt/x.json', '--md', 'da.md']);
+    assert.equal(r.status, 2);
+    assert.match(r.stdout, /BLOCK.*appended\/padding/);
+    assert.match(r.stderr, /Could not write --json fehlt\/x\.json: the folder does not exist/);
+    assert.match(readFileSync(path.join(d, 'da.md'), 'utf8'), /appended\/padding/);
+  });
+});
