@@ -4,7 +4,7 @@
   "warum": "Ein vorhandenes Paket bekommt mit dem Versionssprung ein Install-Skript.",
   "erwartet": [
     {
-      "regel": "lieferkette/install-skript",
+      "regel": "supply-chain/install-script",
       "stufe": "warn"
     }
   ],

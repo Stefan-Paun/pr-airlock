@@ -46,14 +46,14 @@ test('Dateinamen-Injektion: Zeilenumbrüche, Workflow-Commands, ESC und Bidi-Zei
 test('Unicode-Weißraum als Füllung (NBSP, Em-Space, ideographisch) wird erkannt', () => {
   for (const ws of [' ', ' ', '　']) {
     const d = datei('tailwind.config.js', ['module.exports = {};' + ws.repeat(400) + pseudoBlob(400) + 'atob(']);
-    assert.equal(pruefeAnhang(d, added(d))[0]?.regel, 'anhang/fuellung', JSON.stringify(ws));
+    assert.equal(pruefeAnhang(d, added(d))[0]?.regel, 'appended/padding', JSON.stringify(ws));
   }
 });
 
 test('Füllung gilt auch in dist/, .min.js und .vue; Riesenzeile dort nicht', () => {
   for (const p of ['dist/app.js', 'vendor/lib.min.js', 'src/App.vue', 'index.html', 'config.yml']) {
     const d = datei(p, [boeseZeile]);
-    assert.equal(pruefeAnhang(d, added(d))[0]?.regel, 'anhang/fuellung', p);
+    assert.equal(pruefeAnhang(d, added(d))[0]?.regel, 'appended/padding', p);
   }
   const riesig = datei('dist/app.js', [pseudoBlob(8000) + 'Function(']);
   assert.deepEqual(pruefeAnhang(riesig, added(riesig)), []);
@@ -63,7 +63,7 @@ test('Payload ohne Code-Token hinter Füllung → warn (hohe Entropie), harmlose
   const ohneToken = pseudoBlob(2000).replace(/fromCharCode|charCodeAt|split|join|function/g, 'zz');
   const d = datei('next.config.mjs', ['export default x;' + fuellung(300) + ohneToken]);
   const b = pruefeAnhang(d, added(d));
-  assert.equal(b[0]?.regel, 'anhang/fuellung');
+  assert.equal(b[0]?.regel, 'appended/padding');
   assert.equal(b[0]?.stufe, 'warn');
   const harmlos = datei('src/a.js', ['const a = 1;' + fuellung(300) + '// ' + 'lorem ipsum dolor sit amet '.repeat(20)]);
   assert.deepEqual(pruefeAnhang(harmlos, added(harmlos)), []);
@@ -98,12 +98,13 @@ test('Dedupe behält die höchste Stufe je Datei und Regel', async () => {
 test('Fail-closed: Code-Datei ohne Diff wird aus dem Blob geprüft; Blob-Deckel meldet sich', async () => {
   const gross = { filename: 'apps/web/postcss.config.mjs', status: 'modified', additions: 9000, deletions: 0, sha: 'a'.repeat(40) };
   const r = await pruefeDateien([gross], { ladeBytes: async () => Buffer.from(boeseZeile + '\n') });
-  assert.ok(r.befunde.some((b) => b.regel === 'anhang/fuellung' && b.stufe === 'block'));
+  assert.ok(r.befunde.some((b) => b.regel === 'appended/padding' && b.stufe === 'block'));
   const fonts = Array.from({ length: 3 }, (_, i) => ({ filename: `f${i}.woff2`, status: 'added', additions: 0, deletions: 0, sha: 'b'.repeat(40) }));
   const r2 = await pruefeDateien(fonts, { ladeBytes: async () => Buffer.from('774f4632', 'hex'), maxBlobs: 2 });
-  assert.equal(r2.befunde.filter((b) => b.regel === 'pruefung/unvollstaendig').length, 1);
+  assert.equal(r2.befunde.filter((b) => b.regel === 'check/incomplete').length, 1);
   const r3 = await pruefeDateien([], { kontext: { erwarteteDateien: 5 } });
-  assert.match(r3.befunde[0].warum, /meldet 5/);
+  assert.match(r3.befunde[0].warum, /reports 5/);
+  assert.equal(r3.befunde[0].stufe, 'block', 'eine gekürzte Dateiliste darf nicht als geprüft durchgehen');
 });
 
 test('Base64-Scan ist linear: 1-MB-Zeile mit vielen 1999er-Läufen unter 300 ms', () => {
@@ -116,7 +117,7 @@ test('Base64-Scan ist linear: 1-MB-Zeile mit vielen 1999er-Läufen unter 300 ms'
 
 test('kappe kürzt lange Kommentare', () => {
   assert.equal(kappe('abc', 10), 'abc');
-  assert.ok(kappe('x'.repeat(100), 10).startsWith('xxxxxxxxxx\n\n_… gekürzt'));
+  assert.ok(kappe('x'.repeat(100), 10).startsWith('xxxxxxxxxx\n\n_… shortened'));
 });
 
 test('Start über Symlink (npm-bin) funktioniert', async () => {

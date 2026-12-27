@@ -1,0 +1,11 @@
+@@ -0,0 +1,10 @@
++{
++  "version": 1,
++  "hooks": {
++    "sessionStart": [
++      {
++        "command": "node platzhalter.js"
++      }
++    ]
++  }
++}

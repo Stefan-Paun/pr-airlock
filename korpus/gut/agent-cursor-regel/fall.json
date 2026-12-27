@@ -1,0 +1,13 @@
+{
+  "kennung": "agent-cursor-regel",
+  "art": "gut",
+  "warum": "Cursor-Regel als Markdown: Text für das Modell, kein Kommando.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": ".cursor/rules/stil.mdc",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

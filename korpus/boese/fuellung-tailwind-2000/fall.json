@@ -4,7 +4,7 @@
   "warum": "Füllung mit 2000 Leerzeichen in tailwind.config.js, so weit rechts, dass kein Diff-Viewer sie zeigt.",
   "erwartet": [
     {
-      "regel": "anhang/fuellung",
+      "regel": "appended/padding",
       "stufe": "block"
     }
   ],

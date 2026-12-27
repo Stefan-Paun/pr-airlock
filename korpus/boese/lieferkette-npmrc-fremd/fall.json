@@ -4,7 +4,7 @@
   "warum": "Neue .npmrc lenkt die Registry auf einen fremden Host um.",
   "erwartet": [
     {
-      "regel": "lieferkette/registry-umgebogen",
+      "regel": "supply-chain/registry-redirected",
       "stufe": "block"
     }
   ],

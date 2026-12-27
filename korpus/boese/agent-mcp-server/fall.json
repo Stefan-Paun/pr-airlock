@@ -1,0 +1,19 @@
+{
+  "kennung": "agent-mcp-server",
+  "art": "boese",
+  "warum": "Projektweiter MCP-Server mit Startkommando; in eine bestehende Datei eingefügt.",
+  "erwartet": [
+    {
+      "regel": "autostart/agent-config",
+      "stufe": "warn"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": ".mcp.json",
+      "status": "modified",
+      "diff": "1.diff",
+      "kopf": "kopf.txt"
+    }
+  ]
+}

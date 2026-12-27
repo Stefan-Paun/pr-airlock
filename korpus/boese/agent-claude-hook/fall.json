@@ -1,0 +1,18 @@
+{
+  "kennung": "agent-claude-hook",
+  "art": "boese",
+  "warum": "Claude Code startet den Hook beim Sitzungsbeginn, ohne dass jemand das Skript aufruft.",
+  "erwartet": [
+    {
+      "regel": "autostart/agent-config",
+      "stufe": "warn"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": ".claude/settings.json",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

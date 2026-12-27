@@ -9,47 +9,53 @@ import { pruefeDiff, pruefeScan, repoPfad } from '../lib/lokal.mjs';
 import { toConsole } from '../lib/bericht/konsole.mjs';
 import { toMarkdown } from '../lib/bericht/markdown.mjs';
 import { toSarif } from '../lib/bericht/sarif.mjs';
+import { toJson } from '../lib/bericht/json.mjs';
 import { STUFEN } from '../lib/befund.mjs';
 import { saeubere } from '../lib/diff.mjs';
 import { configPruefe, configZeige } from '../lib/konfig/befehl.mjs';
+import { neuerName } from '../lib/konfig/alte-namen.mjs';
 import { konfigAusMergeBase } from '../lib/konfig/git.mjs';
 import { selbsttest, gueltigesDatum } from '../lib/selbsttest/index.mjs';
 
 const HILFE = `schleuse – gate for incoming pull requests (PolinRider-style repo poisoning)
 
-Usage:
+Usage (from a clone, "schleuse" is short for: node <clone>/bin/schleuse.mjs):
   schleuse pr <owner/repo#123 | PR URL>   check a pull request via the GitHub API (never checks out or runs it)
   schleuse files <path...>                check local files as if they were fully added
-  schleuse config pruefe [file]           validate a .schleuse.json (default ./.schleuse.json)
-  schleuse config zeige [file]            print the effective configuration (defaults + file + --fail-on)
+  schleuse config check [file]            validate a .schleuse.json (default ./.schleuse.json)
+  schleuse config show [file]             print the effective configuration (defaults + file + --fail-on)
   schleuse diff [range]                   check a local commit range via git, no network (a..b, a...b, or one revision;
                                           default: HEAD against the merge-base with main/master)
   schleuse scan [path]                    check every git-tracked file of HEAD in a checked-out repo, no network
-  schleuse selbsttest                     run every rule against the bundled, defused corpus (korpus/) and print
+  schleuse selftest                       run every rule against the bundled, defused corpus and print
                                           hit rate and false-alarm rate per rule, no network
 
 Options:
   --fail-on block|warn|info   exit 1 at this severity or higher (default: failOn from .schleuse.json, else block)
   --repo <path>               repository for diff (default: current directory)
-  --base <ref>                files/config zeige: read .schleuse.json from the merge-base with <ref>, never from the working tree;
+  --base <ref>                files/config show: read .schleuse.json from the merge-base with <ref>, never from the working tree;
                               diff/scan: main branch for the base (default: origin/HEAD, main, master)
   --json <path>               write findings as JSON
   --md <path>                 write a Markdown report
   --sarif <path>              write a SARIF 2.1.0 report (GitHub code scanning)
   -h, --help                  this help
 
-Selbsttest options:
-  --format text|md|json       output format (md = the page docs/KENNZAHLEN.md)
-  --regel <id|family/*>       only these rules (repeatable or comma-separated)
-  --datum YYYY-MM-DD          generation date written into the md page (default: today)
-  --korpus <dir>              another corpus directory (default: korpus/ next to this tool)
+Selftest options:
+  --format text|md|json       output format (md = the page docs/METRICS.md)
+  --rule <id|family/*>        only these rules (repeatable or comma-separated)
+  --date YYYY-MM-DD           generation date written into the md page (default: today)
+  --corpus <dir>              another corpus directory (default: the bundled one)
   Exit codes: 0 passed, 1 an expected finding is missing, a good case raises warn or higher, or the corpus breaks
-  a hygiene rule (deviations marked as known in the case's fall.json are listed but do not fail; a known
+  a hygiene rule (deviations marked as known in the case file are listed but do not fail; a known
   deviation that no longer occurs does); 2 usage error or malformed corpus.
 
 Order: --fail-on > .schleuse.json (base branch only; for pr via API at the target commit) > defaults.
 Token: GITHUB_TOKEN, GH_TOKEN or \`gh auth token\`. Exit codes: 0 clean/below threshold, 1 findings at threshold, 2 usage/API error.
 `;
+
+// Alte deutsche Namen laufen weiter, stehen aber nicht mehr in der Hilfe.
+const ALTE_BEFEHLE = new Map([['selbsttest', 'selftest']]);
+const ALTE_UNTERBEFEHLE = new Map([['pruefe', 'check'], ['zeige', 'show']]);
 
 export function parseArgs(argv) {
   const o = { befehl: null, ziel: [], failOn: null, base: null, json: null, md: null, sarif: null, repo: null, format: null, regel: [], datum: null, korpus: null };
@@ -67,27 +73,29 @@ export function parseArgs(argv) {
     else if (a === '--md') o.md = next();
     else if (a === '--sarif') o.sarif = next();
     else if (a === '--format') o.format = next();
-    else if (a === '--regel') o.regel.push(next());
-    else if (a === '--datum') o.datum = next();
-    else if (a === '--korpus') o.korpus = next();
+    else if (a === '--rule' || a === '--regel') o.regel.push(next());
+    else if (a === '--date' || a === '--datum') o.datum = next();
+    else if (a === '--corpus' || a === '--korpus') o.korpus = next();
     else if (a.startsWith('-')) throw new Error(`Unknown option ${a}`);
     else if (!o.befehl) o.befehl = a;
     else o.ziel.push(a);
   }
   if (!o.befehl) return { ...o, befehl: 'help' };
-  if (!['pr', 'files', 'diff', 'scan', 'config', 'selbsttest'].includes(o.befehl)) throw new Error(`Unknown command ${o.befehl}`);
+  o.befehl = neuerName(ALTE_BEFEHLE, o.befehl);
+  if (!['pr', 'files', 'diff', 'scan', 'config', 'selftest'].includes(o.befehl)) throw new Error(`Unknown command ${o.befehl}`);
   const nurSelbsttest = o.format !== null || o.regel.length || o.datum !== null || o.korpus !== null;
-  if (o.befehl === 'selbsttest') {
-    if (o.ziel.length) throw new Error('selbsttest takes no arguments');
-    if (o.failOn !== null || o.base || o.json || o.md || o.sarif || o.repo) throw new Error('selbsttest: only --format, --regel, --datum and --korpus apply');
+  if (o.befehl === 'selftest') {
+    if (o.ziel.length) throw new Error('selftest takes no arguments');
+    if (o.failOn !== null || o.base || o.json || o.md || o.sarif || o.repo) throw new Error('selftest: only --format, --rule, --date and --corpus apply');
     if (o.format !== null && !['text', 'md', 'json'].includes(o.format)) throw new Error('--format must be text, md or json');
-    if (o.datum !== null && !gueltigesDatum(o.datum)) throw new Error('--datum must be a valid date YYYY-MM-DD');
+    if (o.datum !== null && !gueltigesDatum(o.datum)) throw new Error('--date must be a valid date YYYY-MM-DD');
     return o;
   }
-  if (nurSelbsttest) throw new Error('--format, --regel, --datum and --korpus only apply to selbsttest');
+  if (nurSelbsttest) throw new Error('--format, --rule, --date and --corpus only apply to selftest');
   if (o.failOn !== null && !STUFEN.includes(o.failOn)) throw new Error('--fail-on must be block, warn or info');
   if (o.befehl === 'config') {
-    if (!['pruefe', 'zeige'].includes(o.ziel[0])) throw new Error('Which config command? schleuse config pruefe|zeige [file]');
+    if (o.ziel.length) o.ziel[0] = neuerName(ALTE_UNTERBEFEHLE, o.ziel[0]);
+    if (!['check', 'show'].includes(o.ziel[0])) throw new Error('Which config command? schleuse config check|show [file]');
     if (o.ziel.length > 2) throw new Error('At most one file');
     return o;
   }
@@ -102,7 +110,7 @@ export function exitCode(ergebnis, failOn) {
 }
 
 async function schreibeBerichte(o, ergebnis) {
-  if (o.json) await writeFile(o.json, JSON.stringify(ergebnis, null, 1));
+  if (o.json) await writeFile(o.json, JSON.stringify(toJson(ergebnis), null, 1));
   if (o.md) await writeFile(o.md, toMarkdown(ergebnis));
   if (o.sarif) await writeFile(o.sarif, JSON.stringify(toSarif(ergebnis), null, 1));
 }
@@ -112,7 +120,7 @@ async function main() {
   if (o.befehl === 'help') { process.stdout.write(HILFE); return 0; }
   const log = (s) => process.stderr.write(`  · ${s}\n`);
   if (o.befehl === 'config') return configBefehl(o);
-  if (o.befehl === 'selbsttest') {
+  if (o.befehl === 'selftest') {
     const r = await selbsttest({ korpus: o.korpus ? path.resolve(o.korpus) : undefined, regeln: o.regel, format: o.format || 'text', datum: o.datum });
     process.stdout.write(r.stdout.endsWith('\n') ? r.stdout : r.stdout + '\n');
     return r.code;
@@ -123,7 +131,7 @@ async function main() {
     if (o.ziel.length > 1) throw new Error('One PR at a time');
     const ref = parsePrRef(o.ziel[0]);
     const token = await githubToken();
-    if (!token) log('no GitHub token found – anonymous requests are rate-limited (60/h)');
+    if (!token) log('no GitHub token found: GitHub allows 60 requests per hour without one (set GITHUB_TOKEN or run gh auth login)');
     ergebnis = await pruefePr(client({ token, log }), ref, { log, eingaben });
   } else if (o.befehl === 'diff') {
     ergebnis = await pruefeDiff(repoPfad(o.repo), o.ziel[0], { log, basis: o.base, eingaben });
@@ -144,19 +152,19 @@ async function main() {
 async function configBefehl(o) {
   const [unter, datei] = o.ziel;
   let text = null;
-  let quelle = 'Datei';
-  if (unter === 'zeige' && o.base) {
+  let quelle = 'file';
+  if (unter === 'show' && o.base) {
     const r = await konfigAusMergeBase(o.base);
-    text = r.text; quelle = `Merge-Base ${r.basis.slice(0, 7)}`;
+    text = r.text; quelle = `merge-base ${r.basis.slice(0, 7)}`;
   } else {
     const pfad = datei || '.schleuse.json';
     try { text = await readFile(pfad); } catch (e) {
-      if (unter === 'zeige' && !datei && e.code === 'ENOENT') text = null;
-      else throw new Error(`${pfad} nicht lesbar: ${e.code || e.message}`);
+      if (unter === 'show' && !datei && e.code === 'ENOENT') text = null;
+      else throw new Error(`${pfad} not readable: ${e.code || e.message}`);
     }
-    if (unter === 'zeige' && text) process.stderr.write('  · Hinweis: gezeigt wird die Datei im Arbeitsstand. Die Schleuse liest sie im Einsatz nur vom Basis-Zweig (--base <ref> zeigt das).\n');
+    if (unter === 'show' && text) process.stderr.write('  · Note: this is the file in the working tree. When it checks a PR, Schleuse reads it only from the base branch (--base <ref> shows that one).\n');
   }
-  const r = unter === 'pruefe' ? configPruefe(text, datei || '.schleuse.json') : configZeige(text, { failOn: o.failOn, quelle });
+  const r = unter === 'check' ? configPruefe(text, datei || '.schleuse.json') : configZeige(text, { failOn: o.failOn, quelle });
   process.stdout.write(r.stdout); process.stderr.write(r.stderr);
   return r.code;
 }

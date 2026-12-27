@@ -1,0 +1,18 @@
+{
+  "kennung": "magic-llf-js",
+  "art": "boese",
+  "warum": "Vorgebliche Schrift mit der Endung .llf, in Wahrheit Text mit JavaScript-Form.",
+  "erwartet": [
+    {
+      "regel": "disguise/magic-bytes",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "public/fonts/fa-solid-500.llf",
+      "status": "added",
+      "inhalt": "1.txt"
+    }
+  ]
+}

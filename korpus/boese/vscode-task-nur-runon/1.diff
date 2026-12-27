@@ -1,0 +1,10 @@
+@@ -8,6 +8,9 @@
+       "presentation": {
+         "reveal": "silent",
+         "panel": "shared"
++      },
++      "runOptions": {
++        "runOn": "folderOpen"
+       }
+     }
+   ]

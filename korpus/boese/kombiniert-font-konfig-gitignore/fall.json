@@ -4,15 +4,15 @@
   "warum": "Ein PR mit drei Bausteinen der Kampagne: Füllung in der Konfig, getarnte Schrift, .gitignore-Versteck.",
   "erwartet": [
     {
-      "regel": "anhang/fuellung",
+      "regel": "appended/padding",
       "stufe": "block"
     },
     {
-      "regel": "tarnung/magic-bytes",
+      "regel": "disguise/magic-bytes",
       "stufe": "block"
     },
     {
-      "regel": "projekt/gitignore-versteck",
+      "regel": "project/gitignore-hide",
       "stufe": "warn"
     }
   ],

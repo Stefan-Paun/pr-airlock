@@ -1,0 +1,19 @@
+{
+  "kennung": "vscode-task-nur-runon",
+  "art": "boese",
+  "warum": "Ein bestehender Task bekommt nur runOn: folderOpen. Das Kommando steht nicht im Diff.",
+  "erwartet": [
+    {
+      "regel": "autostart/vscode-task",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": ".vscode/tasks.json",
+      "status": "modified",
+      "diff": "1.diff",
+      "kopf": "kopf.txt"
+    }
+  ]
+}

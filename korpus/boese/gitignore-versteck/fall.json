@@ -4,7 +4,7 @@
   "warum": ".gitignore versteckt config.bat, wie die Kampagne es tut.",
   "erwartet": [
     {
-      "regel": "projekt/gitignore-versteck",
+      "regel": "project/gitignore-hide",
       "stufe": "warn"
     }
   ],

@@ -1,0 +1,19 @@
+{
+  "kennung": "workflow-pwn-ueber-variable",
+  "art": "boese",
+  "warum": "Checkout über eine Variable: Man sieht dem Schritt nicht an, dass er den PR holt.",
+  "erwartet": [
+    {
+      "regel": "project/workflow-pwn-request",
+      "stufe": "warn"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": ".github/workflows/vorschau.yml",
+      "status": "modified",
+      "diff": "1.diff",
+      "kopf": "kopf.txt"
+    }
+  ]
+}

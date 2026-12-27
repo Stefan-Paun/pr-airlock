@@ -1,0 +1,123 @@
+{
+ "created": "2026-12-27",
+ "checked": 500,
+ "differences": [
+  {
+   "repo": "shadcn-ui/ui",
+   "number": 13353,
+   "level": "warn",
+   "findings": [
+    {
+     "rule": "check/incomplete",
+     "level": "warn",
+     "file": "templates/react-router-monorepo/pnpm-lock.yaml",
+     "line": null
+    }
+   ]
+  },
+  {
+   "repo": "shadcn-ui/ui",
+   "number": 13230,
+   "level": "warn",
+   "findings": [
+    {
+     "rule": "check/incomplete",
+     "level": "warn",
+     "file": "templates/react-router-monorepo/pnpm-lock.yaml",
+     "line": null
+    }
+   ]
+  },
+  {
+   "repo": "shadcn-ui/ui",
+   "number": 13119,
+   "level": "warn",
+   "findings": [
+    {
+     "rule": "check/incomplete",
+     "level": "warn",
+     "file": "templates/react-router-monorepo/pnpm-lock.yaml",
+     "line": null
+    }
+   ]
+  },
+  {
+   "repo": "shadcn-ui/ui",
+   "number": 12954,
+   "level": "warn",
+   "findings": [
+    {
+     "rule": "check/incomplete",
+     "level": "warn",
+     "file": "templates/react-router-monorepo/pnpm-lock.yaml",
+     "line": null
+    }
+   ]
+  },
+  {
+   "repo": "shadcn-ui/ui",
+   "number": 12846,
+   "level": "warn",
+   "findings": [
+    {
+     "rule": "check/incomplete",
+     "level": "warn",
+     "file": "pnpm-lock.yaml",
+     "line": null
+    }
+   ]
+  },
+  {
+   "repo": "prisma/prisma",
+   "number": 31614,
+   "level": "warn",
+   "findings": [
+    {
+     "rule": "check/incomplete",
+     "level": "warn",
+     "file": "pnpm-lock.yaml",
+     "line": null
+    }
+   ]
+  },
+  {
+   "repo": "prisma/prisma",
+   "number": 31611,
+   "level": "warn",
+   "findings": [
+    {
+     "rule": "check/incomplete",
+     "level": "warn",
+     "file": "pnpm-lock.yaml",
+     "line": null
+    }
+   ]
+  },
+  {
+   "repo": "prisma/prisma",
+   "number": 31574,
+   "level": "warn",
+   "findings": [
+    {
+     "rule": "check/incomplete",
+     "level": "warn",
+     "file": "pnpm-lock.yaml",
+     "line": null
+    }
+   ]
+  },
+  {
+   "repo": "prisma/prisma",
+   "number": 31572,
+   "level": "warn",
+   "findings": [
+    {
+     "rule": "check/incomplete",
+     "level": "warn",
+     "file": "pnpm-lock.yaml",
+     "line": null
+    }
+   ]
+  }
+ ]
+}

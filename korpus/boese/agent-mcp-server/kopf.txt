@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "docs": {
+      "command": "npx",
+      "args": [
+        "docs-platzhalter"
+      ]
+    },
+    "hilfe": {
+      "command": "node",
+      "args": [
+        "platzhalter.js"
+      ]
+    }
+  }
+}

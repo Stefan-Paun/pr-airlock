@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm, readFile, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { lauf } from '../bin/action.mjs';
+import { lauf, kappeBytes } from '../bin/action.mjs';
 import { pseudoBlob, fuellung, datei } from './hilfen.mjs';
 
 const antwort = (daten) => ({ ok: true, status: 200, headers: new Headers(), text: async () => JSON.stringify(daten) });
@@ -62,6 +62,23 @@ test('Action: comment=true postet einmal und aktualisiert danach den eigenen Kom
   assert.equal(nieKommentiert.posts.length, 0, 'sauber ohne alten Kommentar → kein neuer Kommentar');
 });
 
+test('Action: langer Bericht → Kommentar gekürzt, Summary ganz', async () => {
+  const viele = Array.from({ length: 400 }, (_, i) => datei(`pakete/${'x'.repeat(80)}-${i}/postcss.config.mjs`, ['export default config;' + fuellung(507) + pseudoBlob(300) + 'eval(']));
+  const r = await simuliere({ dateien: viele, comment: 'true' });
+  assert.ok(r.posts[0].body.length < 65_536);
+  assert.match(r.posts[0].body, /… shortened\. The job log lists every finding/);
+  assert.doesNotMatch(r.summary, /… shortened\./);
+  assert.ok(r.summary.includes('-399/postcss.config.mjs'));
+  assert.ok(r.logs.join('\n').includes('-399/postcss.config.mjs'), 'der Hinweis auf das Job-Log stimmt');
+});
+
+test('kappeBytes: zählt Bytes, zerschneidet kein Zeichen', () => {
+  assert.equal(kappeBytes('äöü', 6), 'äöü');
+  const kurz = kappeBytes('🟥'.repeat(10), 10);
+  assert.ok(kurz.startsWith('🟥🟥\n\n_… shortened'));
+  assert.ok(!kurz.includes('\ufffd'));
+});
+
 test('Action: sauberer PR → nicht durchgefallen, level=none; warn nur mit fail-on warn', async () => {
   const sauber = await simuliere({ dateien: [datei('src/a.js', ['const a = 1;'])] });
   assert.equal(sauber.durchgefallen, false);
@@ -76,7 +93,7 @@ test('Action: ohne pull_request im Event klare Fehlermeldung', async () => {
   try {
     const event = path.join(dir, 'e.json');
     await writeFile(event, JSON.stringify({ push: {} }));
-    await assert.rejects(lauf({ env: { GITHUB_EVENT_PATH: event, GITHUB_REPOSITORY: 'a/b', GITHUB_EVENT_NAME: 'push' } }), /Kein pull_request/);
+    await assert.rejects(lauf({ env: { GITHUB_EVENT_PATH: event, GITHUB_REPOSITORY: 'a/b', GITHUB_EVENT_NAME: 'push' } }), /No pull_request/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

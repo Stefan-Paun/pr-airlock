@@ -8,7 +8,7 @@
       "art": "fehlalarm",
       "regel": "autostart/vscode-task",
       "stufe": "warn",
-      "grund": "Ein reiner tsc-Watcher ist üblich und blockt nicht mehr. Er startet trotzdem von selbst beim Öffnen des Ordners, darum bleibt eine Warnung."
+      "grund": "A plain tsc watcher is common and no longer blocks. It still starts by itself when the folder is opened, so a warning remains."
     }
   ],
   "dateien": [

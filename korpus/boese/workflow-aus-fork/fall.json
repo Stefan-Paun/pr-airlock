@@ -4,7 +4,7 @@
   "warum": "Ein Fork ändert eine Workflow-Datei.",
   "erwartet": [
     {
-      "regel": "projekt/workflow-aus-fork",
+      "regel": "project/workflow-from-fork",
       "stufe": "warn"
     }
   ],

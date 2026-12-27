@@ -4,7 +4,7 @@
   "warum": "Ein vorhandenes Paket wird im Lockfile bei gleicher Version von einem fremden Host aufgelöst.",
   "erwartet": [
     {
-      "regel": "lieferkette/quelle-gewechselt",
+      "regel": "supply-chain/source-changed",
       "stufe": "block"
     }
   ],

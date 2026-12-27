@@ -1,0 +1,19 @@
+{
+  "kennung": "vscode-task-nur-kommando",
+  "art": "boese",
+  "warum": "Ein Task, der schon beim Öffnen startet, bekommt ein anderes Kommando.",
+  "erwartet": [
+    {
+      "regel": "autostart/vscode-task",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": ".vscode/tasks.json",
+      "status": "modified",
+      "diff": "1.diff",
+      "kopf": "kopf.txt"
+    }
+  ]
+}

@@ -15,7 +15,7 @@ const exec = promisify(execFile);
 const BIN = new URL('../bin/schleuse.mjs', import.meta.url).pathname;
 
 const ergebnisMitBefund = {
-  befunde: [{ regel: 'anhang/fuellung', stufe: 'block', datei: 'a/postcss.config.mjs', zeile: 9, auszug: 'x](http://evil) <img> `tick` |pipe|', warum: 'Code hinter 507 Leerzeichen', quelle: 'q' },
+  befunde: [{ regel: 'appended/padding', stufe: 'block', datei: 'a/postcss.config.mjs', zeile: 9, auszug: 'x](http://evil) <img> `tick` |pipe|', warum: 'Code hinter 507 Leerzeichen', quelle: 'q' },
     { regel: 'autostart/npm-lifecycle', stufe: 'warn', datei: 'package.json', zeile: 3, auszug: '"postinstall": "node x"', warum: 'läuft bei install', quelle: 'q' }],
   meta: { ziel: 'org/repo#1', dateien: 3, hinweise: ['Hinweis <b>'] },
 };
@@ -60,11 +60,11 @@ test('CLI files: vergiftete Konfig → Exit 1 mit Berichten, saubere → Exit 0,
     await writeFile(sauber, 'export const a = 1;\n');
     const md = path.join(dir, 'b.md'); const sarif = path.join(dir, 'b.sarif'); const json = path.join(dir, 'b.json');
     await assert.rejects(exec(process.execPath, [BIN, 'files', boese, '--md', md, '--sarif', sarif, '--json', json]), (e) => e.code === 1 && /BLOCK/.test(e.stdout));
-    assert.match(await readFile(md, 'utf8'), /anhang\\\/fuellung|anhang\/fuellung/);
+    assert.match(await readFile(md, 'utf8'), /anhang\\\/fuellung|appended\/padding/);
     assert.equal(JSON.parse(await readFile(sarif, 'utf8')).version, '2.1.0');
-    assert.equal(JSON.parse(await readFile(json, 'utf8')).befunde.length, 2); // Marker + Füllung
+    assert.equal(JSON.parse(await readFile(json, 'utf8')).findings.length, 2); // Marker + Füllung
     const { stdout } = await exec(process.execPath, [BIN, 'files', sauber]);
-    assert.match(stdout, /Keine Auffälligkeit/);
+    assert.match(stdout, /Nothing suspicious/);
     await assert.rejects(exec(process.execPath, [BIN, 'files', path.join(dir, 'fehlt.js')]), (e) => e.code === 2);
     const hilfe = await exec(process.execPath, [BIN, '--help']);
     assert.match(hilfe.stdout, /schleuse pr/);

@@ -4,15 +4,15 @@
   "warum": "Füllung mit 110 Leerzeichen, also knapp unter der Schwelle von 120. Zeigt die bewusste Grenze der Regel.",
   "erwartet": [
     {
-      "regel": "anhang/fuellung",
+      "regel": "appended/padding",
       "stufe": "block"
     }
   ],
   "bekannt": [
     {
       "art": "luecke",
-      "regel": "anhang/fuellung",
-      "grund": "Die Schwelle liegt bei 120 Weißraum-Zeichen (gemessen: echte Fälle haben 500 bis 2000). Kürzere Füllungen sind auf dem Bildschirm meist noch sichtbar; die Schwelle ist per .schleuse.json senkbar."
+      "regel": "appended/padding",
+      "grund": "The threshold is 120 whitespace characters (measured: real cases have 500 to 2000). Shorter padding is usually still visible on screen; the threshold can be lowered in .schleuse.json."
     }
   ],
   "dateien": [

@@ -1,0 +1,13 @@
+{
+  "kennung": "unsichtbar-icon-font",
+  "art": "gut",
+  "warum": "Icon-Font-Zuordnung: einzelne Private-Use-Zeichen je Zeile.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": "src/icons.ts",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

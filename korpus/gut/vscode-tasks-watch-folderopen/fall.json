@@ -8,7 +8,7 @@
       "art": "fehlalarm",
       "regel": "autostart/vscode-task",
       "stufe": "warn",
-      "grund": "Ein npm-Watch-Task mit folderOpen hat kein command-Feld; die Regel warnt trotzdem, weil sie nicht prüft, was hinter dem npm-Skript steht. Nur warn."
+      "grund": "An npm watch task with folderOpen has no command field; the rule still warns because it does not check what is behind the npm script. Warn only."
     }
   ],
   "dateien": [

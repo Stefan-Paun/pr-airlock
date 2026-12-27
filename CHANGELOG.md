@@ -1,0 +1,30 @@
+# Changelog
+
+## Unreleased
+
+## 1.1.0
+
+### Upgrading from 1.0.0
+- **Rule ids and output are English now** (for example `tarnung/magic-bytes` → `disguise/magic-bytes`), and so are the field names of `--json`. If you filter code scanning alerts by rule id or read the JSON, switch to the new names; the README has a table.
+- There are more rules, and some checks are stricter. A PR that passed with 1.0.0 can now be reported or blocked.
+- A truncated file list is now `block`: if not every file could be checked, the gate stays closed.
+- Public repositories: since 2 December 2026 GitHub blocks `pull_request_target` by default. The README describes the event policy it needs and an alternative with `pull_request`.
+
+### Added
+- `.schleuse.json`: change the severity of rules, turn them off, set exceptions and thresholds. It is read from the base branch only, so a PR cannot loosen its own check; a PR that changes it is reported (`config/changed`). `schleuse config` checks and shows it.
+- `fail-on` can come from `failOn` in `.schleuse.json`. Without either, `block` still applies.
+- Local commands `schleuse diff` and `schleuse scan`, which work without the GitHub API.
+- Rules `supply-chain/*`: lockfile sources that change, redirected registries, dependencies straight from git or a URL, new install scripts, names close to an existing dependency, lockfile changes without a manifest change.
+- Rules `autostart/agent-config`, `disguise/invisible` and `disguise/chain-loader`, and Ethereum markers. They warn, they do not block.
+- `schleuse selftest`: runs the rules against a corpus of defused bad cases and harmless look-alikes. Results are in `docs/METRICS.md`.
+- A repeatable field test over 500 merged PRs, described in `docs/FIELD-TEST.md`.
+
+### Changed
+- Workflow files and `.vscode/tasks.json` are read whole and compared with their state before the PR, so a PR that adds only the missing dangerous line is noticed too.
+- A plain `tsc --watch` task that runs on folder open is only a warning, unless the PR can change which `tsc` runs.
+- The job summary contains the full report.
+- If the API limit is used up and resets only much later, the command stops at once with a clear message instead of waiting for minutes.
+
+## 1.0.0
+
+- First release: GitHub Action and command line tool.

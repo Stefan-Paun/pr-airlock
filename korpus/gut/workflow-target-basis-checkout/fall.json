@@ -1,0 +1,14 @@
+{
+  "kennung": "workflow-target-basis-checkout",
+  "art": "gut",
+  "warum": "pull_request_target mit Checkout der Basis; der PR-Head kommt nur als Name der Concurrency-Gruppe vor.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": ".github/workflows/vorschau.yml",
+      "status": "modified",
+      "diff": "1.diff",
+      "kopf": "kopf.txt"
+    }
+  ]
+}

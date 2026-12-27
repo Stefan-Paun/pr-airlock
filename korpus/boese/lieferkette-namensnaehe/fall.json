@@ -4,7 +4,7 @@
   "warum": "Neues Paket, dessen Name nur im Trennzeichen von einem vorhandenen abweicht.",
   "erwartet": [
     {
-      "regel": "lieferkette/namensnaehe",
+      "regel": "supply-chain/similar-name",
       "stufe": "warn"
     }
   ],

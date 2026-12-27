@@ -1,0 +1,19 @@
+{
+  "kennung": "workflow-pwn-nur-trigger",
+  "art": "boese",
+  "warum": "Ein Workflow, der den PR-Head auscheckt, wird von pull_request auf pull_request_target umgestellt.",
+  "erwartet": [
+    {
+      "regel": "project/workflow-pwn-request",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": ".github/workflows/vorschau.yml",
+      "status": "modified",
+      "diff": "1.diff",
+      "kopf": "kopf.txt"
+    }
+  ]
+}

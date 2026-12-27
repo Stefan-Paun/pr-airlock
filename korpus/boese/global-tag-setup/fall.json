@@ -4,7 +4,7 @@
   "warum": "Versions-Tag global.o='5-3-235-du' in einem Test-Setup; ohne Konfig-Datei und Token nur warn.",
   "erwartet": [
     {
-      "regel": "anhang/global-tag",
+      "regel": "appended/global-tag",
       "stufe": "warn"
     }
   ],

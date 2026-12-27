@@ -8,7 +8,7 @@
       "art": "fehlalarm",
       "regel": "autostart/npm-lifecycle",
       "stufe": "warn",
-      "grund": "Die Regel warnt bewusst bei jedem neuen install/prepare-Skript, weil es bei jedem Install läuft; „husky“ ist harmlos, aber eine Liste harmloser Werte wäre leicht zu missbrauchen. Nur warn, blockt mit dem Standard nicht."
+      "grund": "The rule deliberately warns on every new install/prepare script because it runs on every install; \"husky\" is harmless, but a list of harmless values would be easy to abuse. Warn only, does not block by default."
     }
   ],
   "dateien": [

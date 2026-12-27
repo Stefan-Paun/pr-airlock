@@ -4,7 +4,7 @@
   "warum": "pull_request_target plus Checkout des PR-Heads: fremder Code mit Repo-Rechten.",
   "erwartet": [
     {
-      "regel": "projekt/workflow-pwn-request",
+      "regel": "project/workflow-pwn-request",
       "stufe": "block"
     }
   ],

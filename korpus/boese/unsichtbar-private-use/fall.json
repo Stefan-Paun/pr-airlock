@@ -1,0 +1,18 @@
+{
+  "kennung": "unsichtbar-private-use",
+  "art": "boese",
+  "warum": "Derselbe Trick mit Zeichen aus der Private Use Area, Inhalt bedeutungslos.",
+  "erwartet": [
+    {
+      "regel": "disguise/invisible",
+      "stufe": "warn"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "lib/util.ts",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

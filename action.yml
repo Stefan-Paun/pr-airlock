@@ -1,5 +1,5 @@
-name: 'Schleuse – PR poisoning gate'
-description: 'Reads an incoming pull request as data through the GitHub API (never checks it out, never runs it) and blocks PolinRider-style payloads: code hidden behind whitespace padding in config files, known campaign markers, fonts/images that are really JavaScript, auto-run VS Code tasks, install scripts.'
+name: 'Schleuse PR Airlock'
+description: 'Checks a pull request for PolinRider-style hidden code. Reads it via the GitHub API, never checks it out or runs it.'
 author: 'Stefan Paun'
 branding:
   icon: 'shield'

@@ -4,7 +4,7 @@
   "warum": ".yarnrc.yml schaltet die TLS-Prüfung der Registry ab.",
   "erwartet": [
     {
-      "regel": "lieferkette/registry-umgebogen",
+      "regel": "supply-chain/registry-redirected",
       "stufe": "block"
     }
   ],

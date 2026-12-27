@@ -12,7 +12,7 @@ import { werte } from '../lib/selbsttest/auswertung.mjs';
 
 const exec = promisify(execFile);
 const BIN = new URL('../bin/schleuse.mjs', import.meta.url).pathname;
-const KENNZAHLEN = new URL('../docs/KENNZAHLEN.md', import.meta.url);
+const METRICS = new URL('../docs/METRICS.md', import.meta.url);
 
 async function lauf(args) {
   try { const r = await exec(process.execPath, [BIN, ...args], { maxBuffer: 8 * 1024 * 1024 }); return { code: 0, ...r }; } catch (e) { return { code: e.code, stdout: e.stdout, stderr: e.stderr }; }
@@ -30,7 +30,7 @@ async function miniKorpus(faelle) {
   return wurzel;
 }
 const gitignoreFall = (kennung, zeile) => ({
-  fall: { kennung, art: 'boese', warum: '.gitignore versteckt ein Skript', erwartet: [{ regel: 'projekt/gitignore-versteck', stufe: 'warn' }], dateien: [{ pfad: '.gitignore', diff: '1.diff' }] },
+  fall: { kennung, art: 'boese', warum: '.gitignore versteckt ein Skript', erwartet: [{ regel: 'project/gitignore-hide', stufe: 'warn' }], dateien: [{ pfad: '.gitignore', diff: '1.diff' }] },
   dateien: { '1.diff': `@@ -1,1 +1,2 @@\n node_modules/\n+${zeile}\n` },
 });
 const guterFall = (kennung, zeile) => ({
@@ -38,69 +38,69 @@ const guterFall = (kennung, zeile) => ({
   dateien: { '1.diff': `@@ -1,1 +1,2 @@\n   "scripts": {\n+${zeile}\n` },
 });
 
-test('parseArgs: selbsttest mit Optionen, falsche Kombinationen werden abgelehnt', () => {
-  const o = parseArgs(['selbsttest', '--format', 'md', '--regel', 'anhang/*', '--regel', 'marker/*', '--datum', '2026-11-27']);
-  assert.equal(o.befehl, 'selbsttest');
+test('parseArgs: selftest mit Optionen, falsche Kombinationen werden abgelehnt', () => {
+  const o = parseArgs(['selftest', '--format', 'md', '--rule', 'appended/*', '--rule', 'marker/*', '--date', '2026-11-27']);
+  assert.equal(o.befehl, 'selftest');
   assert.equal(o.format, 'md');
-  assert.deepEqual(o.regel, ['anhang/*', 'marker/*']);
-  assert.throws(() => parseArgs(['selbsttest', '--format', 'html']), /--format/);
-  assert.throws(() => parseArgs(['selbsttest', '--datum', '27.11.2026']), /--datum/);
-  assert.throws(() => parseArgs(['selbsttest', 'extra']), /no arguments/);
-  assert.throws(() => parseArgs(['selbsttest', '--fail-on', 'warn']), /only --format/);
-  assert.throws(() => parseArgs(['scan', '--format', 'md']), /only apply to selbsttest/);
+  assert.deepEqual(o.regel, ['appended/*', 'marker/*']);
+  assert.throws(() => parseArgs(['selftest', '--format', 'html']), /--format/);
+  assert.throws(() => parseArgs(['selftest', '--date', '27.11.2026']), /--date/);
+  assert.throws(() => parseArgs(['selftest', 'extra']), /no arguments/);
+  assert.throws(() => parseArgs(['selftest', '--fail-on', 'warn']), /only --format/);
+  assert.throws(() => parseArgs(['scan', '--format', 'md']), /only apply to selftest/);
 });
 
 test('quoteText: immer mit Zähler und Nenner, nie fälschlich 0 % oder 100 %', () => {
-  assert.equal(quoteText({ zaehler: 57, nenner: 58 }), '98 % (57/58)');
-  assert.equal(quoteText({ zaehler: 199, nenner: 200 }), '99 % (199/200)');
-  assert.equal(quoteText({ zaehler: 1, nenner: 300 }), '1 % (1/300)');
-  assert.equal(quoteText({ zaehler: 0, nenner: 63 }), '0 % (0/63)');
-  assert.equal(quoteText({ zaehler: 0, nenner: 0 }), '– (0/0)');
+  assert.equal(quoteText({ zaehler: 57, nenner: 58 }), '98% (57/58)');
+  assert.equal(quoteText({ zaehler: 199, nenner: 200 }), '99% (199/200)');
+  assert.equal(quoteText({ zaehler: 1, nenner: 300 }), '1% (1/300)');
+  assert.equal(quoteText({ zaehler: 0, nenner: 63 }), '0% (0/63)');
+  assert.equal(quoteText({ zaehler: 0, nenner: 0 }), 'n/a (0/0)');
 });
 
-test('selbsttest CLI auf dem mitgelieferten Korpus: bestanden, Exit 0, alle Formate', async () => {
-  const text = await lauf(['selbsttest']);
+test('selftest CLI auf dem mitgelieferten Korpus: bestanden, Exit 0, alle Formate', async () => {
+  const text = await lauf(['selftest']);
   assert.equal(text.code, 0, text.stderr);
-  assert.match(text.stdout, /Ergebnis: bestanden/);
-  assert.match(text.stdout, /anhang\/fuellung\s+\d+ % \(\d+\/\d+\)/);
-  const json = await lauf(['selbsttest', '--format', 'json', '--regel', 'tarnung/*']);
+  assert.match(text.stdout, /Result: passed/);
+  assert.match(text.stdout, /appended\/padding\s+\d+% \(\d+\/\d+\)/);
+  const json = await lauf(['selftest', '--format', 'json', '--rule', 'disguise/*']);
   assert.equal(json.code, 0);
   const j = JSON.parse(json.stdout);
-  assert.ok(j.regeln.every((r) => r.id.startsWith('tarnung/')));
+  assert.ok(j.rules.every((r) => r.id.startsWith('disguise/')));
   assert.deepEqual(j.hygiene, []);
-  const md = await lauf(['selbsttest', '--format', 'md', '--datum', '2001-02-03']);
+  const md = await lauf(['selftest', '--format', 'md', '--date', '2001-02-03']);
   assert.equal(md.code, 0);
-  assert.match(md.stdout, /^# Kennzahlen\n\nErzeugt am 2001-02-03/);
+  assert.match(md.stdout, /^# Metrics\n\nGenerated on 2001-02-03/);
 });
 
-test('selbsttest Exit-Codes: fehlender Befund 1, Fehlalarm 1, Hygiene-Verstoß 1, kaputter Korpus 2', async () => {
+test('selftest Exit-Codes: fehlender Befund 1, Fehlalarm 1, Hygiene-Verstoß 1, kaputter Korpus 2', async () => {
   const sauber = await miniKorpus({ 'boese/treffer': gitignoreFall('treffer', 'config.bat'), 'gut/still': guterFall('still', '    "lint": "eslint .",') });
   const fehlt = await miniKorpus({ 'boese/verfehlt': gitignoreFall('verfehlt', 'cache/') });
   const alarm = await miniKorpus({ 'boese/treffer': gitignoreFall('treffer', 'config.bat'), 'gut/laerm': guterFall('laerm', '    "postinstall": "node x.js",') });
   const schmutzig = await miniKorpus({ 'boese/treffer': gitignoreFall('treffer', 'config.bat'), 'gut/adresse': guterFall('adresse', '    "docs": "open https://docs.beispiel-firma.io",') });
   const kaputt = await miniKorpus({ 'gut/kaputt': { fall: { kennung: 'anders', art: 'gut', warum: 'passt nicht zum Ordner', dateien: [] } } });
   try {
-    assert.equal((await lauf(['selbsttest', '--korpus', sauber])).code, 0);
-    const r1 = await lauf(['selbsttest', '--korpus', fehlt]);
+    assert.equal((await lauf(['selftest', '--corpus', sauber])).code, 0);
+    const r1 = await lauf(['selftest', '--corpus', fehlt]);
     assert.equal(r1.code, 1);
-    assert.match(r1.stdout, /verfehlt · Lücke · projekt\/gitignore-versteck/);
-    const r2 = await lauf(['selbsttest', '--korpus', alarm]);
+    assert.match(r1.stdout, /verfehlt · missed · project\/gitignore-hide/);
+    const r2 = await lauf(['selftest', '--corpus', alarm]);
     assert.equal(r2.code, 1);
-    assert.match(r2.stdout, /laerm · Fehlalarm · autostart\/npm-lifecycle/);
-    const r3 = await lauf(['selbsttest', '--korpus', schmutzig]);
+    assert.match(r2.stdout, /laerm · false alarm · autostart\/npm-lifecycle/);
+    const r3 = await lauf(['selftest', '--corpus', schmutzig]);
     assert.equal(r3.code, 1);
-    assert.match(r3.stdout, /Korpus-Hygiene verletzt/);
-    const r4 = await lauf(['selbsttest', '--korpus', kaputt]);
+    assert.match(r3.stdout, /Corpus hygiene violated/);
+    const r4 = await lauf(['selftest', '--corpus', kaputt]);
     assert.equal(r4.code, 2);
-    assert.match(r4.stderr, /passt nicht zum Ordner/);
+    assert.match(r4.stderr, /does not match the folder/);
   } finally {
     for (const w of [sauber, fehlt, alarm, schmutzig, kaputt]) await rm(w, { recursive: true, force: true });
   }
 });
 
-test('docs/KENNZAHLEN.md passt zum Korpus (sonst: node bin/schleuse.mjs selbsttest --format md --datum <heute> > docs/KENNZAHLEN.md)', async () => {
-  const eingecheckt = await readFile(KENNZAHLEN, 'utf8');
-  const datum = /^Erzeugt am (\d{4}-\d{2}-\d{2}) /m.exec(eingecheckt)?.[1];
+test('docs/METRICS.md passt zum Korpus (sonst: node bin/schleuse.mjs selftest --format md --date <heute> > docs/METRICS.md)', async () => {
+  const eingecheckt = await readFile(METRICS, 'utf8');
+  const datum = /^Generated on (\d{4}-\d{2}-\d{2}) /m.exec(eingecheckt)?.[1];
   assert.ok(datum, 'Datum der Erzeugung fehlt');
   const { stdout, code } = await selbsttest({ format: 'md', datum });
   assert.equal(code, 0);
@@ -108,9 +108,9 @@ test('docs/KENNZAHLEN.md passt zum Korpus (sonst: node bin/schleuse.mjs selbstte
 });
 
 test('Markdown ist reproduzierbar und braucht ein Datum', () => {
-  const w = werte([{ kennung: 'b1', art: 'boese', erwartet: [{ regel: 'anhang/fuellung' }], bekannt: [] }], new Map([['b1', [{ regel: 'anhang/fuellung', stufe: 'block' }]]]));
+  const w = werte([{ kennung: 'b1', art: 'boese', erwartet: [{ regel: 'appended/padding' }], bekannt: [] }], new Map([['b1', [{ regel: 'appended/padding', stufe: 'block' }]]]));
   assert.equal(alsMarkdown(w, { datum: '2026-01-02' }), alsMarkdown(w, { datum: '2026-01-02' }));
-  assert.throws(() => alsMarkdown(w, {}), /datum/);
+  assert.throws(() => alsMarkdown(w, {}), /date/);
   assert.match(heute(new Date(2026, 0, 5)), /^2026-01-05$/);
 });
 
@@ -118,7 +118,7 @@ test('Review-Funde: ungültiges Datum, fremde Einträge im Korpus, Steuerzeichen
   const { pruefeHygiene } = await import('../lib/selbsttest/hygiene.mjs');
   const { ladeKorpus } = await import('../lib/selbsttest/korpus.mjs');
   const { symlink } = await import('node:fs/promises');
-  assert.throws(() => parseArgs(['selbsttest', '--datum', '2026-99-99']), /valid date/);
+  assert.throws(() => parseArgs(['selftest', '--date', '2026-99-99']), /valid date/);
   await assert.rejects(selbsttest({ format: 'md', datum: '2026-02-30' }), /valid date/);
   assert.ok(pruefeHygiene('"url": "https:\\/\\/c2.beispiel-angreifer.ru\\/x"').length > 0);
 
@@ -129,11 +129,11 @@ test('Review-Funde: ungültiges Datum, fremde Einträge im Korpus, Steuerzeichen
   const steuer = await miniKorpus({ 'gut/steuer': { fall: { kennung: 'steuer', art: 'gut', warum: 'Pfad mit Steuerzeichen', dateien: [{ pfad: 'a\u001b]0;x\u0007.js', hex: '00' }] } } });
   const ohneStufe = await miniKorpus({ 'gut/still': { ...guterFall('still', '    "lint": "eslint .",'), fall: { ...guterFall('still', '').fall, bekannt: [{ art: 'fehlalarm', regel: 'autostart/npm-lifecycle', grund: 'Stufe fehlt hier absichtlich' }] } } });
   try {
-    await assert.rejects(ladeKorpus(mitDatei), /kein Fall-Ordner/);
-    await assert.rejects(ladeKorpus(mitLink), /kein Fall-Ordner/);
-    await assert.rejects(ladeKorpus(steuer), /Steuerzeichen/);
+    await assert.rejects(ladeKorpus(mitDatei), /not a case folder/);
+    await assert.rejects(ladeKorpus(mitLink), /not a case folder/);
+    await assert.rejects(ladeKorpus(steuer), /control characters/);
     await assert.rejects(ladeKorpus(ohneStufe), /bekannt\.stufe/);
-    const r = await lauf(['selbsttest', '--korpus', steuer]);
+    const r = await lauf(['selftest', '--corpus', steuer]);
     assert.equal(r.code, 2);
     assert.ok(!r.stderr.includes('\u001b'), 'keine Escape-Sequenz im Terminal');
   } finally {

@@ -4,7 +4,7 @@
   "warum": "Füllung aus ideographischen Leerzeichen (U+3000) in einer Babel-Konfiguration.",
   "erwartet": [
     {
-      "regel": "anhang/fuellung",
+      "regel": "appended/padding",
       "stufe": "block"
     }
   ],

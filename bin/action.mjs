@@ -17,16 +17,16 @@ export async function lauf({ env = process.env, fetchImpl = fetch, log = (s) => 
   const sicher = (s) => String(s).replace(/^::/gm, '\u200b::').replace(/\r/g, '');
   const logSicher = (s) => log(sicher(s));
   const eventPfad = env.GITHUB_EVENT_PATH;
-  if (!eventPfad) throw new Error('GITHUB_EVENT_PATH fehlt – läuft das außerhalb von GitHub Actions?');
+  if (!eventPfad) throw new Error('GITHUB_EVENT_PATH is missing. Is this running outside GitHub Actions?');
   const event = JSON.parse(await readFile(eventPfad, 'utf8'));
   const pr = event.pull_request;
-  if (!pr) throw new Error(`Kein pull_request im Event (${env.GITHUB_EVENT_NAME || '?'}). Schleuse braucht pull_request_target oder pull_request.`);
+  if (!pr) throw new Error(`No pull_request in the event (${env.GITHUB_EVENT_NAME || '?'}). Schleuse needs pull_request_target or pull_request.`);
   const [owner, repo] = String(env.GITHUB_REPOSITORY || event.repository?.full_name || '').split('/');
-  if (!owner || !repo) throw new Error('Repository unbekannt (GITHUB_REPOSITORY)');
+  if (!owner || !repo) throw new Error('Unknown repository (GITHUB_REPOSITORY)');
   const token = eingabe('token') || env.GITHUB_TOKEN || '';
   // Rangfolge: Eingabe fail-on (wenn gesetzt) > failOn in .schleuse.json (Basis-Stand) > block.
   const failOnEingabe = eingabe('fail-on') || null;
-  if (failOnEingabe && !STUFEN.includes(failOnEingabe)) throw new Error('fail-on muss block, warn oder info sein');
+  if (failOnEingabe && !STUFEN.includes(failOnEingabe)) throw new Error('fail-on must be block, warn or info');
   const api = env.GITHUB_API_URL || 'https://api.github.com';
   const gh = client({ token, fetchImpl, api, log: (s) => logSicher(`  · ${s}`) });
 
@@ -35,9 +35,10 @@ export async function lauf({ env = process.env, fetchImpl = fetch, log = (s) => 
   const stufe = ergebnis.befunde.length ? hoechsteStufe(ergebnis.befunde) : 'none';
   logSicher(toConsole(ergebnis, { farben: false }));
 
-  // GitHub lehnt Kommentare über 65 536 Zeichen ab.
-  const markdown = kappe(toMarkdown(ergebnis), 60_000);
-  if (env.GITHUB_STEP_SUMMARY) await appendFile(env.GITHUB_STEP_SUMMARY, markdown);
+  // Zwei Grenzen von GitHub: Kommentare höchstens 65 536 Zeichen, das Summary eines Schritts höchstens 1 MiB (darüber fällt es ganz weg).
+  const bericht = toMarkdown(ergebnis);
+  const markdown = kappe(bericht, 60_000);
+  if (env.GITHUB_STEP_SUMMARY) await appendFile(env.GITHUB_STEP_SUMMARY, kappeBytes(bericht, 1_000_000));
   if (env.GITHUB_OUTPUT) await appendFile(env.GITHUB_OUTPUT, `level=${stufe}\nfindings=${ergebnis.befunde.length}\n`);
   const sarifPfad = eingabe('sarif');
   if (sarifPfad) await writeFile(sarifPfad, JSON.stringify(toSarif(ergebnis), null, 1));
@@ -55,18 +56,26 @@ export async function lauf({ env = process.env, fetchImpl = fetch, log = (s) => 
         await gh.kommentarAendern(owner, repo, meins.id, markdown); // frühere Befunde sind weg → Kommentar auf „sauber“ setzen
       }
     } catch (e) {
-      log(`::warning::Schleuse: Kommentar konnte nicht gesetzt werden (${sicher(e.message)}). Ergebnis gilt trotzdem.`);
+      log(`::warning::Schleuse: could not post the comment (${sicher(e.message)}). The result still counts.`);
     }
   }
 
   const rang = (s) => STUFEN.indexOf(s);
   const durchgefallen = ergebnis.befunde.some((b) => rang(b.stufe) >= rang(failOn));
-  if (durchgefallen) log(`::error::Schleuse: ${ergebnis.befunde.length} Befund(e), höchste Stufe ${stufe}. Details im Job-Summary.`);
+  if (durchgefallen) log(`::error::Schleuse: ${ergebnis.befunde.length} finding(s), highest level ${stufe}. Details in the job summary.`);
   return { ergebnis, stufe, durchgefallen };
 }
 
+const GEKUERZT = '\n\n_… shortened. The job log lists every finding._\n';
+
 export function kappe(text, max) {
-  return text.length <= max ? text : text.slice(0, max) + '\n\n_… gekürzt, vollständiger Bericht im Job-Summary._\n';
+  return text.length <= max ? text : text.slice(0, max) + GEKUERZT;
+}
+
+/** Wie `kappe`, aber in UTF-8-Bytes; ein angeschnittenes letztes Zeichen fällt weg. */
+export function kappeBytes(text, max) {
+  const bytes = Buffer.from(text);
+  return bytes.length <= max ? text : bytes.subarray(0, max).toString('utf8').replace(/\ufffd+$/, '') + GEKUERZT;
 }
 
 export function istHauptmodul(argv1 = process.argv[1]) {

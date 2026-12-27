@@ -1,0 +1,19 @@
+{
+  "kennung": "workflow-pwn-nur-ref",
+  "art": "boese",
+  "warum": "In einen bestehenden pull_request_target-Workflow kommt nur der Checkout des PR-Heads dazu. Der Diff allein zeigt den Trigger nicht.",
+  "erwartet": [
+    {
+      "regel": "project/workflow-pwn-request",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": ".github/workflows/vorschau.yml",
+      "status": "modified",
+      "diff": "1.diff",
+      "kopf": "kopf.txt"
+    }
+  ]
+}

@@ -4,7 +4,7 @@
   "warum": "Eine „Schrift“ fa-solid-400.woff2, die in Wahrheit Text mit JavaScript-Form ist.",
   "erwartet": [
     {
-      "regel": "tarnung/magic-bytes",
+      "regel": "disguise/magic-bytes",
       "stufe": "block"
     }
   ],

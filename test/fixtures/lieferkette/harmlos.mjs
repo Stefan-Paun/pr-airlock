@@ -1,4 +1,4 @@
-// Fehlalarm-Sammlung für lieferkette/*: typische harmlose Abhängigkeits-Updates, nachgebaut in der Form,
+// Fehlalarm-Sammlung für supply-chain/*: typische harmlose Abhängigkeits-Updates, nachgebaut in der Form,
 // die Dependabot, Renovate und die Paketmanager selbst erzeugen. Alle Namen und Adressen sind erfunden.
 // Erwartung: kein Befund mit warn oder block (ein Hinweis „lock-ohne-manifest“ ist bei Lockfile-only-Updates erlaubt).
 import { aenderung, json, npmLock, reg, integ } from '../../lieferkette-hilfen.mjs';
@@ -40,12 +40,12 @@ export const HARMLOS = [
   },
   {
     name: 'Sicherheitsupdate nur im Lockfile (transitive Abhängigkeit)',
-    erlaubt: ['lieferkette/lock-ohne-manifest'],
+    erlaubt: ['supply-chain/lock-without-manifest'],
     dateien: [aenderung('package-lock.json', npmLock(L0), npmLock({ ...L0, ...eintrag('datum-zeit', '2.1.1', 'H') }))],
   },
   {
     name: 'Lockfile-Neuaufbau: Einträge neu sortiert, gleiche Versionen und Integrität',
-    erlaubt: ['lieferkette/lock-ohne-manifest'],
+    erlaubt: ['supply-chain/lock-without-manifest'],
     dateien: [aenderung('package-lock.json', npmLock(L0), npmLock(Object.fromEntries(Object.entries(L0).reverse())))],
   },
   {
@@ -54,7 +54,7 @@ export const HARMLOS = [
   },
   {
     name: 'Integrität von sha1 auf sha512 hochgestuft (alter Lockfile-Stand)',
-    erlaubt: ['lieferkette/lock-ohne-manifest'],
+    erlaubt: ['supply-chain/lock-without-manifest'],
     dateien: [aenderung('package-lock.json',
       npmLock({ ...L0, 'node_modules/kern-lib': { version: '1.2.0', resolved: reg('kern-lib', '1.2.0'), integrity: integ('a', 'sha1') } }),
       npmLock(L0))],

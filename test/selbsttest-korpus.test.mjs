@@ -71,12 +71,12 @@ test('Korpus-Laden ist streng: Formfehler brechen ab statt still wegzufallen', a
   const gut = { kennung: 'probe', art: 'gut', warum: 'ein ganz normaler Fall', dateien: [{ pfad: 'a.js', diff: '1.diff' }] };
   const diff = { '1.diff': '@@ -1,0 +1,1 @@\n+const a = 1;\n' };
   const faelle = [
-    [{ ...gut, kennung: 'anders' }, /passt nicht zum Ordner/],
-    [{ ...gut, art: 'boese' }, /passt nicht zum Ordner/],
-    [{ ...gut, erwartet: [{ regel: 'anhang/fuellung' }] }, /erwartet keine Regel/],
-    [{ ...gut, dateien: [{ pfad: 'a.js', diff: '../../x.diff' }] }, /ungültiger Dateiname/],
-    [{ ...gut, dateien: [{ pfad: 'a.js', fixture: '../package.json' }] }, /ungültiger Dateiname/],
-    [{ ...gut, dateien: [{ pfad: 'a.js', diff: '1.diff', hex: '00' }] }, /genau eins/],
+    [{ ...gut, kennung: 'anders' }, /does not match the folder/],
+    [{ ...gut, art: 'boese' }, /does not match the folder/],
+    [{ ...gut, erwartet: [{ regel: 'appended/padding' }] }, /expects no rule/],
+    [{ ...gut, dateien: [{ pfad: 'a.js', diff: '../../x.diff' }] }, /invalid file name/],
+    [{ ...gut, dateien: [{ pfad: 'a.js', fixture: '../package.json' }] }, /invalid file name/],
+    [{ ...gut, dateien: [{ pfad: 'a.js', diff: '1.diff', hex: '00' }] }, /exactly one/],
     [{ ...gut, warum: 'kurz' }, /warum/],
     [{ ...gut, bekannt: [{ art: 'fehlalarm', regel: 'x/y' }] }, /grund/],
   ];
@@ -86,7 +86,7 @@ test('Korpus-Laden ist streng: Formfehler brechen ab statt still wegzufallen', a
   }
   const boese = { kennung: 'probe', art: 'boese', warum: 'böser Fall ohne Erwartung', erwartet: [], dateien: gut.dateien };
   const { wurzel, ordner } = await tempFall('boese', 'probe', boese, diff);
-  try { await assert.rejects(ladeFall(ordner, 'boese'), /mindestens eine erwartete Regel/); } finally { await rm(wurzel, { recursive: true, force: true }); }
+  try { await assert.rejects(ladeFall(ordner, 'boese'), /at least one expected rule/); } finally { await rm(wurzel, { recursive: true, force: true }); }
 });
 
 test('Korpus-Laden: Diff, Hex und Text werden API-förmig, ohneInhalt hat keinen Patch', async () => {

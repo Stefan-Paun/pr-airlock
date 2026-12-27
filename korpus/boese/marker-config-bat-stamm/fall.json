@@ -1,0 +1,18 @@
+{
+  "kennung": "marker-config-bat-stamm",
+  "art": "boese",
+  "warum": "config.bat im Projektstamm: Dort blockt schon der Name.",
+  "erwartet": [
+    {
+      "regel": "marker/polinrider-bat",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "config.bat",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

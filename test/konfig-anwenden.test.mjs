@@ -10,36 +10,36 @@ const b = (regel, stufe, d = 'src/a.js') => befund({ regel, stufe, datei: d, war
 const konf = (o) => { const r = pruefeKonfig({ version: 1, ...o }); assert.deepEqual(r.fehler, []); return wirksameKonfig(r.konfig); };
 
 test('Abstufen: einzelne Regel, Familie, exakte Kennung geht vor Familie, hochstufen', () => {
-  const liste = [b('autostart/idea', 'warn'), b('autostart/pipe-to-shell', 'warn'), b('anhang/riesenzeile', 'warn'), b('tarnung/base64-block', 'warn')];
-  const r = wendeKonfigAn(liste, konf({ regeln: { 'autostart/*': 'hinweis', 'autostart/idea': 'fehler', 'anhang/riesenzeile': 'fehler' } }));
+  const liste = [b('autostart/idea', 'warn'), b('autostart/pipe-to-shell', 'warn'), b('appended/huge-line', 'warn'), b('disguise/base64-block', 'warn')];
+  const r = wendeKonfigAn(liste, konf({ regeln: { 'autostart/*': 'hinweis', 'autostart/idea': 'fehler', 'appended/huge-line': 'fehler' } }));
   const stufe = (id) => r.befunde.find((x) => x.regel === id)?.stufe;
   assert.equal(stufe('autostart/idea'), 'block', 'exakt vor Familie');
   assert.equal(stufe('autostart/pipe-to-shell'), 'info', 'Familie');
-  assert.equal(stufe('anhang/riesenzeile'), 'block', 'hochgestuft');
-  assert.equal(r.befunde.find((x) => x.regel === 'anhang/riesenzeile').urspruenglich, 'warn');
-  assert.equal(stufe('tarnung/base64-block'), 'warn', 'unberührt');
+  assert.equal(stufe('appended/huge-line'), 'block', 'hochgestuft');
+  assert.equal(r.befunde.find((x) => x.regel === 'appended/huge-line').urspruenglich, 'warn');
+  assert.equal(stufe('disguise/base64-block'), 'warn', 'unberührt');
   assert.deepEqual(r.unterdrueckt, []);
 });
 
 test('aus: Befund verschwindet, steht aber unter unterdrückt', () => {
-  const r = wendeKonfigAn([b('tarnung/base64-block', 'warn'), b('autostart/idea', 'warn')], konf({ regeln: { 'tarnung/*': 'aus' } }));
+  const r = wendeKonfigAn([b('disguise/base64-block', 'warn'), b('autostart/idea', 'warn')], konf({ regeln: { 'disguise/*': 'aus' } }));
   assert.deepEqual(r.befunde.map((x) => x.regel), ['autostart/idea']);
   assert.equal(r.unterdrueckt.length, 1);
   assert.equal(r.unterdrueckt[0].art, 'regel-aus');
 });
 
 test('Ausnahme: mit Grund wirkt, nur für Pfad und Regel; Grund steht im Ergebnis', () => {
-  const k = konf({ ausnahmen: [{ pfad: 'test/fixtures/**', regel: 'anhang/riesenzeile', grund: 'Synthetische Test-Fixtures' }] });
-  const r = wendeKonfigAn([b('anhang/riesenzeile', 'warn', 'test/fixtures/x.js'), b('anhang/riesenzeile', 'warn', 'src/x.js'), b('autostart/idea', 'warn', 'test/fixtures/y.js')], k);
+  const k = konf({ ausnahmen: [{ pfad: 'test/fixtures/**', regel: 'appended/huge-line', grund: 'Synthetische Test-Fixtures' }] });
+  const r = wendeKonfigAn([b('appended/huge-line', 'warn', 'test/fixtures/x.js'), b('appended/huge-line', 'warn', 'src/x.js'), b('autostart/idea', 'warn', 'test/fixtures/y.js')], k);
   assert.deepEqual(r.befunde.map((x) => x.datei), ['src/x.js', 'test/fixtures/y.js']);
   assert.equal(r.unterdrueckt[0].grund, 'Synthetische Test-Fixtures');
   assert.equal(r.unterdrueckt[0].art, 'ausnahme');
 });
 
 test('Ausnahme ohne Grund ist ein Schema-Fehler und wirkt nie', () => {
-  const r = pruefeKonfig({ version: 1, ausnahmen: [{ pfad: 'test/**', regel: 'anhang/riesenzeile' }] });
+  const r = pruefeKonfig({ version: 1, ausnahmen: [{ pfad: 'test/**', regel: 'appended/huge-line' }] });
   assert.equal(r.konfig, null);
-  assert.match(r.fehler[0].feld, /grund/);
+  assert.match(r.fehler[0].feld, /reason/);
 });
 
 test('Geschützte Regeln: Ausnahme ohne Regel oder mit Familie trifft sie nicht, nur der exakte Name', () => {
@@ -54,8 +54,8 @@ test('Geschützte Regeln: Ausnahme ohne Regel oder mit Familie trifft sie nicht,
 });
 
 test('Familie senkt geschützte Mitglieder nicht', () => {
-  const r = wendeKonfigAn([b('anhang/fuellung', 'block'), b('anhang/riesenzeile', 'warn')], konf({ regeln: { 'anhang/*': 'aus' } }));
-  assert.deepEqual(r.befunde.map((x) => x.regel), ['anhang/fuellung']);
+  const r = wendeKonfigAn([b('appended/padding', 'block'), b('appended/huge-line', 'warn')], konf({ regeln: { 'appended/*': 'aus' } }));
+  assert.deepEqual(r.befunde.map((x) => x.regel), ['appended/padding']);
 });
 
 test('Pfade mit Bidi-/Steuerzeichen bekommen nie eine Ausnahme; Konfig-Befunde auch nicht', () => {
@@ -63,7 +63,7 @@ test('Pfade mit Bidi-/Steuerzeichen bekommen nie eine Ausnahme; Konfig-Befunde a
   const trick = b('autostart/idea', 'warn', 'test/‮fixtures/x.js');
   assert.equal(trick.unsauber, true);
   assert.equal(wendeKonfigAn([trick], k).befunde.length, 1);
-  const kb = befund({ regel: 'konfig/aenderung', stufe: 'block', datei: 'test/fixtures/.schleuse.json', warum: 'w' });
+  const kb = befund({ regel: 'config/changed', stufe: 'block', datei: 'test/fixtures/.schleuse.json', warum: 'w' });
   assert.equal(wendeKonfigAn([kb], k).befunde.length, 1);
 });
 
@@ -73,19 +73,19 @@ test('Wirksam: Rangfolge Eingabe > Datei > Standard', () => {
   assert.equal(wirksameKonfig(k).failOn, 'warn');
   assert.equal(wirksameKonfig(k, { failOn: 'info' }).failOn, 'info');
   assert.equal(wirksameKonfig(k, { failOn: 'info' }).failOnQuelle, 'eingabe');
-  assert.equal(wirksameKonfig(null).schwellen.riesenzeile, 1500);
+  assert.equal(wirksameKonfig(null).schwellen.hugeLine, 1500);
 });
 
 test('Schwellen: wirken in den Regeln; ohne Angabe bleibt alles wie heute', async () => {
   const zeile = 'export default config;' + fuellung(130) + pseudoBlob(260) + 'eval(';
   const d = [datei('postcss.config.mjs', [zeile])];
   const heute = await pruefeDateien(d);
-  assert.equal(heute.befunde[0].regel, 'anhang/fuellung');
+  assert.equal(heute.befunde[0].regel, 'appended/padding');
   const gleich = await pruefeDateien(d, { kontext: { schwellen: wirksameKonfig(null).schwellen } });
   assert.deepEqual(gleich.befunde, heute.befunde);
-  const lockerer = await pruefeDateien(d, { kontext: { schwellen: { ...wirksameKonfig(null).schwellen, fuellung: 500 } } });
+  const lockerer = await pruefeDateien(d, { kontext: { schwellen: { ...wirksameKonfig(null).schwellen, padding: 500 } } });
   assert.deepEqual(lockerer.befunde, []);
   const base = [datei('a.js', ['x = "' + 'QUJD'.repeat(600) + '"'])];
-  assert.equal((await pruefeDateien(base)).befunde[0]?.regel, 'tarnung/base64-block');
+  assert.equal((await pruefeDateien(base)).befunde[0]?.regel, 'disguise/base64-block');
   assert.deepEqual((await pruefeDateien(base, { kontext: { schwellen: { ...wirksameKonfig(null).schwellen, base64Min: 5000 } } })).befunde, []);
 });

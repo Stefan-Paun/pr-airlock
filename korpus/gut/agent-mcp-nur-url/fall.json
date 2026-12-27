@@ -1,0 +1,13 @@
+{
+  "kennung": "agent-mcp-nur-url",
+  "art": "gut",
+  "warum": "MCP-Server nur als Netzadresse: startet nichts auf dem Rechner.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": ".mcp.json",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

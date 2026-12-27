@@ -25,29 +25,29 @@ test('Muster: Platzhalter-Orgien bleiben schnell und korrekt', () => {
 });
 
 test('Muster: „alles“ und Kaputtes wird abgelehnt', () => {
-  for (const m of ['**', '*', '**/*', '?', '**/**', '*/**']) assert.match(pruefeMuster(m), /alles/, m);
-  assert.match(pruefeMuster('/abs'), /relativ/);
+  for (const m of ['**', '*', '**/*', '?', '**/**', '*/**']) assert.match(pruefeMuster(m), /matches everything/, m);
+  assert.match(pruefeMuster('/abs'), /relative/);
   assert.match(pruefeMuster('a/../b'), /\.\./);
-  assert.match(pruefeMuster('a//b'), /leeres Segment/);
-  assert.match(pruefeMuster('a**b'), /ganzes Segment/);
-  assert.match(pruefeMuster('a/[ab].js'), /nicht unterstütztes/);
-  assert.match(pruefeMuster('a\\b'), /nicht unterstütztes/);
-  assert.match(pruefeMuster(''), /nicht leer/);
-  assert.match(pruefeMuster('a‮b'), /nicht unterstütztes/);
+  assert.match(pruefeMuster('a//b'), /empty segment/);
+  assert.match(pruefeMuster('a**b'), /whole segment/);
+  assert.match(pruefeMuster('a/[ab].js'), /unsupported character/);
+  assert.match(pruefeMuster('a\\b'), /unsupported character/);
+  assert.match(pruefeMuster(''), /non-empty/);
+  assert.match(pruefeMuster('a‮b'), /unsupported character/);
   assert.equal(pruefeMuster('**/*.js'), null);
   assert.equal(pruefeMuster('test/**'), null);
 });
 
-const gut = { version: 1, regeln: { 'anhang/riesenzeile': 'warnung', 'autostart/*': 'hinweis' },
-  ausnahmen: [{ pfad: 'test/fixtures/**', regel: 'anhang/riesenzeile', grund: 'Synthetische Fixtures für Tests' }],
+const gut = { version: 1, regeln: { 'appended/huge-line': 'warnung', 'autostart/*': 'hinweis' },
+  ausnahmen: [{ pfad: 'test/fixtures/**', regel: 'appended/huge-line', grund: 'Synthetische Fixtures für Tests' }],
   schwellen: { riesenzeile: 3000, entropie: 4.8 }, failOn: 'warnung' };
 
 test('Schema: gute Datei wird übernommen', () => {
   const r = pruefeKonfig(gut);
   assert.deepEqual(r.fehler, []);
-  assert.equal(r.konfig.regeln['anhang/riesenzeile'], 'warnung');
-  assert.equal(r.konfig.schwellen.riesenzeile, 3000);
-  assert.equal(r.konfig.failOn, 'warnung');
+  assert.equal(r.konfig.regeln['appended/huge-line'], 'warn');
+  assert.equal(r.konfig.schwellen.hugeLine, 3000);
+  assert.equal(r.konfig.failOn, 'warn');
   assert.equal(r.konfig.ausnahmen.length, 1);
   const leer = pruefeKonfig({ version: 1 });
   assert.deepEqual(leer.fehler, []);
@@ -55,44 +55,44 @@ test('Schema: gute Datei wird übernommen', () => {
 
 test('Schema: kaputte Dateien nennen Feld, Wert und Vorschlag', () => {
   const fehler = (o) => pruefeKonfig(o).fehler.map(fehlerText);
-  assert.match(fehler({})[0], /version: Pflichtfeld/);
-  assert.match(fehler({ version: 2 })[0], /Schema-Version/);
-  assert.match(fehler({ version: 1, regln: {} })[0], /regln: Unbekanntes Feld.*"regeln"/);
-  assert.match(fehler({ version: 1, regeln: { 'anhang/fuelung': 'fehler' } })[0], /regeln\.anhang\/fuelung: Unbekannte Regel-Kennung.*"anhang\/fuellung"/);
-  assert.match(fehler({ version: 1, regeln: { 'anhg/*': 'aus' } })[0], /Unbekannte Regel-Familie.*"anhang\/\*"/);
-  assert.match(fehler({ version: 1, regeln: { 'anhang/riesenzeile': 'warnng' } })[0], /Stufe muss.*"warnung"/);
-  assert.match(fehler({ version: 1, regeln: { 'anhang/riesenzeile': 3 } })[0], /Wert 3/);
-  assert.match(fehler({ version: 1, ausnahmen: [{ pfad: '**', grund: 'weil es geht schon so' }] })[0], /ausnahmen\[0\]\.pfad.*alles/);
-  assert.match(fehler({ version: 1, ausnahmen: [{ pfad: 'a/**' }] })[0], /ausnahmen\[0\]\.grund: Pflichtfeld/);
-  assert.match(fehler({ version: 1, ausnahmen: [{ pfad: 'a/**', grund: 'kurz' }] })[0], /grund/);
+  assert.match(fehler({})[0], /version: Required field/);
+  assert.match(fehler({ version: 2 })[0], /schema version/);
+  assert.match(fehler({ version: 1, regln: {} })[0], /regln: Unknown field.*"rules"/);
+  assert.match(fehler({ version: 1, regeln: { 'anhang/fuelung': 'fehler' } })[0], /regeln\.anhang\/fuelung: Unknown rule id.*"appended\/padding"/);
+  assert.match(fehler({ version: 1, regeln: { 'anhg/*': 'aus' } })[0], /Unknown rule family.*"appended\/\*"/);
+  assert.match(fehler({ version: 1, regeln: { 'appended/huge-line': 'warnng' } })[0], /Level must.*"warn"/);
+  assert.match(fehler({ version: 1, regeln: { 'appended/huge-line': 3 } })[0], /value 3/);
+  assert.match(fehler({ version: 1, ausnahmen: [{ pfad: '**', grund: 'weil es geht schon so' }] })[0], /ausnahmen\[0\]\.pfad.*matches everything/);
+  assert.match(fehler({ version: 1, ausnahmen: [{ pfad: 'a/**' }] })[0], /ausnahmen\[0\]\.reason: Required field/);
+  assert.match(fehler({ version: 1, ausnahmen: [{ pfad: 'a/**', grund: 'kurz' }] })[0], /ausnahmen\[0\]\.grund: Required/);
   assert.match(fehler({ version: 1, ausnahmen: [{ pfad: 'a/**', grund: '         ' }] })[0], /grund/);
-  assert.match(fehler({ version: 1, ausnahmen: [{ pfad: 'a/**', grund: 'lange Begründung', regl: 'x' }] })[0], /regl: Unbekanntes Feld.*"regel"/);
-  assert.match(fehler({ version: 1, ausnahmen: [{ pfad: 'a/**', grund: 'lange Begründung', regel: 'nix/da' }] })[0], /ausnahmen\[0\]\.regel: Unbekannte/);
-  assert.match(fehler({ version: 1, ausnahmen: {} })[0], /Muss eine Liste sein/);
-  assert.match(fehler({ version: 1, schwellen: { riesenzeil: 5 } })[0], /Unbekannte Schwelle.*"riesenzeile"/);
-  assert.match(fehler({ version: 1, schwellen: { riesenzeile: '5' } })[0], /ganze Zahl/);
-  assert.match(fehler({ version: 1, schwellen: { riesenzeile: 5 } })[0], /zwischen 200 und/);
-  assert.match(fehler({ version: 1, failOn: 'block' })[0], /failOn/);
+  assert.match(fehler({ version: 1, ausnahmen: [{ pfad: 'a/**', grund: 'lange Begründung', regl: 'x' }] })[0], /regl: Unknown field.*"rule"/);
+  assert.match(fehler({ version: 1, ausnahmen: [{ pfad: 'a/**', grund: 'lange Begründung', regel: 'nix/da' }] })[0], /ausnahmen\[0\]\.regel: Unknown rule id/);
+  assert.match(fehler({ version: 1, ausnahmen: {} })[0], /Must be a list/);
+  assert.match(fehler({ version: 1, schwellen: { riesenzeil: 5 } })[0], /Unknown threshold.*"hugeLine"/);
+  assert.match(fehler({ version: 1, schwellen: { riesenzeile: '5' } })[0], /whole number/);
+  assert.match(fehler({ version: 1, schwellen: { riesenzeile: 5 } })[0], /between 200 and/);
+  assert.match(fehler({ version: 1, failOn: 'nie' })[0], /failOn: Must be info \| warn \| block/);
   assert.equal(pruefeKonfig({ version: 1, regln: 1 }).konfig, null, 'bei Fehlern keine halbe Konfiguration');
   assert.equal(pruefeKonfig([]).fehler.length, 1);
 });
 
 test('Schema: ladeKonfig fängt kaputtes JSON und Übergröße', () => {
-  assert.match(ladeKonfig('{ nope').fehler[0].meldung, /Kein gültiges JSON/);
-  assert.match(ladeKonfig('x'.repeat(70_000)).fehler[0].meldung, /größer als 64 KB/);
+  assert.match(ladeKonfig('{ nope').fehler[0].meldung, /Not valid JSON/);
+  assert.match(ladeKonfig('x'.repeat(70_000)).fehler[0].meldung, /larger than 64 KB/);
   assert.deepEqual(ladeKonfig('﻿{"version":1}').fehler, []);
   assert.equal(ladeKonfig('{"version":1,"__proto__":{"x":1}}').fehler.length, 1, '__proto__ ist ein unbekanntes Feld');
 });
 
 test('Schema: geschützte Regeln lassen sich nicht abschalten oder absenken', () => {
-  assert.ok(GESCHUETZT.has('anhang/fuellung') && GESCHUETZT.has('marker/polinrider-v1') && !GESCHUETZT.has('marker/blockchain-dead-drop') && !GESCHUETZT.has('anhang/riesenzeile'));
+  assert.ok(GESCHUETZT.has('appended/padding') && GESCHUETZT.has('marker/polinrider-v1') && !GESCHUETZT.has('marker/blockchain-dead-drop') && !GESCHUETZT.has('appended/huge-line'));
   for (const id of GESCHUETZT) {
-    for (const stufe of ['aus', 'hinweis', 'warnung']) assert.match(pruefeKonfig({ version: 1, regeln: { [id]: stufe } }).fehler[0]?.meldung || '', /nicht abschaltbar/, `${id}=${stufe}`);
+    for (const stufe of ['aus', 'hinweis', 'warnung']) assert.match(pruefeKonfig({ version: 1, regeln: { [id]: stufe } }).fehler[0]?.meldung || '', /cannot be turned off/, `${id}=${stufe}`);
     assert.deepEqual(pruefeKonfig({ version: 1, regeln: { [id]: 'fehler' } }).fehler, []);
   }
   const fam = pruefeKonfig({ version: 1, regeln: { 'marker/*': 'aus' } });
   assert.deepEqual(fam.fehler, [], 'Familie ist erlaubt, schützt aber ihre Mitglieder');
-  assert.match(fam.hinweise[0], /geschützte Regel/);
+  assert.match(fam.hinweise[0], /protected rule/);
   assert.ok(REGEL_IDS.length > 30);
 });
 

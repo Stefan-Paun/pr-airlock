@@ -48,27 +48,27 @@ test('Rangfolge failOn: Eingabe > Datei (Basis-Stand) > Standard', async () => {
   assert.equal(datei1.durchgefallen, true, 'Datei: ab warnung');
   const eingabe = await simuliere({ dateien: [warnDatei], basisText: '{"version":1,"failOn":"warnung"}', failOn: 'block' });
   assert.equal(eingabe.durchgefallen, false, 'Eingabe schlägt Datei');
-  await assert.rejects(simuliere({ dateien: [], failOn: 'nie' }), /fail-on muss/);
+  await assert.rejects(simuliere({ dateien: [], failOn: 'nie' }), /fail-on must/);
 });
 
 test('Action-Bericht nennt Unterdrücktes samt Grund', async () => {
-  const basisText = JSON.stringify({ version: 1, ausnahmen: [{ pfad: 'test/fixtures/**', regel: 'anhang/riesenzeile', grund: 'Synthetische Fixtures' }] });
+  const basisText = JSON.stringify({ version: 1, ausnahmen: [{ pfad: 'test/fixtures/**', regel: 'appended/huge-line', grund: 'Synthetische Fixtures' }] });
   const r = await simuliere({ dateien: [riesig()], basisText });
   assert.equal(r.durchgefallen, false);
-  assert.match(r.summary, /unterdrückt/);
+  assert.match(r.summary, /suppressed by/);
   assert.match(r.summary, /Synthetische Fixtures/);
 });
 
 test('Bericht: Konsole, Markdown und SARIF zeigen Unterdrücktes und Umgestuftes; Fremdtext bleibt entschärft', async () => {
-  const basisText = JSON.stringify({ version: 1, regeln: { 'anhang/riesenzeile': 'hinweis' }, ausnahmen: [{ pfad: 'test/**', regel: 'tarnung/base64-block', grund: 'Grund <b>mit</b> | Pipe' }] });
+  const basisText = JSON.stringify({ version: 1, regeln: { 'appended/huge-line': 'hinweis' }, ausnahmen: [{ pfad: 'test/**', regel: 'disguise/base64-block', grund: 'Grund <b>mit</b> | Pipe' }] });
   const ergebnis = await pruefeLokalMitBasis(basisText);
   assert.ok(ergebnis.unterdrueckt.length >= 1);
   const md = toMarkdown(ergebnis);
-  assert.match(md, /per \.schleuse\.json unterdrückt/);
+  assert.match(md, /suppressed by \.schleuse\.json/);
   assert.ok(!md.includes('<b>'), 'HTML im Grund wird entschärft');
   const konsole = toConsole(ergebnis, { farben: false });
-  assert.match(konsole, /unterdrückt wegen: Grund/);
-  assert.match(konsole, /von warn umgestuft|umgestuft/);
+  assert.match(konsole, /suppressed because: Grund/);
+  assert.match(konsole, /changed from warn by the configuration/);
   const sarif = toSarif(ergebnis);
   assert.ok(sarif.runs[0].results.some((x) => x.suppressions?.[0]?.kind === 'external'));
 });
@@ -79,27 +79,27 @@ async function pruefeLokalMitBasis(basisText) {
   return pruefeLokal([{ pfad: 'test/a.js', bytes: b64 }, { pfad: 'src/riese.js', bytes: riese }], { basisText });
 }
 
-test('config pruefe / zeige: Ausgabe und Exit-Codes', () => {
+test('config check / show: Ausgabe und Exit-Codes', () => {
   const gut = configPruefe('{"version":1,"regeln":{"marker/*":"aus"}}');
   assert.equal(gut.code, 0);
-  assert.match(gut.stdout, /gültig/);
-  assert.match(gut.stdout, /geschützte Regel/);
+  assert.match(gut.stdout, /: valid /);
+  assert.match(gut.stdout, /protected rule/);
   const schlecht = configPruefe('{"version":1,"regln":{}}');
   assert.equal(schlecht.code, 1);
-  assert.match(schlecht.stderr, /regln: Unbekanntes Feld.*"regeln"/);
+  assert.match(schlecht.stderr, /regln: Unknown field.*"rules"/);
   const z = JSON.parse(configZeige('{"version":1,"failOn":"warnung","schwellen":{"riesenzeile":2000}}', { failOn: 'info' }).stdout);
-  assert.deepEqual(z.failOn, { wert: 'hinweis', von: 'eingabe' });
-  assert.equal(z.schwellen.riesenzeile, 2000);
-  assert.equal(z.schwellen.entropie, 4.3);
-  assert.ok(z.nichtAbschaltbar.includes('marker/polinrider-v1'));
+  assert.deepEqual(z.failOn, { level: 'info', from: 'input' });
+  assert.equal(z.thresholds.hugeLine, 2000);
+  assert.equal(z.thresholds.entropy, 4.3);
+  assert.ok(z.protected.includes('marker/polinrider-v1'));
   const std = JSON.parse(configZeige(null).stdout);
-  assert.equal(std.quelle, 'standard (keine Datei)');
-  assert.equal(std.failOn.wert, 'fehler');
+  assert.equal(std.source, 'default (no file)');
+  assert.equal(std.failOn.level, 'block');
   assert.equal(configZeige('{"version":1,"x":1}').code, 1);
 });
 
 test('parseArgs: config und --base', () => {
-  assert.deepEqual(parseArgs(['config', 'pruefe', 'x.json']).ziel, ['pruefe', 'x.json']);
+  assert.deepEqual(parseArgs(['config', 'check', 'x.json']).ziel, ['check', 'x.json']);
   assert.throws(() => parseArgs(['config']), /Which config command/);
   assert.throws(() => parseArgs(['config', 'tanzen']), /Which config command/);
   assert.equal(parseArgs(['files', 'a', '--base', 'origin/main']).base, 'origin/main');
@@ -112,10 +112,10 @@ async function repo() {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'schleuse-git-'));
   const git = (...a) => exec('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-C', dir, ...a]);
   await git('init', '-q', '-b', 'main');
-  await writeFile(path.join(dir, '.schleuse.json'), '{"version":1,"regeln":{"anhang/riesenzeile":"fehler"}}');
+  await writeFile(path.join(dir, '.schleuse.json'), '{"version":1,"regeln":{"appended/huge-line":"fehler"}}');
   await git('add', '.'); await git('commit', '-q', '-m', 'basis');
   await git('checkout', '-q', '-b', 'pr');
-  await writeFile(path.join(dir, '.schleuse.json'), '{"version":1,"regeln":{"anhang/riesenzeile":"aus"}}');
+  await writeFile(path.join(dir, '.schleuse.json'), '{"version":1,"regeln":{"appended/huge-line":"aus"}}');
   await git('commit', '-q', '-am', 'lockern');
   return { dir, git };
 }
@@ -127,32 +127,32 @@ test('Lokal: Konfiguration vom Merge-Base, nicht aus dem Arbeitsstand; geändert
     assert.match(r.text.toString(), /"fehler"/, 'Basis-Fassung, nicht die gelockerte');
     const arbeit = await readFile(path.join(dir, '.schleuse.json'));
     const erg = await pruefeLokal([{ pfad: '.schleuse.json', bytes: arbeit }], { basisText: r.text });
-    const kb = erg.befunde.find((b) => b.regel === 'konfig/aenderung');
-    assert.ok(kb && kb.details.some((d) => /anhang\/riesenzeile: fehler → aus/.test(d)));
+    const kb = erg.befunde.find((b) => b.regel === 'config/changed');
+    assert.ok(kb && kb.details.some((d) => /appended\/huge-line: block → off/.test(d)));
     const gleich = await pruefeLokal([{ pfad: '.schleuse.json', bytes: r.text }], { basisText: r.text });
-    assert.ok(!gleich.befunde.some((b) => b.regel === 'konfig/aenderung'));
-    await assert.rejects(konfigAusMergeBase('--evil', { cwd: dir }), /Ungültige Referenz/);
-    await assert.rejects(konfigAusMergeBase('gibtsnicht', { cwd: dir }), /Kein Merge-Base/);
-    // CLI: config zeige --base
-    const cli = await exec('node', [BIN, 'config', 'zeige', '--base', 'main'], { cwd: dir });
-    assert.equal(JSON.parse(cli.stdout).regeln['anhang/riesenzeile'], 'fehler');
-    const pruefe = await exec('node', [BIN, 'config', 'pruefe'], { cwd: dir });
-    assert.match(pruefe.stdout, /gültig/);
+    assert.ok(!gleich.befunde.some((b) => b.regel === 'config/changed'));
+    await assert.rejects(konfigAusMergeBase('--evil', { cwd: dir }), /Invalid reference/);
+    await assert.rejects(konfigAusMergeBase('gibtsnicht', { cwd: dir }), /No merge-base/);
+    // CLI: config show --base
+    const cli = await exec('node', [BIN, 'config', 'show', '--base', 'main'], { cwd: dir });
+    assert.equal(JSON.parse(cli.stdout).rules['appended/huge-line'], 'block');
+    const pruefe = await exec('node', [BIN, 'config', 'check'], { cwd: dir });
+    assert.match(pruefe.stdout, /: valid /);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
-test('CLI: config pruefe mit kaputter oder fehlender Datei', async () => {
+test('CLI: config check mit kaputter oder fehlender Datei', async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'schleuse-cli-'));
   try {
     await writeFile(path.join(dir, 'k.json'), '{"version":1,"regeln":{"anhang/fuelung":"aus"}}');
-    await assert.rejects(exec('node', [BIN, 'config', 'pruefe', 'k.json'], { cwd: dir }), (e) => e.code === 1 && /anhang\/fuellung/.test(e.stderr));
-    await assert.rejects(exec('node', [BIN, 'config', 'pruefe', 'fehlt.json'], { cwd: dir }), (e) => e.code === 2);
-    const ohne = await exec('node', [BIN, 'config', 'zeige'], { cwd: dir });
-    assert.match(ohne.stdout, /standard/);
+    await assert.rejects(exec('node', [BIN, 'config', 'check', 'k.json'], { cwd: dir }), (e) => e.code === 1 && /appended\/padding/.test(e.stderr));
+    await assert.rejects(exec('node', [BIN, 'config', 'check', 'fehlt.json'], { cwd: dir }), (e) => e.code === 2);
+    const ohne = await exec('node', [BIN, 'config', 'show'], { cwd: dir });
+    assert.match(ohne.stdout, /default \(no file\)/);
     await mkdir(path.join(dir, 'x'));
     const f = path.join(dir, 'x', 'a.js');
     await writeFile(f, 'const a = 1;\n');
     const sauber = await exec('node', [BIN, 'files', 'x/a.js'], { cwd: dir });
-    assert.match(sauber.stdout, /Keine Auffälligkeit/);
+    assert.match(sauber.stdout, /Nothing suspicious/);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });

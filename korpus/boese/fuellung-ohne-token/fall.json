@@ -4,7 +4,7 @@
   "warum": "Füllung, dahinter hohe Entropie, aber kein bekanntes Ausführungs-Token: die Regel warnt nur.",
   "erwartet": [
     {
-      "regel": "anhang/fuellung",
+      "regel": "appended/padding",
       "stufe": "warn"
     }
   ],
