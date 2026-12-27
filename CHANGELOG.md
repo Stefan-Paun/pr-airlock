@@ -12,6 +12,7 @@
 - A prepared file can no longer abort the whole check (exit code 2, no report). If a rule stops with an error on one file, that file is a `check/incomplete` block and all other findings stay in the report.
 - `files` names a file by its path from the repository root, always with `/`. Before, rules for certain paths (`.vscode/tasks.json`, workflows, agent hooks) did not match when it was called from a subfolder, or on Windows. Outside a git repository a note says that names count from the current folder. (Windows paths are covered by unit tests; nothing was run on Windows.)
 - Files without a diff whose type no rule reads whole (`.go`, `.css`, `Makefile`, `.exe`, …) are always named in a note. Before, a file that git or GitHub treats as binary was skipped without a word. A `package.json` without a diff is always reported as `check/incomplete`.
+- `config/changed` lists every lowered rule. Before, setting `autostart/npm-lifecycle` (or `autostart/*`) to `warn` was reported as "Nothing loosened", although it lowers the block for `curl … | sh` in an install script.
 
 ## 1.1.0
 

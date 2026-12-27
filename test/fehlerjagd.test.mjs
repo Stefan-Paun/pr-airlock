@@ -10,6 +10,12 @@ import { pruefeDateien } from '../lib/regeln/index.mjs';
 import { pruefeDiff, pruefeScan, repoWurzel, pfadAb } from '../lib/lokal.mjs';
 import { pruefeLokal } from '../lib/pruefung.mjs';
 import { gitUmgebung } from '../lib/git.mjs';
+import { STUFEN } from '../lib/befund.mjs';
+import { lockerungen } from '../lib/konfig/aenderung.mjs';
+import { ladeKonfig } from '../lib/konfig/schema.mjs';
+import { GESCHUETZT, REGEL_SPANNE } from '../lib/konfig/regelliste.mjs';
+import { ladeKorpus, KORPUS_STANDARD } from '../lib/selbsttest/korpus.mjs';
+import { pruefeFall } from '../lib/selbsttest/auswertung.mjs';
 import { datei, fuellung, pseudoBlob } from './hilfen.mjs';
 import { aenderung, npmLock, reg, integ } from './lieferkette-hilfen.mjs';
 
@@ -323,4 +329,37 @@ test('Binär gewertete und übergroße Textdatei über echtes git: diff und scan
       assert.ok(h[0].includes('Makefile') && h[0].includes('big.css'));
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+// ---------------------------------------------------------------- config/changed: Regeln mit mehreren Stufen
+
+test('Jeder Befund des Korpus liegt zwischen niedrigster und höchster Stufe seiner Regel', async () => {
+  const rang = (s) => STUFEN.indexOf(s);
+  const faelle = await ladeKorpus(KORPUS_STANDARD);
+  assert.ok(faelle.length > 100);
+  for (const fall of faelle) {
+    for (const b of await pruefeFall(fall)) {
+      const { min, max } = REGEL_SPANNE.get(b.regel);
+      assert.ok(rang(min) <= rang(b.stufe) && rang(b.stufe) <= rang(max), `${fall.kennung}: ${b.regel} ${b.stufe}, angegeben ${min}–${max}`);
+    }
+  }
+});
+
+test('config/changed nennt jede Lockerung, auch bei Regeln, die je nach Fall verschieden streng melden', () => {
+  const k = (rules) => ladeKonfig(JSON.stringify({ version: 1, rules })).konfig;
+  const NPM = 'autostart/npm-lifecycle';
+  assert.deepEqual(lockerungen(null, k({ [NPM]: 'warn' })), [`Rule ${NPM}: block → warn`]);
+  assert.deepEqual(lockerungen(null, k({ 'autostart/*': 'warn' })), [`Rule ${NPM}: block → warn`]);
+  assert.deepEqual(lockerungen(null, k({ [NPM]: 'block' })), []);
+  assert.deepEqual(lockerungen(k({ [NPM]: 'warn' }), k({ [NPM]: 'warn' })), [], 'stand schon so in der Basis');
+  assert.deepEqual(lockerungen(k({ [NPM]: 'warn' }), null), [], 'Standard ist strenger');
+  let mehrere = 0;
+  for (const [id, { min, max }] of REGEL_SPANNE) {
+    if (min === max) continue;
+    mehrere++;
+    if (!GESCHUETZT.has(id)) assert.equal(lockerungen(null, k({ [id]: min })).length, 1, `${id} auf ${min}`);
+    // Umgekehrt: Fällt eine Verschärfung weg, melden die milderen Fälle wieder milder.
+    assert.equal(lockerungen({ regeln: { [id]: max } }, null).length, 1, `${id}: ${max} entfernt`);
+  }
+  assert.ok(mehrere >= 5);
 });
