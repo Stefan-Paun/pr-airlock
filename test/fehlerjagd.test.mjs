@@ -363,3 +363,20 @@ test('config/changed nennt jede Lockerung, auch bei Regeln, die je nach Fall ver
   }
   assert.ok(mehrere >= 5);
 });
+
+// ---------------------------------------------------------------- package.json: Install-Skripte
+
+test('autostart/npm-lifecycle: ein langes, maskiertes oder zweites Skript in der Zeile rutscht nicht durch', async () => {
+  const stufe = async (...zeilen) => finde(await pruefeDateien([datei('package.json', zeilen)]), 'autostart/npm-lifecycle')?.stufe;
+  const skript = (kommando) => `    "postinstall": ${JSON.stringify(kommando)}`;
+  for (const n of [0, 1, 300, 301, 5000, 3000000]) {
+    const mehr = ' ' + 'a'.repeat(n);
+    assert.equal(await stufe(skript('node scripts/x.js' + mehr)), 'warn', `${n} Zeichen`);
+    assert.equal(await stufe(skript('node -e 1' + mehr)), 'block', `node -e, dann ${n} Zeichen`);
+    assert.equal(await stufe(skript('node x' + mehr + ' && node -e 1')), 'block', `${n} Zeichen, dann node -e`);
+  }
+  assert.equal(await stufe(skript('echo "a" && node -e 1')), 'block', 'hinter einem maskierten Anführungszeichen');
+  assert.equal(await stufe('{ "scripts": { "prepare": "husky", "postinstall": "node -e 1" } }'), 'block', 'zweites Skript in derselben Zeile');
+  assert.equal(await stufe('    "\\u0070ostinstall": "node \\u002de 1"'), 'block', 'JSON-Escapes');
+  assert.equal(await stufe('    "test": "node -e 1"', '    "lint": "eslint \\"postinstall\\""'), undefined);
+});
