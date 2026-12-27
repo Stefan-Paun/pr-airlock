@@ -40,6 +40,7 @@
 - One prepared long line in an `.npmrc` or `.yarnrc*` can no longer keep the check busy: the time now grows with the length of the line, not with its square.
 - The threshold `padding` works below 40 too. Before, `.schleuse.json` accepted values from 20, but shorter runs of whitespace were never looked at.
 - `disguise/magic-bytes` finds a GIF, MP3 or WebP file that is a script at the same time: the signature followed by a comment or an assignment, with NUL bytes in it.
+- The command line tool breaks up runner commands (`::` and `##[`) in its output when it runs in a GitHub Actions workflow, like the action does. Before, `schleuse diff` or `scan` in a workflow of your own printed text from a PR without that.
 
 ## 1.1.0
 

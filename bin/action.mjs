@@ -7,18 +7,10 @@ import { client } from '../lib/github.mjs';
 import { pruefePr } from '../lib/pruefung.mjs';
 import { toMarkdown } from '../lib/bericht/markdown.mjs';
 import { toSarif } from '../lib/bericht/sarif.mjs';
-import { toConsole } from '../lib/bericht/konsole.mjs';
+import { toConsole, fuersLog } from '../lib/bericht/konsole.mjs';
 import { STUFEN, hoechsteStufe } from '../lib/befund.mjs';
 
-/**
- * Fremdtext darf im Job-Log keinen Befehl an den Runner bilden. Er kennt zwei Formen: `::befehl::` am Zeilenanfang (auch nach
- * Weißraum) und die alte `##[befehl]` an jeder Stelle der Zeile. Ein Nullbreiten-Zeichen trennt beide
- * (auch falls .NET es beim Suchen überliest: Dann beginnt der Befehlsname mit `[` oder `:`, und so heißt keiner).
- * CR zuerst weg, sonst entsteht aus `#\r#[` danach doch noch ein Befehl.
- */
-export function fuersLog(s) {
-  return String(s).replace(/\r/g, '').replace(/^([^\S\n]|\u0085)*(?=::)/gm, '$&\u200b').replace(/##(?=\[)/g, '##\u200b');
-}
+export { fuersLog };
 
 export async function lauf({ env = process.env, fetchImpl = fetch, log = (s) => console.log(s), standWarteSek } = {}) {
   // Der Runner setzt INPUT_<NAME> in Großbuchstaben und lässt Bindestriche stehen (INPUT_FAIL-ON); @actions/core ersetzt nur Leerzeichen.
