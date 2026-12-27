@@ -1,0 +1,18 @@
+{
+  "kennung": "magic-gif-signatur-text",
+  "art": "boese",
+  "warum": "Ein .gif, das mit der gültigen Kennung „GIF89a“ beginnt und danach nur Text enthält.",
+  "erwartet": [
+    {
+      "regel": "disguise/magic-bytes",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "public/img/logo.gif",
+      "status": "added",
+      "hex": "4749463839613d303b22706c61747a68616c746572206b65696e2062696c6422"
+    }
+  ]
+}

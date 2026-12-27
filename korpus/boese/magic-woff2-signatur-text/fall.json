@@ -1,0 +1,18 @@
+{
+  "kennung": "magic-woff2-signatur-text",
+  "art": "boese",
+  "warum": "Eine .woff2, die mit der gültigen Kennung „wOF2“ beginnt und danach nur Text enthält.",
+  "erwartet": [
+    {
+      "regel": "disguise/magic-bytes",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "public/fonts/brands.woff2",
+      "status": "added",
+      "hex": "774f46323d303b22706c61747a68616c746572206b65696e65207363687269667422"
+    }
+  ]
+}

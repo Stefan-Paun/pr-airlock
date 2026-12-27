@@ -2,14 +2,14 @@
 
 Generated on 2026-12-27 with `node bin/schleuse.mjs selftest --format md --date 2026-12-27`. Do not edit by hand: `npm test` checks that this file matches the corpus.
 
-**Corpus:** 77 bad cases (they reproduce the *shape* of known attacks, the content is an inert placeholder) and 82 good cases (harmless changes that are easy to confuse). Everything is in [`korpus/`](../korpus/), one folder per case with a reason. The case names and reasons there are in German.
+**Corpus:** 80 bad cases (they reproduce the *shape* of known attacks, the content is an inert placeholder) and 82 good cases (harmless changes that are easy to confuse). Everything is in [`korpus/`](../korpus/), one folder per case with a reason. The case names and reasons there are in German.
 
 ## Total
 
 | | Result |
 |---|---|
-| Expected findings reported (at the expected level) | 99% (85/86) |
-| Bad cases fully detected | 99% (76/77) |
+| Expected findings reported (at the expected level) | 99% (88/89) |
+| Bad cases fully detected | 99% (79/80) |
 | Good cases with a false alarm (warn or higher) | 7% (6/82) |
 | Deviations | 7 known, 0 open |
 
@@ -44,7 +44,7 @@ Hits: of the bad cases that expect this rule, how many it reports at the expecte
 | `marker/polinrider-eth-c2` | 100% (1/1) | 0% (0/82) |
 | `marker/polinrider-staking-uuid` | 100% (1/1) | 0% (0/82) |
 | `marker/polinrider-propagation` | 100% (1/1) | 0% (0/82) |
-| `disguise/magic-bytes` | 100% (5/5) | 0% (0/82) |
+| `disguise/magic-bytes` | 100% (8/8) | 0% (0/82) |
 | `disguise/base64-block` | 100% (1/1) | 1% (1/82) |
 | `disguise/invisible` | 100% (2/2) | 0% (0/82) |
 | `disguise/chain-loader` | 100% (1/1) | 0% (0/82) |
