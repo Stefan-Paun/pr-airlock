@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, symlinkSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { ORT, alleBefunde, apiErgebnis, kurz, pruefeEinordnung, pruefeManifest, schluessel, seite, tabelle, uebersicht, vergleiche } from '../scripts/feldtest.mjs';
 
 const lies = async (d) => JSON.parse(await readFile(d, 'utf8'));
@@ -61,4 +66,15 @@ test('Gespeicherter Feldtest: vollständig, eingeordnet, Seite und README stimme
   assert.equal(a.checked, e.length);
   assert.equal(await readFile(ORT.seite, 'utf8'), seite(m, e, k, a), 'docs/FIELD-TEST.md: node scripts/feldtest.mjs report');
   assert.ok((await readFile('README.md', 'utf8')).includes(uebersicht(m.prs, apiErgebnis(e, a))), 'README: Tabelle des Feldtests ist veraltet');
+});
+
+test('Aufruf über einen Symlink-Pfad läuft wirklich, statt still mit 0 zu enden', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'schleuse-feld-'));
+  try {
+    const link = path.join(dir, 'link');
+    symlinkSync(fileURLToPath(new URL('..', import.meta.url)), link);
+    const r = spawnSync(process.execPath, [path.join(link, 'scripts/feldtest.mjs'), 'unsinn'], { encoding: 'utf8' });
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /Usage: node scripts\/feldtest\.mjs/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

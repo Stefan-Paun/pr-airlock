@@ -8,6 +8,7 @@
 //
 // Fremder Code wird nie ausgecheckt oder ausgeführt: Die Klone sind bare, gelesen werden nur git-Objekte.
 import { spawn } from 'node:child_process';
+import { realpathSync } from 'node:fs';
 import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -364,6 +365,11 @@ async function main([befehl, ...rest]) {
   return befehle[befehl](o);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+// Node löst Symlinks in import.meta.url auf, in argv[1] nicht (macOS: /tmp ist einer). Ohne realpath liefe main nicht, und der Lauf sähe bestanden aus.
+function istHauptmodul(argv1 = process.argv[1]) {
+  try { return Boolean(argv1) && realpathSync(argv1) === fileURLToPath(import.meta.url); } catch { return false; }
+}
+
+if (istHauptmodul()) {
   main(process.argv.slice(2)).then((c) => { process.exitCode = c ?? 0; }).catch((e) => { console.error(`feldtest: ${e.message}`); process.exitCode = 2; });
 }
