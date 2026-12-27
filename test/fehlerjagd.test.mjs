@@ -419,3 +419,23 @@ test('tasks.json: ein vorhandener Autostart-Task, nur anders eingerückt, ist ni
   assert.equal(await pruefe(alt.replace('make dev', 'make  dev')), 'block', 'das Kommando selbst hat sich geändert');
   assert.equal(await pruefe(alt.replace('    {', '      {'), { sha: null }), 'block', 'Inhalt nicht lesbar: Es gilt die Wortprobe');
 });
+
+test('Workflow: pull_request_target nur im Kommentar ist kein Trigger, auch wenn der ganze Inhalt fehlt', async () => {
+  const text = `# Runs on pull_request, never on pull_request_target: forks get a read-only token.\non: pull_request\njobs:\n  a:\n    steps:\n      - uses: actions/checkout@v5\n        with:\n          ref: ${HEAD_SHA}\n`;
+  const ohneGanz = { status: 'modified', sha: null };
+  assert.equal(await wfStufe(text), undefined);
+  assert.equal(await wfStufe(text, ohneGanz), undefined, 'Wortprobe ohne ganzen Inhalt');
+  assert.equal(await wfStufe(text.replace('steps:', 'env: &e\n      X: "\\x41"\n    steps:')), undefined, 'Wortprobe, weil der Leser nicht reicht');
+  assert.equal(await wfStufe(text.replace('on: pull_request', 'on: pull_request_target # nötig'), ohneGanz), 'block');
+});
+
+test('Workflow: git clone mit den head-Feldern des PRs wird wie git fetch gemeldet', async () => {
+  const REPO = '${{ github.event.pull_request.head.repo.clone_url }}';
+  for (const run of [
+    `run: git clone -b \${{ github.event.pull_request.head.ref }} ${REPO} pr && cd pr && npm test`,
+    `run: |\n  git clone --depth 1 \\\n    ${REPO} pr\n  cd pr && npm test`,
+    'run: git clone -b "${{ github.head_ref }}" https://github.com/a/b pr',
+    'run: gh repo clone ${{ github.event.pull_request.head.repo.full_name }} pr',
+  ]) assert.equal(await wfStufe(wfMit(run)), 'warn', run);
+  assert.equal(await wfStufe(wfMit(`run: git clone https://github.com/a/werkzeug w\nenv:\n  HEAD_SHA: ${HEAD_SHA}`)), undefined, 'fremdes Werkzeug, der Head ist nur ein Wert');
+});

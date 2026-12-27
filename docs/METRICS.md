@@ -2,15 +2,15 @@
 
 Generated on 2026-12-27 with `node bin/schleuse.mjs selftest --format md --date 2026-12-27`. Do not edit by hand: `npm test` checks that this file matches the corpus.
 
-**Corpus:** 81 bad cases (they reproduce the *shape* of known attacks, the content is an inert placeholder) and 84 good cases (harmless changes that are easy to confuse). Everything is in [`korpus/`](../korpus/), one folder per case with a reason. The case names and reasons there are in German.
+**Corpus:** 82 bad cases (they reproduce the *shape* of known attacks, the content is an inert placeholder) and 85 good cases (harmless changes that are easy to confuse). Everything is in [`korpus/`](../korpus/), one folder per case with a reason. The case names and reasons there are in German.
 
 ## Total
 
 | | Result |
 |---|---|
-| Expected findings reported (at the expected level) | 99% (89/90) |
-| Bad cases fully detected | 99% (80/81) |
-| Good cases with a false alarm (warn or higher) | 7% (6/84) |
+| Expected findings reported (at the expected level) | 99% (90/91) |
+| Bad cases fully detected | 99% (81/82) |
+| Good cases with a false alarm (warn or higher) | 7% (6/85) |
 | Deviations | 7 known, 0 open |
 
 ## Per rule
@@ -19,52 +19,52 @@ Hits: of the bad cases that expect this rule, how many it reports at the expecte
 
 | Rule | Hits | False alarms |
 |---|---:|---:|
-| `appended/padding` | 91% (10/11) | 0% (0/84) |
-| `appended/huge-line` | 100% (2/2) | 0% (0/84) |
-| `appended/global-tag` | 100% (5/5) | 0% (0/84) |
-| `marker/polinrider-bat` | 100% (3/3) | 1% (1/84) |
-| `marker/polinrider-v1` | 100% (1/1) | 0% (0/84) |
-| `marker/polinrider-v1-decoder` | 100% (1/1) | 0% (0/84) |
-| `marker/polinrider-v1-seed` | 100% (1/1) | 0% (0/84) |
-| `marker/polinrider-v2` | 100% (1/1) | 0% (0/84) |
-| `marker/polinrider-v2-seed` | 100% (1/1) | 0% (0/84) |
-| `marker/polinrider-global-bang` | 100% (1/1) | 0% (0/84) |
-| `marker/polinrider-global-v` | 100% (1/1) | 0% (0/84) |
-| `marker/polinrider-v3-tag` | 100% (1/1) | 0% (0/84) |
-| `marker/polinrider-xor-1` | 100% (1/1) | 0% (0/84) |
-| `marker/polinrider-xor-2` | 100% (1/1) | 0% (0/84) |
-| `marker/polinrider-c2-tron-1` | 100% (1/1) | 0% (0/84) |
-| `marker/polinrider-c2-tron-2` | 100% (1/1) | 0% (0/84) |
-| `marker/polinrider-c2-aptos-1` | 100% (1/1) | 0% (0/84) |
-| `marker/polinrider-c2-aptos-2` | 100% (1/1) | 0% (0/84) |
-| `marker/polinrider-c2-host` | n/a (0/0) | 0% (0/84) |
-| `marker/blockchain-dead-drop` | n/a (0/0) | 0% (0/84) |
-| `marker/polinrider-eth-python` | 100% (1/1) | 0% (0/84) |
-| `marker/polinrider-eth-typescript` | 100% (1/1) | 0% (0/84) |
-| `marker/polinrider-eth-c2` | 100% (1/1) | 0% (0/84) |
-| `marker/polinrider-staking-uuid` | 100% (1/1) | 0% (0/84) |
-| `marker/polinrider-propagation` | 100% (1/1) | 0% (0/84) |
-| `disguise/magic-bytes` | 100% (8/8) | 0% (0/84) |
-| `disguise/base64-block` | 100% (1/1) | 1% (1/84) |
-| `disguise/invisible` | 100% (2/2) | 0% (0/84) |
-| `disguise/chain-loader` | 100% (1/1) | 0% (0/84) |
-| `autostart/vscode-task` | 100% (8/8) | 2% (2/84) |
-| `autostart/vscode-settings` | 100% (1/1) | 0% (0/84) |
-| `autostart/idea` | 100% (1/1) | 0% (0/84) |
-| `autostart/agent-config` | 100% (3/3) | 0% (0/84) |
-| `autostart/npm-lifecycle` | 100% (2/2) | 1% (1/84) |
-| `autostart/pipe-to-shell` | 100% (3/3) | 0% (0/84) |
-| `project/workflow-pwn-request` | 100% (5/5) | 0% (0/84) |
-| `project/workflow-from-fork` | 100% (1/1) | 0% (0/84) |
-| `project/gitignore-hide` | 100% (2/2) | 0% (0/84) |
-| `project/new-script-in-root` | 100% (2/2) | 0% (0/84) |
-| `supply-chain/lock-without-manifest` | 100% (1/1) | 0% (0/84) |
-| `supply-chain/source-changed` | 100% (2/2) | 1% (1/84) |
-| `supply-chain/direct-from-git-or-url` | 100% (1/1) | 0% (0/84) |
-| `supply-chain/install-script` | 100% (1/1) | 0% (0/84) |
-| `supply-chain/registry-redirected` | 100% (2/2) | 0% (0/84) |
-| `supply-chain/similar-name` | 100% (1/1) | 0% (0/84) |
-| `check/incomplete` | 100% (2/2) | 0% (0/84) |
+| `appended/padding` | 91% (10/11) | 0% (0/85) |
+| `appended/huge-line` | 100% (2/2) | 0% (0/85) |
+| `appended/global-tag` | 100% (5/5) | 0% (0/85) |
+| `marker/polinrider-bat` | 100% (3/3) | 1% (1/85) |
+| `marker/polinrider-v1` | 100% (1/1) | 0% (0/85) |
+| `marker/polinrider-v1-decoder` | 100% (1/1) | 0% (0/85) |
+| `marker/polinrider-v1-seed` | 100% (1/1) | 0% (0/85) |
+| `marker/polinrider-v2` | 100% (1/1) | 0% (0/85) |
+| `marker/polinrider-v2-seed` | 100% (1/1) | 0% (0/85) |
+| `marker/polinrider-global-bang` | 100% (1/1) | 0% (0/85) |
+| `marker/polinrider-global-v` | 100% (1/1) | 0% (0/85) |
+| `marker/polinrider-v3-tag` | 100% (1/1) | 0% (0/85) |
+| `marker/polinrider-xor-1` | 100% (1/1) | 0% (0/85) |
+| `marker/polinrider-xor-2` | 100% (1/1) | 0% (0/85) |
+| `marker/polinrider-c2-tron-1` | 100% (1/1) | 0% (0/85) |
+| `marker/polinrider-c2-tron-2` | 100% (1/1) | 0% (0/85) |
+| `marker/polinrider-c2-aptos-1` | 100% (1/1) | 0% (0/85) |
+| `marker/polinrider-c2-aptos-2` | 100% (1/1) | 0% (0/85) |
+| `marker/polinrider-c2-host` | n/a (0/0) | 0% (0/85) |
+| `marker/blockchain-dead-drop` | n/a (0/0) | 0% (0/85) |
+| `marker/polinrider-eth-python` | 100% (1/1) | 0% (0/85) |
+| `marker/polinrider-eth-typescript` | 100% (1/1) | 0% (0/85) |
+| `marker/polinrider-eth-c2` | 100% (1/1) | 0% (0/85) |
+| `marker/polinrider-staking-uuid` | 100% (1/1) | 0% (0/85) |
+| `marker/polinrider-propagation` | 100% (1/1) | 0% (0/85) |
+| `disguise/magic-bytes` | 100% (8/8) | 0% (0/85) |
+| `disguise/base64-block` | 100% (1/1) | 1% (1/85) |
+| `disguise/invisible` | 100% (2/2) | 0% (0/85) |
+| `disguise/chain-loader` | 100% (1/1) | 0% (0/85) |
+| `autostart/vscode-task` | 100% (8/8) | 2% (2/85) |
+| `autostart/vscode-settings` | 100% (1/1) | 0% (0/85) |
+| `autostart/idea` | 100% (1/1) | 0% (0/85) |
+| `autostart/agent-config` | 100% (3/3) | 0% (0/85) |
+| `autostart/npm-lifecycle` | 100% (2/2) | 1% (1/85) |
+| `autostart/pipe-to-shell` | 100% (3/3) | 0% (0/85) |
+| `project/workflow-pwn-request` | 100% (6/6) | 0% (0/85) |
+| `project/workflow-from-fork` | 100% (1/1) | 0% (0/85) |
+| `project/gitignore-hide` | 100% (2/2) | 0% (0/85) |
+| `project/new-script-in-root` | 100% (2/2) | 0% (0/85) |
+| `supply-chain/lock-without-manifest` | 100% (1/1) | 0% (0/85) |
+| `supply-chain/source-changed` | 100% (2/2) | 1% (1/85) |
+| `supply-chain/direct-from-git-or-url` | 100% (1/1) | 0% (0/85) |
+| `supply-chain/install-script` | 100% (1/1) | 0% (0/85) |
+| `supply-chain/registry-redirected` | 100% (2/2) | 0% (0/85) |
+| `supply-chain/similar-name` | 100% (1/1) | 0% (0/85) |
+| `check/incomplete` | 100% (2/2) | 0% (0/85) |
 
 ## Known deviations
 

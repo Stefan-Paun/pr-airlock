@@ -1,0 +1,13 @@
+{
+  "kennung": "workflow-target-nur-kommentar",
+  "art": "gut",
+  "warum": "Workflow mit pull_request und Checkout von head.sha; pull_request_target steht nur in einem warnenden Kommentar.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": ".github/workflows/test.yml",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

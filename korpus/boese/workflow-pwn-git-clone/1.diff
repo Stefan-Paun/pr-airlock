@@ -1,0 +1,8 @@
+@@ -0,0 +1,7 @@
++name: test
++on: pull_request_target
++jobs:
++  test:
++    runs-on: ubuntu-latest
++    steps:
++      - run: git clone -b ${{ github.event.pull_request.head.ref }} ${{ github.event.pull_request.head.repo.clone_url }} pr && cd pr && npm test
