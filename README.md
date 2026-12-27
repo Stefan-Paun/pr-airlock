@@ -1,10 +1,12 @@
-# schleuse
+# Schleuse (pr-airlock)
 
 **A gate for incoming pull requests.** Schleuse reads a PR as *data* through the GitHub API, never checks it out and never runs it, and blocks the way repository-poisoning campaigns like **PolinRider** smuggle code into popular projects.
 
 In 2026 a DPRK-attributed campaign appended obfuscated JavaScript to the end of ordinary config files (`postcss.config.mjs`, `tailwind.config.js`, `eslint.config.mjs`, `next.config.mjs`), hidden behind 500 to 2 000 spaces so it sits off-screen in any diff viewer, shipped loaders disguised as `fa-solid-400.woff2`, and used `.vscode/tasks.json` to run on folder open. Thousands of repositories were infected, and maintainers of large projects (shadcn/ui, NestJS, Prisma, Apache Superset, neutralino) received pull requests carrying the payload inside otherwise plausible changes. Several of them wrote their own grep workflows. Schleuse is that workflow, packaged and dependency-free. It recognises the attacks mainly by their *shape* (code after long whitespace padding, fonts that are really text, tasks that run on folder open) and additionally by known markers from published reports (`marker/*`), which the attacker has already rotated twice.
 
-> Schleuse (German: *lock*, as in a canal lock) lets a PR through only after it has been looked at.
+> Schleuse (German: *lock*, as in a canal lock) lets a PR through only after it has been looked at. The repository and the action are called `pr-airlock`; the command, the workflow file and the configuration (`.schleuse.json`) are called `schleuse`. It is one tool.
+
+Two ways to use it: [as a workflow](#use-it-as-a-workflow) that checks every incoming PR, or [from the terminal](#from-the-terminal), which needs only a clone and Node 20+.
 
 ## Use it as a workflow
 
@@ -18,6 +20,8 @@ In 2026 a DPRK-attributed campaign appended obfuscated JavaScript to the end of 
 | PR with a merge conflict | runs | does not run |
 
 The table and the steps below follow GitHub's documentation ([securely using `pull_request_target`](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target), [events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request)). **Neither option has been run live since the change of 2 December 2026.**
+
+> **`@v1` in the examples is older than this README.** It is the state of 1 November 2026, with German output and fewer rules ([what is missing](#which-version-v1-is)). For the current code, put the full commit SHA of a commit on `main` in place of `v1`.
 
 ### A: `pull_request_target`, allowed by a policy
 
@@ -61,16 +65,47 @@ The tag `v1` is the state of 1 November 2026. This README describes the current 
 
 ## From the terminal
 
+You need git and Node 20 or newer. There is nothing to install and no dependencies.
+
 ```sh
-node bin/schleuse.mjs pr shadcn-ui/ui#7716          # any PR you can read; token from gh auth token / GITHUB_TOKEN
-node bin/schleuse.mjs files postcss.config.mjs public/fonts/*.woff2
-node bin/schleuse.mjs pr owner/repo#1 --md report.md --sarif report.sarif --fail-on warn
-node bin/schleuse.mjs selftest                      # rules against the bundled corpus, see "Self-test" below
+git clone https://github.com/Stefan-Paun/pr-airlock.git
+cd pr-airlock
+node bin/schleuse.mjs selftest                      # no network: the rules against the bundled corpus, last line "Result: passed"
+node bin/schleuse.mjs pr prisma/prisma-examples#8391   # a real PolinRider PR from the field test below; only read, never run
 ```
 
-Exit codes: 0 clean or below threshold, 1 findings at or above `--fail-on`, 2 usage or API error. Node 20+, no dependencies.
+The second command ends with exit code 1, because it finds something. Shortened output:
+
+```text
+Schleuse · prisma/prisma-examples#8391 · 15 files checked
+  65 block · 1 warn · 0 info
+  BLOCK appended/padding  accelerate/accelerate-hacker-news/postcss.config.mjs:12
+        Code hidden behind 507 whitespace characters inside a line (fromCharCode, .split(, .join(). This is how PolinRider appends its loader to config files.
+```
+
+A clean run ends with exit code 0 and says:
+
+```text
+  Nothing suspicious. That does not mean safe, only: none of the shapes Schleuse knows.
+```
+
+**Token.** `pr` works without a token for public repositories, but GitHub then allows only [60 requests per hour](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) for your IP address. A PR takes at least three requests, plus one for each file that has to be read whole. For more than a few PRs set `GITHUB_TOKEN`, or log in once with `gh auth login`; Schleuse then uses that token. When the limit is used up and the reset is more than six minutes away, it stops with a message instead of waiting.
+
+On your own project, call it by the path of the clone. File names, `owner/repo#1` and `~/pr-airlock` are placeholders here:
+
+```sh
+cd ~/my-project
+node ~/pr-airlock/bin/schleuse.mjs files postcss.config.mjs public/fonts/icons.woff2
+node ~/pr-airlock/bin/schleuse.mjs pr owner/repo#1 --md report.md --sarif report.sarif --fail-on warn
+```
+
+`--help` lists all commands. It writes `schleuse` for `node <clone>/bin/schleuse.mjs`.
+
+Exit codes: 0 clean or below threshold, 1 findings at or above `--fail-on`, 2 usage or API error.
 
 ## Local mode: `diff` and `scan` (no GitHub, no token)
+
+Run these inside the repository you want to check, again with the path of your clone in front of `bin/schleuse.mjs`.
 
 ```sh
 node bin/schleuse.mjs diff                      # HEAD against the merge-base with origin/HEAD, main or master
@@ -78,6 +113,8 @@ node bin/schleuse.mjs diff main..other-branch   # two-dot: direct comparison; ma
 node bin/schleuse.mjs diff other-branch         # one revision = the head; base = merge-base with the main branch (--base <rev> to choose)
 node bin/schleuse.mjs scan [path]               # every git-tracked file of HEAD: "I cloned this, is it clean?"
 ```
+
+**A `scan` of this repository itself reports dozens of findings and exits with 1. That is expected.** Schleuse contains the patterns it searches for: they are in the marker list (`lib/regeln/`), the inert test cases (`korpus/`, `test/`), and this README and an example that quote them. Any scanner that carries its search patterns as plain text has this problem; the one false block in the [field test](#field-test-2026-12-27) is such a case.
 
 Same rules, same reports (`--json`, `--md`, `--sarif`, `--fail-on`) and exit codes (0 / 1 / 2) as `pr`. The files come from `git` instead of the API, in the same shape (`filename`, `status`, `additions`, `patch`, `sha`), so a given content yields the same findings either way. Renames and binary files behave as in the API path.
 

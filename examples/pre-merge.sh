@@ -5,7 +5,7 @@
 set -eu
 
 BRANCH="${1:?usage: pre-merge.sh <branch>}"
-SCHLEUSE="${SCHLEUSE:-node /path/to/schleuse/bin/schleuse.mjs}"
+SCHLEUSE="${SCHLEUSE:-node /path/to/pr-airlock/bin/schleuse.mjs}"
 
 # The branch name comes from outside: pass it after "--" and in quotes.
 # $SCHLEUSE is unquoted on purpose (it contains "node <path>").
