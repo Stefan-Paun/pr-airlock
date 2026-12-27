@@ -1,0 +1,18 @@
+{
+  "kennung": "lieferkette-lock-allein",
+  "art": "boese",
+  "warum": "Nur das Lockfile ändert ein Paket, kein package.json dabei: Hinweis.",
+  "erwartet": [
+    {
+      "regel": "lieferkette/lock-ohne-manifest",
+      "stufe": "info"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "package-lock.json",
+      "status": "modified",
+      "diff": "1.diff"
+    }
+  ]
+}

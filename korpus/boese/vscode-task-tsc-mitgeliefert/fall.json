@@ -1,0 +1,23 @@
+{
+  "kennung": "vscode-task-tsc-mitgeliefert",
+  "art": "boese",
+  "warum": "tsc-Watcher, aber der PR bringt sein eigenes tsc mit: bleibt block.",
+  "erwartet": [
+    {
+      "regel": "autostart/vscode-task",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": ".vscode/tasks.json",
+      "status": "added",
+      "diff": "1.diff"
+    },
+    {
+      "pfad": "node_modules/.bin/tsc",
+      "status": "added",
+      "diff": "2.diff"
+    }
+  ]
+}

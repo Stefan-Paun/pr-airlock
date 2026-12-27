@@ -1,0 +1,18 @@
+{
+  "kennung": "lieferkette-npmrc-fremd",
+  "art": "boese",
+  "warum": "Neue .npmrc lenkt die Registry auf einen fremden Host um.",
+  "erwartet": [
+    {
+      "regel": "lieferkette/registry-umgebogen",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": ".npmrc",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

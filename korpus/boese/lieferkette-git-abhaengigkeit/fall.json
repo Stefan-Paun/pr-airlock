@@ -1,0 +1,18 @@
+{
+  "kennung": "lieferkette-git-abhaengigkeit",
+  "art": "boese",
+  "warum": "Eine vorhandene Abhängigkeit wechselt in package.json auf eine git-Adresse.",
+  "erwartet": [
+    {
+      "regel": "lieferkette/direkt-von-git-oder-url",
+      "stufe": "warn"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "package.json",
+      "status": "modified",
+      "diff": "1.diff"
+    }
+  ]
+}

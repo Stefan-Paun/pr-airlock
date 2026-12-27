@@ -1,0 +1,18 @@
+{
+  "kennung": "lieferkette-yarnrc-tls-aus",
+  "art": "boese",
+  "warum": ".yarnrc.yml schaltet die TLS-Prüfung der Registry ab.",
+  "erwartet": [
+    {
+      "regel": "lieferkette/registry-umgebogen",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": ".yarnrc.yml",
+      "status": "modified",
+      "diff": "1.diff"
+    }
+  ]
+}

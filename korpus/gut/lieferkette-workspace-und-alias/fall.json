@@ -1,0 +1,13 @@
+{
+  "kennung": "lieferkette-workspace-und-alias",
+  "art": "gut",
+  "warum": "Workspace-Verweis, npm-Alias und Pfad innerhalb des Repos.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": "package.json",
+      "status": "modified",
+      "diff": "1.diff"
+    }
+  ]
+}

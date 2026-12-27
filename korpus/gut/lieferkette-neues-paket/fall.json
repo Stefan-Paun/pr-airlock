@@ -1,0 +1,18 @@
+{
+  "kennung": "lieferkette-neues-paket",
+  "art": "gut",
+  "warum": "Update und neue Abhängigkeit aus derselben Registry, Manifest und Lockfile passen zusammen.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": "package.json",
+      "status": "modified",
+      "diff": "1.diff"
+    },
+    {
+      "pfad": "package-lock.json",
+      "status": "modified",
+      "diff": "2.diff"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+@@ -3,6 +3,9 @@
+   "version": "1.0.0",
+   "dependencies": {
+     "hilfs-werk": "^3.0.0",
++    "kern-lib": "^1.2.0",
++    "ui-teil": "workspace:^",
++    "alt-werk": "npm:hilfs-werk@^2.0.0",
++    "lokal-teil": "file:./packages/lokal"
+-    "kern-lib": "^1.2.0"
+   }
+ }

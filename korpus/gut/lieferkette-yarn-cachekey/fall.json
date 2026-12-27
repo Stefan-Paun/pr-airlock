@@ -1,0 +1,13 @@
+{
+  "kennung": "lieferkette-yarn-cachekey",
+  "art": "gut",
+  "warum": "Yarn-Upgrade: neuer cacheKey, darum neue Prüfsummen bei gleicher Version.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": "yarn.lock",
+      "status": "modified",
+      "diff": "1.diff"
+    }
+  ]
+}

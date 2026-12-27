@@ -29,3 +29,6 @@ Alle 5 Etappen fertig: 49 böse und 63 gute Fälle, Hygiene-Prüfung, Auswertung
 `docs/KENNZAHLEN.md` mit Aktualitätstest, README-Abschnitt. Gefunden und als bekannt markiert: eine Lücke
 (Füllung unter 120 Zeichen) und vier Fehlalarme (folderOpen-Watcher zweimal, `prepare: husky`,
 eingebettete Schrift als Base64).
+
+**Nachtrag 27.12.2026:** Korpus auf 59 böse und 69 gute Fälle erweitert (`lieferkette/*`, `tsc --watch`). Der reine
+`tsc --watch`-Task ist seitdem ein warn statt block. Aktuelle Zahlen stehen in `docs/KENNZAHLEN.md`.

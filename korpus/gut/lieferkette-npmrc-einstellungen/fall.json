@@ -1,0 +1,13 @@
+{
+  "kennung": "lieferkette-npmrc-einstellungen",
+  "art": "gut",
+  "warum": "Übliche .npmrc-Einstellungen ohne Registry-Wechsel.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": ".npmrc",
+      "status": "modified",
+      "diff": "1.diff"
+    }
+  ]
+}

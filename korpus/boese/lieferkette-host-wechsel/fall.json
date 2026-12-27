@@ -1,0 +1,18 @@
+{
+  "kennung": "lieferkette-host-wechsel",
+  "art": "boese",
+  "warum": "Ein vorhandenes Paket wird im Lockfile bei gleicher Version von einem fremden Host aufgelöst.",
+  "erwartet": [
+    {
+      "regel": "lieferkette/quelle-gewechselt",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "package-lock.json",
+      "status": "modified",
+      "diff": "1.diff"
+    }
+  ]
+}
