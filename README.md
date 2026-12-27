@@ -89,6 +89,8 @@ A clean run ends with exit code 0 and says:
 
 **Token.** `pr` works without a token for public repositories, but GitHub then allows only [60 requests per hour](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) for your IP address. A PR takes at least three requests, plus one for each file that has to be read whole. For more than a few PRs set `GITHUB_TOKEN`, or log in once with `gh auth login`; Schleuse then uses that token. When the limit is used up and the reset is more than six minutes away, it stops with a message instead of waiting.
 
+**Network.** A read from the API that fails on the way (connection error, or status 500, 502, 503, 504) is repeated up to two times, at most ten times per run; if it still fails, the file counts as unchecked, or the run ends with exit code 2 and the reason. Behind a proxy: Node ignores `HTTPS_PROXY` unless you also set `NODE_USE_ENV_PROXY=1`, which needs [Node 22.21](https://nodejs.org/docs/latest-v22.x/api/cli.html#node_use_env_proxy1) or 24.
+
 On your own project, call it by the path of the clone. File names, `owner/repo#1` and `~/pr-airlock` are placeholders here:
 
 ```sh

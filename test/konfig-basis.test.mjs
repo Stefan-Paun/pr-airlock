@@ -128,7 +128,7 @@ test('client.dateiAn: feste SHA, 404 → null, Pfad kodiert, andere Fehler bleib
     const b = Buffer.from('{"version":1}');
     return { ok: true, status: 200, headers: new Headers(), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length), text: async () => '' };
   };
-  const gh = client({ token: 't', fetchImpl });
+  const gh = client({ token: 't', fetchImpl, netzWarteSek: [0.01] });
   assert.equal((await gh.dateiAn('o', 'r', '.schleuse.json', BASIS)).toString(), '{"version":1}');
   assert.ok(urls[0].endsWith(`/contents/.schleuse.json?ref=${BASIS}`));
   assert.equal(await gh.dateiAn('o', 'r', 'gibtsnicht', BASIS), null);
