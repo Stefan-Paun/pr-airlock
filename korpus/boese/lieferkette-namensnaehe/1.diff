@@ -1,0 +1,9 @@
+@@ -3,6 +3,7 @@
+   "version": "1.0.0",
+   "dependencies": {
+     "hilfs-werk": "^3.0.0",
++    "kern-lib": "^1.2.0",
++    "kern_lib": "^1.2.0"
+-    "kern-lib": "^1.2.0"
+   }
+ }

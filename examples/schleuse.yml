@@ -1,11 +1,14 @@
 # Copy to .github/workflows/schleuse.yml in your repository.
+# Public repositories: GitHub blocks pull_request_target by default since 2 December 2026. Allow it for this one file under
+# Settings > Actions > Policies (steps in the README), or use schleuse-pull-request.yml, which is weaker but needs no policy.
+# Not run live since that change.
 name: schleuse
 on:
   pull_request_target:
     types: [opened, synchronize, reopened]
 permissions:
   contents: read
-  pull-requests: write   # only needed for comment: true; use `permissions: {}` plus contents: read otherwise
+  pull-requests: write   # for comment: true; without the comment, change it to read
 jobs:
   gate:
     name: PR poisoning gate

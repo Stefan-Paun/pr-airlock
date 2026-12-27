@@ -7,7 +7,7 @@ branding:
 
 inputs:
   token:
-    description: 'GitHub token. The default token is enough to read the PR; pull-requests: write is only needed for comment: true.'
+    description: 'GitHub token. The default token with contents: read and pull-requests: read is enough to read the PR; pull-requests: write is only needed for comment: true.'
     required: false
     default: ${{ github.token }}
   fail-on:

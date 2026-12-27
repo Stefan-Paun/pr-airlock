@@ -1,0 +1,23 @@
+{
+  "kennung": "lieferkette-install-skript",
+  "art": "boese",
+  "warum": "Ein vorhandenes Paket bekommt mit dem Versionssprung ein Install-Skript.",
+  "erwartet": [
+    {
+      "regel": "lieferkette/install-skript",
+      "stufe": "warn"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "package.json",
+      "status": "modified",
+      "diff": "1.diff"
+    },
+    {
+      "pfad": "package-lock.json",
+      "status": "modified",
+      "diff": "2.diff"
+    }
+  ]
+}

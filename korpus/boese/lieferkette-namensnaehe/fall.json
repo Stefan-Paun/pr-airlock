@@ -1,0 +1,18 @@
+{
+  "kennung": "lieferkette-namensnaehe",
+  "art": "boese",
+  "warum": "Neues Paket, dessen Name nur im Trennzeichen von einem vorhandenen abweicht.",
+  "erwartet": [
+    {
+      "regel": "lieferkette/namensnaehe",
+      "stufe": "warn"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "package.json",
+      "status": "modified",
+      "diff": "1.diff"
+    }
+  ]
+}

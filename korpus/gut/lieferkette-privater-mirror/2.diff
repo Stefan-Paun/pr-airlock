@@ -1,0 +1,12 @@
+@@ -18,6 +18,11 @@
+       "version": "1.2.0",
+       "resolved": "https://registry.npmjs.example/kern-lib/-/kern-lib-1.2.0.tgz",
+       "integrity": "sha512-NLGMnCvRQdzAjBee/gwLDCXS5lOaeTGEqJ2CiGJ+6N8L8pPO4FLePVTsxH/OfLzhxXVrkOxpNxsgj5yx9ybkrQ=="
++    },
++    "node_modules/neu-werk": {
++      "version": "1.0.0",
++      "resolved": "https://registry.npmjs.example/neu-werk/-/neu-werk-1.0.0.tgz",
++      "integrity": "sha512-GnHsSDQy2Wiw+VCF8vvwYcGrYlzWuUbQVfPVncCIj7iO6fQjQHomGc5N9t9vq1yOSy/QMn2+016D/q+p3/1xiA=="
+     }
+   }
+ }

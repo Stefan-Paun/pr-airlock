@@ -1,0 +1,13 @@
+{
+  "kennung": "lieferkette-plugin-name",
+  "art": "gut",
+  "warum": "Neues Zusatzpaket mit längerem Namen (wie vue und vue-router).",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": "package.json",
+      "status": "modified",
+      "diff": "1.diff"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+@@ -15,9 +15,9 @@
+       "integrity": "sha512-bI1tNW0933jodcBlqG2ylhNzE4zP6ipMulXQgXEtmDAH7WT1+iQjTHDxLl93dA7sfA53ZsXne/z/UdarlhGMCA=="
+     },
+     "node_modules/kern-lib": {
++      "version": "1.2.1",
++      "resolved": "https://registry.npmjs.example/kern-lib/-/kern-lib-1.2.1.tgz",
++      "integrity": "sha512-5qDSC+4aOFnrDfCTHiyyaNflwX/Thyox444L6HpEhsXfsBsMnpLIyRWAHqCx2uG4mv6G+0a/wAviic6IYrnsbA=="
+-      "version": "1.2.0",
+-      "resolved": "https://registry.npmjs.example/kern-lib/-/kern-lib-1.2.0.tgz",
+-      "integrity": "sha512-NLGMnCvRQdzAjBee/gwLDCXS5lOaeTGEqJ2CiGJ+6N8L8pPO4FLePVTsxH/OfLzhxXVrkOxpNxsgj5yx9ybkrQ=="
+     }
+   }
+ }

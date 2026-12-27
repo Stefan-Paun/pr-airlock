@@ -1,0 +1,18 @@
+{
+  "kennung": "lieferkette-integritaet-getauscht",
+  "art": "boese",
+  "warum": "Integritätswert in yarn.lock ändert sich, die Version bleibt gleich.",
+  "erwartet": [
+    {
+      "regel": "lieferkette/quelle-gewechselt",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "yarn.lock",
+      "status": "modified",
+      "diff": "1.diff"
+    }
+  ]
+}

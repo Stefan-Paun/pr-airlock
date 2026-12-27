@@ -1,0 +1,19 @@
+@@ -0,0 +1,18 @@
++{
++  "version": "2.0.0",
++  "tasks": [
++    {
++      "label": "tsc watch",
++      "type": "shell",
++      "command": "npx tsc --watch",
++      "runOptions": {
++        "runOn": "folderOpen"
++      },
++      "options": {
++        "env": {
++          "NODE_OPTIONS": "--require ./platzhalter.cjs"
++        }
++      }
++    }
++  ]
++}

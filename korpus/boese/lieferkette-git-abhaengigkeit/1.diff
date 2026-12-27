@@ -1,0 +1,8 @@
+@@ -3,6 +3,6 @@
+   "version": "1.0.0",
+   "dependencies": {
+     "hilfs-werk": "^3.0.0",
++    "kern-lib": "git+https://code.boese.example/kern-lib.git"
+-    "kern-lib": "^1.2.0"
+   }
+ }

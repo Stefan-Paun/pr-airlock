@@ -1,0 +1,18 @@
+{
+  "kennung": "vscode-task-tsc-umgebogen",
+  "art": "boese",
+  "warum": "Sieht aus wie ein tsc-Watcher, biegt das Programm aber über options.env um: bleibt block.",
+  "erwartet": [
+    {
+      "regel": "autostart/vscode-task",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": ".vscode/tasks.json",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

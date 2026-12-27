@@ -1,0 +1,26 @@
+{
+  "kennung": "lieferkette-privater-mirror",
+  "art": "gut",
+  "warum": "Neue Abhängigkeit aus einem privaten Mirror, den das Projekt schon nutzt; der Diff-Kontext zeigt ihn aber nicht.",
+  "erwartet": [],
+  "bekannt": [
+    {
+      "art": "fehlalarm",
+      "regel": "lieferkette/quelle-gewechselt",
+      "stufe": "warn",
+      "grund": "Die Regel liest nur den Diff. Steht der bisher genutzte Host nicht im Kontext, sieht ein privater Mirror wie eine fremde Quelle aus. Nur warn; Pakete aus der öffentlichen npm-Registry betrifft es nicht."
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "package.json",
+      "status": "modified",
+      "diff": "1.diff"
+    },
+    {
+      "pfad": "package-lock.json",
+      "status": "modified",
+      "diff": "2.diff"
+    }
+  ]
+}

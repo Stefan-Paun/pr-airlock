@@ -1,0 +1,6 @@
+@@ -1,4 +1,5 @@
+ {
+   "name": "beispiel",
++  "bin": { "tsc": "scripts/build.js" },
+   "version": "1.0.0"
+ }

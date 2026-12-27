@@ -1,0 +1,21 @@
+{
+  "kennung": "vscode-tasks-watch-shell",
+  "art": "gut",
+  "warum": "Watch-Task als Shell-Kommando mit runOn: folderOpen (legitimer Komfort, aber fast dieselbe Form wie TasksJacker).",
+  "erwartet": [],
+  "bekannt": [
+    {
+      "art": "fehlalarm",
+      "regel": "autostart/vscode-task",
+      "stufe": "warn",
+      "grund": "Ein reiner tsc-Watcher ist üblich und blockt nicht mehr. Er startet trotzdem von selbst beim Öffnen des Ordners, darum bleibt eine Warnung."
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": ".vscode/tasks.json",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}
