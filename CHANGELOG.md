@@ -34,6 +34,7 @@
 - A family in `rules` now raises protected rules as well: `"disguise/*": "block"` also lifts the warnings of `disguise/magic-bytes`. Before, they stayed at warn without a word. Lowering them is still impossible, and taking such a line out is listed as a loosening in `config/changed`.
 - `diff` and `scan` say when they leave out a submodule, as the README said. Before, submodules were skipped without a word.
 - `diff` and `scan` say what to do in a shallow or partial clone. Before, the messages were `git merge-base failed: exit code 1` and `Unexpected git output (ls-tree)`.
+- A clone with `core.autocrlf=true` (the default of Git for Windows) keeps LF line endings, so `npm test` passes there. Tried with that setting on macOS, not on Windows.
 
 ## 1.1.0
 

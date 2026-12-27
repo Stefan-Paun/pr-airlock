@@ -273,6 +273,8 @@ Limits: five JavaScript and TypeScript projects, 113 PRs by bots, 110 from forks
 node --test test/*.test.mjs
 ```
 
+The shell has to expand `test/*.test.mjs` on Node 20. Newer versions (21 and up) also do it themselves, which matters on Windows.
+
 Test fixtures are synthetic: they reproduce the *shape* of the payloads (padding, line length, entropy, tokens, tag syntax), never working code. Modules: `lib/diff.mjs` (patch parsing), `lib/regeln/*` (one file per rule family, pure functions over added lines and blob bytes; `ganz.mjs` rebuilds the state before the PR for files that are read whole), `lib/lieferkette/leser.mjs` (tolerant line-based readers for manifests and lockfiles from a diff), `lib/github.mjs` (API client with injectable `fetch`), `lib/pruefung.mjs`, `lib/git.mjs` (sandboxed git child process) and `lib/lokal.mjs` (local `diff`/`scan`: git → API-shaped file list), `lib/konfig/*` (pattern matching, schema, applying rules and exceptions, change detection, `config` commands, old German names), `lib/bericht/*` (console, Markdown, SARIF, JSON), `lib/selbsttest/*` (corpus loader, hygiene check, evaluation, reports for `selftest`), `bin/action.mjs`, `bin/schleuse.mjs`, `scripts/feldtest.mjs` (the field test; not part of the action).
 
 ## Credits

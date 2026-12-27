@@ -1,0 +1,5 @@
+# Immer LF, auch mit Git for Windows: Tests vergleichen erzeugte Seiten Zeichen für Zeichen mit der Datei im Klon.
+* text=auto eol=lf
+*.woff2 binary
+*.png binary
+*.ico binary
