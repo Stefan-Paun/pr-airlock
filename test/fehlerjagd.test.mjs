@@ -9,6 +9,7 @@ import path from 'node:path';
 import { pruefeDateien } from '../lib/regeln/index.mjs';
 import { pruefeDiff, pruefeScan } from '../lib/lokal.mjs';
 import { gitUmgebung } from '../lib/git.mjs';
+import { datei, fuellung, pseudoBlob } from './hilfen.mjs';
 import { aenderung, npmLock, reg, integ } from './lieferkette-hilfen.mjs';
 
 const finde = (r, regel) => r.befunde.find((b) => b.regel === regel);
@@ -116,4 +117,29 @@ test('package-lock.json: nachgetragenes resolved bei bestehendem Paket → fremd
   assert.equal(b?.stufe, 'warn');
   assert.match(b.warum, /existing package/);
   assert.equal(await mit(reg('kern-lib', '1.2.0')), undefined);
+});
+
+// ---------------------------------------------------------------- Weißraum: mehrere Läufe in einer Zeile
+
+test('appended/padding: ein zweiter, längerer Weißraum-Lauf verdeckt den ersten nicht', async () => {
+  const PAD = 'appended/padding';
+  const block = '};' + fuellung(500) + pseudoBlob(1200);
+  for (const [name, zeile] of [
+    ['ohne zweiten Lauf', block],
+    ['zweiter Lauf länger', block + fuellung(501) + ';'],
+    ['zweiter Lauf kürzer', block + fuellung(300) + ';'],
+    ['kurzer Text und längerer Lauf davor', 'a;' + fuellung(501) + 'b;' + fuellung(500) + pseudoBlob(1200)],
+    ['drei Läufe', block + fuellung(600) + ';' + fuellung(700) + ';'],
+  ]) {
+    for (const pfad of ['postcss.config.mjs', 'dist/index.js', 'a.min.js']) {
+      const b = finde(await pruefeDateien([datei(pfad, [zeile])]), PAD);
+      assert.equal(b?.stufe, 'block', `${name}: ${pfad}`);
+    }
+  }
+  // Ohne bekannte Token zählt die Entropie; angehängter Weißraum darf sie nicht drücken.
+  const ohneToken = Array.from({ length: 300 }, (_, i) => String.fromCharCode(33 + ((i * 37) % 90))).join('');
+  assert.equal(finde(await pruefeDateien([datei('a.config.js', ['x;' + fuellung(200) + ohneToken + fuellung(5000) + ';'])]), PAD)?.stufe, 'warn');
+  // Weißraum selbst ist kein Code: breite Tabellen mit kurzen Zellen bleiben ohne Befund.
+  const tabelle = 'a: 1,' + fuellung(130) + '// fetch(x)' + fuellung(210) + '// b';
+  assert.deepEqual((await pruefeDateien([datei('src/t.js', [tabelle])])).befunde, []);
 });
