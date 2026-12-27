@@ -139,13 +139,15 @@ test('yarn.lock: ein doppeltes resolved wird ebenso gemeldet', async () => {
   assert.equal(finde(r, QUELLE)?.stufe, 'block');
 });
 
-test('package-lock.json: nachgetragenes resolved bei bestehendem Paket → fremd warn, npm-Registry nichts', async () => {
+test('package-lock.json: nachgetragenes resolved bei bestehendem Paket → fremder Host warn, git und http block, npm-Registry nichts', async () => {
   const lock = (resolved) => npmLock({ 'node_modules/kern-lib': { version: '1.2.0', ...(resolved && { resolved }), integrity: integ('A') } });
   const mit = async (resolved) => finde(await pruefeDateien([aenderung('package-lock.json', lock(null), lock(resolved)), manifestDazu]), QUELLE);
   const b = await mit(BOESE);
   assert.equal(b?.stufe, 'warn');
   assert.match(b.warum, /existing package/);
   assert.equal(await mit(reg('kern-lib', '1.2.0')), undefined);
+  // Fehlt resolved, kam das Paket bisher aus der Registry: git und http sind sicher ein Wechsel der Quelle.
+  for (const q of ['http://pakete.boese.example/kern-lib.tgz', 'git+ssh://git@code.boese.example/x/kern-lib.git#abc']) assert.equal((await mit(q))?.stufe, 'block', q);
 });
 
 // ---------------------------------------------------------------- Weißraum: mehrere Läufe in einer Zeile

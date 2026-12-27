@@ -4,7 +4,7 @@
 
 ### Fixed
 - An `.npmrc` or `.yarnrc*` without a diff (NUL byte, very large) or renamed into place is now read whole. Before, a redirected registry in it passed without a finding.
-- A second `resolved` or `integrity` in the same lockfile entry no longer hides a changed source, and an address added to an npm entry that had none is compared too.
+- A second `resolved` or `integrity` in the same lockfile entry no longer hides a changed source, and an address added to an npm entry that had none is compared too (another host warns, git and plain `http` block).
 - `resolved` and `integrity` in an unusual layout in `package-lock.json` (escaped key, two fields on one line, odd indentation) are read or reported as not checkable, and a lone carriage return in an `.npmrc` no longer hides the setting behind it.
 - `appended/padding` looks at the first long run of whitespace in a line, not only the longest. Before, a second, longer run at the end of the line hid the code between them.
 - `disguise/magic-bytes` no longer trusts the signature alone: `wOF2`, `wOFF`, `true`, `OTTO` and `GIF89a` are printable, so a script could start with them. `.eot` files are checked too.
