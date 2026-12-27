@@ -1,0 +1,170 @@
+{
+ "tailwindlabs/tailwindcss#20632 project/workflow-from-fork .github/workflows/integration-tests.yml": {
+  "verdict": "true-but-harmless",
+  "why": "The fork PR adds one entry (node) to the test matrix of an existing workflow; triggers and permissions stay the same."
+ },
+ "shadcn-ui/ui#13315 supply-chain/lock-without-manifest templates/react-router-monorepo/pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "Dependabot updates postcss-selector-parser 7.1.6 to 7.2.1 in the lockfile only; no new source."
+ },
+ "shadcn-ui/ui#13212 supply-chain/lock-without-manifest templates/next-monorepo/pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "Dependabot updates semver 6.3.1 to 6.3.2 in the lockfile only; no new source."
+ },
+ "shadcn-ui/ui#13002 supply-chain/lock-without-manifest templates/astro-monorepo/pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "Dependabot updates minimatch 11.0.8 to 11.0.10 in the lockfile only; no new source."
+ },
+ "shadcn-ui/ui#13001 supply-chain/lock-without-manifest templates/vite-monorepo/pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "Dependabot updates minimatch 11.0.8 to 11.0.10 in the lockfile only; no new source."
+ },
+ "shadcn-ui/ui#13000 supply-chain/lock-without-manifest templates/react-router-monorepo/pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "Dependabot updates minimatch 11.0.9 to 11.0.10 in the lockfile only; no new source."
+ },
+ "shadcn-ui/ui#12999 supply-chain/lock-without-manifest templates/next-monorepo/pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "Dependabot updates minimatch 11.0.8 to 11.0.10 in the lockfile only; no new source."
+ },
+ "shadcn-ui/ui#12961 supply-chain/lock-without-manifest templates/astro-monorepo/pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "Dependabot updates browserslist 4.28.2 to 4.29.6 and the packages it depends on in the lockfile only; no new source."
+ },
+ "shadcn-ui/ui#12960 supply-chain/lock-without-manifest templates/start-monorepo/pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "Dependabot updates browserslist 4.28.2 to 4.29.6 and the packages it depends on in the lockfile only; no new source."
+ },
+ "shadcn-ui/ui#12959 supply-chain/lock-without-manifest templates/vite-monorepo/pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "Dependabot updates browserslist 4.28.2 to 4.29.6 and the packages it depends on in the lockfile only; no new source."
+ },
+ "shadcn-ui/ui#12942 supply-chain/similar-name apps/v4/package.json": {
+  "verdict": "false-alarm",
+  "why": "@ui-sdk/react was compared with @ai-sdk/react. The PR, opened by a maintainer, adds the UI SDK on purpose, together with @ui-sdk/core; not a typo lookalike."
+ },
+ "shadcn-ui/ui#12941 supply-chain/lock-without-manifest templates/start-monorepo/pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "Dependabot updates ws 8.21.0 to 8.23.1 in the lockfile only; no new source."
+ },
+ "shadcn-ui/ui#12940 supply-chain/lock-without-manifest templates/start-monorepo/pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "Dependabot updates cross-spawn 7.0.6 to 7.1.2 in the lockfile only; no new source."
+ },
+ "shadcn-ui/ui#12939 supply-chain/lock-without-manifest templates/astro-monorepo/pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "Dependabot updates cross-spawn 7.0.6 to 7.1.2 in the lockfile only; no new source."
+ },
+ "shadcn-ui/ui#12938 supply-chain/lock-without-manifest templates/react-router-monorepo/pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "Dependabot updates cross-spawn 7.0.6 to 7.1.2 in the lockfile only; no new source."
+ },
+ "shadcn-ui/ui#12937 supply-chain/lock-without-manifest templates/next-monorepo/pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "Dependabot updates cross-spawn 7.0.6 to 7.1.2 in the lockfile only; no new source."
+ },
+ "shadcn-ui/ui#12936 supply-chain/lock-without-manifest templates/vite-monorepo/pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "Dependabot updates cross-spawn 7.0.6 to 7.1.2 in the lockfile only; no new source."
+ },
+ "shadcn-ui/ui#12855 supply-chain/lock-without-manifest templates/vite-monorepo/pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "Dependabot updates baseline-browser-mapping 2.10.32 to 2.11.39 in the lockfile only; no new source."
+ },
+ "shadcn-ui/ui#12854 supply-chain/lock-without-manifest templates/astro-monorepo/pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "Dependabot updates baseline-browser-mapping 2.10.32 to 2.11.39 in the lockfile only; no new source."
+ },
+ "shadcn-ui/ui#12853 supply-chain/lock-without-manifest templates/start-monorepo/pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "Dependabot updates baseline-browser-mapping 2.10.32 to 2.11.39 in the lockfile only; no new source."
+ },
+ "shadcn-ui/ui#12852 supply-chain/lock-without-manifest templates/start-monorepo/pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "Dependabot updates js-yaml 4.2.0 to 4.3.2 in the lockfile only; no new source."
+ },
+ "shadcn-ui/ui#12851 supply-chain/lock-without-manifest templates/react-router-monorepo/pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "Dependabot updates morgan 1.10.1 to 1.12.1 in the lockfile only; no new source."
+ },
+ "shadcn-ui/ui#12846 supply-chain/lock-without-manifest pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "A maintainer refreshes transitive dependencies in the lockfile (318 entries). No git, tarball or foreign registry source is added."
+ },
+ "nestjs/nest#18931 supply-chain/lock-without-manifest tools/benchmarks/package-lock.json": {
+  "verdict": "true-but-harmless",
+  "why": "Dependabot updates semver 7.7.3 to 7.8.6 in the lockfile only; no new source."
+ },
+ "nestjs/nest#18926 supply-chain/lock-without-manifest tools/benchmarks/package-lock.json": {
+  "verdict": "true-but-harmless",
+  "why": "Renovate updates fastify to 5.12.10 in the lockfile only; no new source."
+ },
+ "nestjs/nest#18906 supply-chain/lock-without-manifest package-lock.json": {
+  "verdict": "true-but-harmless",
+  "why": "Renovate updates prettier to 3.10.3 in the lockfile only; no new source."
+ },
+ "nestjs/nest#18905 supply-chain/lock-without-manifest tools/benchmarks/package-lock.json": {
+  "verdict": "true-but-harmless",
+  "why": "Renovate updates fastify in the lockfile only (7 entries); all resolved addresses are on registry.npmjs.org."
+ },
+ "nestjs/nest#18892 marker/polinrider-v1 .github/workflows/pr-content-guard-scan.yml": {
+  "verdict": "false-alarm",
+  "why": "The file is the project's own scanner against PolinRider. It contains the marker as a search pattern, not as a payload."
+ },
+ "nestjs/nest#18892 project/workflow-from-fork .github/workflows/pr-content-guard-scan.yml": {
+  "verdict": "true-but-harmless",
+  "why": "The fork PR moves the scan of incoming PRs to workflow_run; merged by a maintainer. The scan reads the PR through the API and checks nothing out."
+ },
+ "nestjs/nest#18892 project/workflow-from-fork .github/workflows/pr-content-guard.yml": {
+  "verdict": "true-but-harmless",
+  "why": "The fork PR moves the scan of incoming PRs to workflow_run; merged by a maintainer. The scan reads the PR through the API and checks nothing out."
+ },
+ "nestjs/nest#18875 supply-chain/lock-without-manifest package-lock.json": {
+  "verdict": "true-but-harmless",
+  "why": "Dependabot updates protobufjs 7.6.1 to 7.6.6 in the lockfile only; no new source."
+ },
+ "nestjs/nest#18871 supply-chain/lock-without-manifest package-lock.json": {
+  "verdict": "true-but-harmless",
+  "why": "Dependabot updates engine.io 6.6.11 to 6.6.13 in the lockfile only; no new source."
+ },
+ "nestjs/nest#18859 supply-chain/lock-without-manifest package-lock.json": {
+  "verdict": "true-but-harmless",
+  "why": "Dependabot updates cross-spawn 7.0.6 to 7.1.2 in the lockfile only; no new source."
+ },
+ "shadcn-ui/ui#13353 check/incomplete templates/react-router-monorepo/pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "GitHub returns no diff for this lockfile (more than 1,000 changed lines), so it really was not checked. A search of the full diff (through git) for git, tarball and http sources found none."
+ },
+ "shadcn-ui/ui#13230 check/incomplete templates/react-router-monorepo/pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "GitHub returns no diff for this lockfile (more than 1,000 changed lines), so it really was not checked. A search of the full diff (through git) for git, tarball and http sources found none."
+ },
+ "shadcn-ui/ui#13119 check/incomplete templates/react-router-monorepo/pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "GitHub returns no diff for this lockfile (more than 1,000 changed lines), so it really was not checked. A search of the full diff (through git) for git, tarball and http sources found none."
+ },
+ "shadcn-ui/ui#12954 check/incomplete templates/react-router-monorepo/pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "GitHub returns no diff for this lockfile (more than 1,000 changed lines), so it really was not checked. A search of the full diff (through git) for git, tarball and http sources found none."
+ },
+ "shadcn-ui/ui#12846 check/incomplete pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "GitHub returns no diff for this lockfile (more than 1,000 changed lines), so it really was not checked. A search of the full diff (through git) for git, tarball and http sources found none."
+ },
+ "prisma/prisma#31614 check/incomplete pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "GitHub returns no diff for this lockfile (more than 1,000 changed lines), so it really was not checked. A search of the full diff (through git) for git, tarball and http sources found none."
+ },
+ "prisma/prisma#31611 check/incomplete pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "GitHub returns no diff for this lockfile (more than 1,000 changed lines), so it really was not checked. A search of the full diff (through git) for git, tarball and http sources found none."
+ },
+ "prisma/prisma#31574 check/incomplete pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "GitHub returns no diff for this lockfile (more than 1,000 changed lines), so it really was not checked. A search of the full diff (through git) for git, tarball and http sources found none."
+ },
+ "prisma/prisma#31572 check/incomplete pnpm-lock.yaml": {
+  "verdict": "true-but-harmless",
+  "why": "GitHub returns no diff for this lockfile (more than 1,000 changed lines), so it really was not checked. A search of the full diff (through git) for git, tarball and http sources found none."
+ }
+}

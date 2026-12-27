@@ -119,7 +119,7 @@ Same rules, same reports (`--json`, `--md`, `--sarif`, `--fail-on`) and exit cod
 | `config/changed`, `config/invalid` | block | the PR changes `.schleuse.json`, or the base branch's configuration is invalid or unreadable; see [Configuration](#configuration-schleusejson). Not configurable |
 | `check/incomplete` | warn / block | something could not be checked: GitHub omitted a diff and the blob could not be read, the 3 000-file limit was hit, more than 300 blobs, a changed workflow, `tasks.json` or agent configuration that could not be loaded whole, a code file larger than 5 MB, fewer files returned than the PR reports. Block when the unchecked part is code or a font or the file list is truncated, warn when it is only images. |
 
-The `supply-chain/*` rules read only the diff of manifests and lockfiles, plus the head version of a changed `package.json` (≤ 1 MB, counted against the 300-blob and 50 MB limits) to rebuild its base exactly; they make no registry requests. When a lockfile or manifest has no diff, or a changed line cannot be tied to a package because the diff context is too short, the run reports a `check/incomplete` warning (*not checkable*) instead of guessing. Lockfile entries are paired across all hunks of a file, so moving an entry while changing it does not hide the change. In a `scan` only `supply-chain/registry-redirected` applies. Known false alarm: a new package from a private mirror gets a `source-changed` warning when the diff context does not show that the lockfile already uses that mirror. The field test below predates these rules. A quick check on 2026-12-27 with 26 merged PRs of next.js, tailwindcss, shadcn/ui, NestJS and Prisma gave no block and one warning (*not checkable*); that is a smoke test, not a rate. A second check the same day, with the rules above that read whole files, covered 65 merged PRs, 40 of them picked by title because they touch workflows, tasks or agent configuration: no block, 9 with a warning (6 of them `autostart/agent-config`).
+The `supply-chain/*` rules read only the diff of manifests and lockfiles, plus the head version of a changed `package.json` (≤ 1 MB, counted against the 300-blob and 50 MB limits) to rebuild its base exactly; they make no registry requests. When a lockfile or manifest has no diff, or a changed line cannot be tied to a package because the diff context is too short, the run reports a `check/incomplete` warning (*not checkable*) instead of guessing. Lockfile entries are paired across all hunks of a file, so moving an entry while changing it does not hide the change. In a `scan` only `supply-chain/registry-redirected` applies. Known false alarm: a new package from a private mirror gets a `source-changed` warning when the diff context does not show that the lockfile already uses that mirror. False alarms on real PRs: see the [field test](#field-test-2026-12-27). In an extra check of 65 merged PRs, 40 of them picked by title because they touch workflows, tasks or agent configuration, there was no block and 9 PRs had a warning (6 of them `autostart/agent-config`).
 
 One finding per file and rule, keeping the highest severity. Findings carry a sanitised 160-character excerpt. File names, excerpts and reasons are cleaned before they reach your terminal, the job summary or the comment: control and bidi characters are removed, line breaks become `␊`, Markdown syntax is escaped or wrapped in code spans, and a `::` at the start of a log line is neutralised so a file name cannot issue workflow commands. Comments are truncated below GitHub's 65 536-character limit, and only Schleuse's own bot comment is ever updated.
 
@@ -191,16 +191,30 @@ node bin/schleuse.mjs selftest --format md --date 2026-12-27 > docs/METRICS.md
 
 Every rule runs against a bundled corpus in [`korpus/`](korpus/): one folder per case with a `fall.json` (id, `boese` = bad or `gut` = good, expected rules, reason; names and reasons are in German) and the diff as a fixture (`kopf` adds the whole file after the change, for rules that read more than the diff). *Bad* cases reproduce only the **shape** of known attacks (padding, appended block, auto-run entry); the payload is an inert placeholder such as `console.log('platzhalter')`, and a hygiene check in `npm test` rejects execution calls, addresses outside reserved example domains, and Base64 or escape runs that decode to text. *Good* cases are harmless changes that are easy to confuse: minified files, build configs, long data lines, editor tasks, translations, lockfile updates. Rates always come with their counts. Known limits of a rule are marked in the case (`bekannt`, with the severity for a false alarm) and listed, not hidden; they count in the rates but do not fail the run. If one disappears or a known false alarm changes severity, the self-test fails until the corpus is updated. The current numbers are in [docs/METRICS.md](docs/METRICS.md); `npm test` checks that the file matches the corpus. They say the rules catch the shapes they were built for, not that unknown attacks are caught.
 
-## Field test (2026-11-01)
+<a id="field-test-2026-11-01"></a>
 
-| Set | PRs | Result |
-|---|---:|---|
-| documented PolinRider PRs: prisma/prisma-examples #8391, neutralinojs #1602, prisma-zod-generator #363 | 3 | all **block** (markers, padding rule, `.gitignore` hide) |
-| latest merged PRs of next.js, tailwindcss, shadcn/ui, NestJS, Prisma | 15 | clean |
-| merged PRs whose title names `postcss.config.mjs`, `tailwind.config` or `eslint.config.mjs` | 10 | clean |
-| merged PRs adding `.woff2` fonts | 6 | clean |
+## Field test (2026-12-27)
 
-The three attack PRs were known while the rules were built (the padding thresholds of `appended/padding` were measured on real PolinRider PRs, see above). The first row therefore shows that the rules catch the cases they were tuned on; it is not a detection rate, and new variants are untested. The 31 merged PRs are a sample check for false alarms.
+How often does Schleuse complain about ordinary pull requests? The 100 most recently opened merged PRs of five projects, 500 in total, checked through the GitHub API, the way the action does it. Each PR counts once, under its highest severity:
+
+| Project | PRs | by bots | from forks | files | block | warn | info only | no finding |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| vercel/next.js | 100 | 0 | 1 | 978 | 0 | 0 | 0 | 100 |
+| tailwindlabs/tailwindcss | 100 | 0 | 54 | 418 | 0 | 1 | 0 | 99 |
+| shadcn-ui/ui | 100 | 71 | 0 | 443 | 0 | 6 | 20 | 74 |
+| nestjs/nest | 100 | 42 | 55 | 372 | 1 | 0 | 7 | 92 |
+| prisma/prisma | 100 | 0 | 0 | 6863 | 0 | 4 | 0 | 96 |
+| **total** | 500 | 113 | 110 | 9074 | 1 | 11 | 27 | 461 |
+
+- **1 of 500 PRs would have been blocked, wrongly.** nestjs/nest#18892 adds the project's own scanner against PolinRider, and that file contains one of the markers as a search pattern.
+- **11 of 500 PRs got a warning at most.** In 9 of them GitHub returned no diff for a large `pnpm-lock.yaml`, so Schleuse says *not checkable*. One is a workflow file changed from a fork, one a package name that resembles another one (`@ui-sdk/react` and `@ai-sdk/react`; a false alarm).
+- **27 of 500 PRs got only an info**: Dependabot or Renovate updated a lockfile without its `package.json`.
+
+Every finding with its classification is in [docs/FIELD-TEST.md](docs/FIELD-TEST.md). `node scripts/feldtest.mjs run --check` repeats the test from the stored PR list, through git instead of the API; git also has the large diffs, so there it is 1 block, 2 warnings and 28 infos.
+
+Limits: five JavaScript and TypeScript projects, 113 PRs by bots, 110 from forks. Among the 9,074 changed files only one is a font or an image, so this says next to nothing about false alarms of `disguise/magic-bytes`. In the first, smaller test on 1 November 2026, with the rules of that time, 31 merged PRs were clean, 6 of them adding `.woff2` fonts.
+
+**Known attacks.** Three documented PolinRider PRs (prisma/prisma-examples#8391, neutralinojs/neutralinojs#1602, omar-dulaimi/prisma-zod-generator#363) are all blocked, checked again on 2026-12-27. They were known while the rules were built (the padding thresholds of `appended/padding` were measured on real PolinRider PRs, see above). This shows that the rules catch the cases they were tuned on; it is not a detection rate, and new variants are untested.
 
 ## What it does not do
 
@@ -215,7 +229,7 @@ The three attack PRs were known while the rules were built (the padding threshol
 node --test test/*.test.mjs
 ```
 
-Test fixtures are synthetic: they reproduce the *shape* of the payloads (padding, line length, entropy, tokens, tag syntax), never working code. Modules: `lib/diff.mjs` (patch parsing), `lib/regeln/*` (one file per rule family, pure functions over added lines and blob bytes; `ganz.mjs` rebuilds the state before the PR for files that are read whole), `lib/lieferkette/leser.mjs` (tolerant line-based readers for manifests and lockfiles from a diff), `lib/github.mjs` (API client with injectable `fetch`), `lib/pruefung.mjs`, `lib/git.mjs` (sandboxed git child process) and `lib/lokal.mjs` (local `diff`/`scan`: git → API-shaped file list), `lib/konfig/*` (pattern matching, schema, applying rules and exceptions, change detection, `config` commands, old German names), `lib/bericht/*` (console, Markdown, SARIF, JSON), `lib/selbsttest/*` (corpus loader, hygiene check, evaluation, reports for `selftest`), `bin/action.mjs`, `bin/schleuse.mjs`.
+Test fixtures are synthetic: they reproduce the *shape* of the payloads (padding, line length, entropy, tokens, tag syntax), never working code. Modules: `lib/diff.mjs` (patch parsing), `lib/regeln/*` (one file per rule family, pure functions over added lines and blob bytes; `ganz.mjs` rebuilds the state before the PR for files that are read whole), `lib/lieferkette/leser.mjs` (tolerant line-based readers for manifests and lockfiles from a diff), `lib/github.mjs` (API client with injectable `fetch`), `lib/pruefung.mjs`, `lib/git.mjs` (sandboxed git child process) and `lib/lokal.mjs` (local `diff`/`scan`: git → API-shaped file list), `lib/konfig/*` (pattern matching, schema, applying rules and exceptions, change detection, `config` commands, old German names), `lib/bericht/*` (console, Markdown, SARIF, JSON), `lib/selbsttest/*` (corpus loader, hygiene check, evaluation, reports for `selftest`), `bin/action.mjs`, `bin/schleuse.mjs`, `scripts/feldtest.mjs` (the field test; not part of the action).
 
 ## Credits
 
