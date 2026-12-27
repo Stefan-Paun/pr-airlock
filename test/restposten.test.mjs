@@ -1,0 +1,53 @@
+// Regressionstests zum Lauf „Restposten“ vom 27.12.2026: kleine Funde der Fehlerjagd und offene Punkte.
+// Alle Inhalte sind Attrappen, Adressen liegen unter .example oder .invalid.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { pruefeDateien } from '../lib/regeln/index.mjs';
+import { abschluss } from '../lib/pruefung.mjs';
+import { ladeKonfig } from '../lib/konfig/schema.mjs';
+import { toConsole } from '../lib/bericht/konsole.mjs';
+import { toMarkdown } from '../lib/bericht/markdown.mjs';
+import { toSarif } from '../lib/bericht/sarif.mjs';
+import { toJson } from '../lib/bericht/json.mjs';
+import { gitUmgebung } from '../lib/git.mjs';
+import { datei, fuellung, pseudoBlob } from './hilfen.mjs';
+
+const CLI = fileURLToPath(new URL('../bin/schleuse.mjs', import.meta.url));
+const konfig = (o) => { const r = ladeKonfig(JSON.stringify({ version: 1, ...o })); assert.ok(r.konfig, JSON.stringify(r.fehler)); return r.konfig; };
+const schluss = (r, k) => abschluss(r, { konfig: k, konfigBefunde: [], meta: { ziel: 'test', dateien: r.geprueft } });
+const mitOrdner = async (fn) => { const d = mkdtempSync(path.join(os.tmpdir(), 'schleuse-r-')); try { return await fn(d); } finally { rmSync(d, { recursive: true, force: true }); } };
+const ENV = { ...gitUmgebung(), GIT_ALLOW_PROTOCOL: 'file', GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.invalid', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.invalid' };
+delete ENV.GIT_NO_LAZY_FETCH;
+const g = (cwd, ...args) => execFileSync('git', args, { cwd, env: ENV, stdio: ['ignore', 'pipe', 'pipe'] }).toString();
+const cli = (cwd, args, env = {}) => { const { GITHUB_ACTIONS, ...rest } = process.env; return spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: 'utf8', env: { ...rest, ...env } }); };
+
+const BIDI = '\u202a';
+
+test('Befunde: Dateien, die erst gesäubert gleich heißen, bleiben getrennt; eine Ausnahme trifft nur die genannte', async () => {
+  const k = konfig({ exceptions: [{ path: 'test/fixtures/**', rule: 'appended/global-tag', reason: 'Attrappen für den Test' }] });
+  const inhalt = ["global['!']='8-270-2';" + 'x'.repeat(320)];
+  const [sauber, getarnt] = [datei('test/fixtures/a.js', inhalt), datei(`test/fix${BIDI}tures/a.js`, inhalt)];
+  for (const liste of [[sauber, getarnt], [getarnt, sauber]]) {
+    const r = schluss(await pruefeDateien(liste), k);
+    const tag = r.befunde.filter((b) => b.regel === 'appended/global-tag');
+    assert.equal(tag.length, 1);
+    assert.equal(tag[0].unsauber, true);
+    assert.equal(r.unterdrueckt.length, 1);
+    for (const text of [toConsole(r), toMarkdown(r), JSON.stringify(toSarif(r)), JSON.stringify(toJson(r)), JSON.stringify(r)]) assert.ok(!text.includes(BIDI), 'kein Bericht enthält den rohen Namen');
+  }
+  // Ebenso bei Namen, die erst nach 300 Zeichen auseinandergehen; mehrere Treffer in einer Datei bleiben ein Befund.
+  const lang = 'a/'.repeat(160);
+  const r = await pruefeDateien([datei(`${lang}1.js`, [...inhalt, ...inhalt]), datei(`${lang}2.js`, inhalt)]);
+  assert.equal(r.befunde.filter((b) => b.regel === 'appended/global-tag').length, 2);
+});
+
+test('Auszug und Grund enthalten keine Bidi-Zeichen', async () => {
+  const r = await pruefeDateien([datei('eslint.config.mjs', [`global['!']='8-270-2'; // \u202eabc\u2066 \u200f\u061c`])]);
+  assert.match(r.befunde[0].auszug, /abc/);
+  assert.doesNotMatch(JSON.stringify(r.befunde), /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/);
+});

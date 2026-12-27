@@ -30,6 +30,7 @@
 - The action judges only the commit its run was started for, and `pr` stops if the head changes while the file list is read. Before, a run could carry the result of a newer push without a word. The report, the comment and the console name the commit.
 - Text from a PR can no longer issue runner commands in the job log through the old form `##[command]`, which the runner accepts anywhere in a line. Before, only `::` at the very start of a line was neutralised, so an excerpt could switch off the error annotation that follows it. The exit code was not affected.
 - One prepared long line can no longer keep `marker/polinrider-propagation` busy for minutes. Before, the time grew with the square of the line length, so a single file could run the job into its timeout without a report.
+- Two files whose names differ only in invisible characters (or only after 300 characters) no longer share one finding. Before, an exception for the clean name could hide the finding of the other file. Excerpts and reasons lose bidi characters too, as the README said; before, only file names did.
 
 ## 1.1.0
 
