@@ -19,6 +19,7 @@
 - `autostart/npm-lifecycle` and `autostart/pipe-to-shell` recognise more ways to run a download: `| sudo bash`, `| /bin/sh`, `sh -c "$(curl …)"`, `bash <(curl …)`. Before, these were only a warning in `package.json` and nothing in scripts and workflows. An install script whose name and command are on different lines is found too.
 - `appended/global-tag` also matches `globalThis`, backticks and `global['r']=require` at the end of a line without a semicolon.
 - `appended/huge-line` and `appended/global-tag` treat `.eslintrc.js` and other `.*rc.js`, `*.conf.js` and `.pnpmfile.cjs` as config files (block instead of warn), and a config file in `build/` is no longer skipped.
+- A code file over 5 MB in `dist/`, `build/`, `out/` or `vendor/`, or named `*.min.js` or `*.bundle.js`, is now a `check/incomplete` block, as the README said. Before, it was only a warning, although its end had not been read. Lockfiles and other generated JSON or YAML stay at warn.
 
 ## 1.1.0
 

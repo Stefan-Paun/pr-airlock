@@ -507,3 +507,13 @@ test('appended/huge-line: rc-, .conf- und .pnpmfile-Dateien sind Konfig, build/ 
   // Ausgabe von Werkzeugen und fremder Code: lange Zeilen sind dort normal, auch wenn der Name nach Konfig klingt.
   for (const p of ['build/index.js', 'build/webpack.min.js', 'build/webpack.bundle.js', 'dist/app.config.js', 'dist/build/webpack.config.js', 'out/a.js', 'vendor/babel.polyfill.js', 'node_modules/x/build/webpack.config.js', '.next/a.js']) assert.equal(await stufe(p), undefined, p);
 });
+
+// ---------------------------------------------------------------- Code über 5 MB: das ungeprüfte Ende
+
+test('Code über dem Limit ist auch in dist/, vendor/ und *.min.js block; generierte Daten bleiben warn', async () => {
+  const gross = { ladeBytes: async (d, max) => Buffer.alloc(max, 0x20) };
+  const stufe = async (pfad) => finde(await pruefeDateien([ohneDiff(pfad, { status: 'modified' })], gross), 'check/incomplete')?.stufe;
+  for (const p of ['src/app.js', 'dist/app.js', 'dist/index.mjs', 'build/main.cjs', 'out/a.html', 'vendor/x.js', 'vendor/x.php', 'a.min.js', 'a.bundle.js']) assert.equal(await stufe(p), 'block', p);
+  // package-lock.json meldet zusätzlich die Lieferkette als nicht vergleichbar, ebenfalls warn.
+  for (const p of ['package-lock.json', 'web/pnpm-lock.yaml', 'dist/daten.json', 'vendor/tabelle.yml']) assert.equal(await stufe(p), 'warn', p);
+});
