@@ -496,3 +496,14 @@ test('appended/global-tag: ohne Semikolon, mit globalThis und mit Backticks', as
     "globalThis['!']='8-270-2';", "global['x']=`8-270-2`;", 'globalThis[`!`]=`8-270-2`', "globalThis.o='5-3-235-du'"]) assert.equal(await stufe(z), 'block', z);
   for (const z of ["global.r = require('./r')", 'global.r = require.resolve', 'global.m = module.exports', 'global.m = modules', "globalThis.foo = 'bar'", "globalThis.TZ = 'UTC'", 'global.x = `${a}`', 'globalThis.fetch = require', "myglobalThis.r = '1'"]) assert.equal(await stufe(z), undefined, z);
 });
+
+// ---------------------------------------------------------------- Riesenzeile: Dateien, die ein Werkzeug von selbst lädt
+
+test('appended/huge-line: rc-, .conf- und .pnpmfile-Dateien sind Konfig, build/ schützt eine Konfig-Datei nicht', async () => {
+  const stufe = async (pfad) => finde(await pruefeDateien([datei(pfad, [pseudoBlob(6000)])]), 'appended/huge-line')?.stufe;
+  for (const p of ['postcss.config.js', '.eslintrc.js', '.eslintrc.cjs', 'web/.prettierrc.mjs', '.lintstagedrc.mjs', '.babelrc.js', 'karma.conf.js', 'e2e/protractor.conf.ts', '.pnpmfile.cjs', '.pnpmfile.mjs',
+    'build/webpack.config.js', 'build/webpack.prod.js', 'web/build/rollup.config.mjs']) assert.equal(await stufe(p), 'block', p);
+  for (const p of ['src/a.js', 'src/rc.js', 'src/conf.js']) assert.equal(await stufe(p), 'warn', p);
+  // Ausgabe von Werkzeugen und fremder Code: lange Zeilen sind dort normal, auch wenn der Name nach Konfig klingt.
+  for (const p of ['build/index.js', 'build/webpack.min.js', 'build/webpack.bundle.js', 'dist/app.config.js', 'dist/build/webpack.config.js', 'out/a.js', 'vendor/babel.polyfill.js', 'node_modules/x/build/webpack.config.js', '.next/a.js']) assert.equal(await stufe(p), undefined, p);
+});

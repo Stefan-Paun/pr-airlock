@@ -18,6 +18,7 @@
 - `project/workflow-pwn-request` ignores comments everywhere. Before, `# never on pull_request_target` could block a harmless workflow whose content could not be read whole. New in turn: `git clone` of the PR's repository or branch, and git commands continued with a backslash, are reported.
 - `autostart/npm-lifecycle` and `autostart/pipe-to-shell` recognise more ways to run a download: `| sudo bash`, `| /bin/sh`, `sh -c "$(curl …)"`, `bash <(curl …)`. Before, these were only a warning in `package.json` and nothing in scripts and workflows. An install script whose name and command are on different lines is found too.
 - `appended/global-tag` also matches `globalThis`, backticks and `global['r']=require` at the end of a line without a semicolon.
+- `appended/huge-line` and `appended/global-tag` treat `.eslintrc.js` and other `.*rc.js`, `*.conf.js` and `.pnpmfile.cjs` as config files (block instead of warn), and a config file in `build/` is no longer skipped.
 
 ## 1.1.0
 
