@@ -33,7 +33,7 @@ test('Muster: „alles“ und Kaputtes wird abgelehnt', () => {
   assert.match(pruefeMuster('a/[ab].js'), /unsupported character/);
   assert.match(pruefeMuster('a\\b'), /unsupported character/);
   assert.match(pruefeMuster(''), /non-empty/);
-  assert.match(pruefeMuster('a‮b'), /unsupported character/);
+  assert.match(pruefeMuster('a\u202eb'), /unsupported character/);
   assert.equal(pruefeMuster('**/*.js'), null);
   assert.equal(pruefeMuster('test/**'), null);
 });
@@ -77,10 +77,17 @@ test('Schema: kaputte Dateien nennen Feld, Wert und Vorschlag', () => {
   assert.equal(pruefeKonfig([]).fehler.length, 1);
 });
 
+test('Schema: Bidi-Zeichen in Feldnamen und Werten stehen in der Meldung als ?', () => {
+  for (const z of ['\u061c', '\u200e', '\u200f', '\u202a', '\u202e', '\u2066', '\u2069']) {
+    const { fehler } = pruefeKonfig({ version: 1, [`ru${z}les`]: {}, failOn: `bl${z}ock` });
+    assert.deepEqual(fehler.map((f) => [f.feld, f.wert]), [['ru?les', '{}'], ['failOn', '"bl?ock"']], z.codePointAt(0).toString(16));
+  }
+});
+
 test('Schema: ladeKonfig fängt kaputtes JSON und Übergröße', () => {
   assert.match(ladeKonfig('{ nope').fehler[0].meldung, /Not valid JSON/);
   assert.match(ladeKonfig('x'.repeat(70_000)).fehler[0].meldung, /larger than 64 KB/);
-  assert.deepEqual(ladeKonfig('﻿{"version":1}').fehler, []);
+  assert.deepEqual(ladeKonfig('\ufeff{"version":1}').fehler, []);
   assert.equal(ladeKonfig('{"version":1,"__proto__":{"x":1}}').fehler.length, 1, '__proto__ ist ein unbekanntes Feld');
 });
 

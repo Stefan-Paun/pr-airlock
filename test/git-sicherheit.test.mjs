@@ -179,6 +179,16 @@ test('Umgebung: nur Allowlist, GIT_*-Variablen des Aufrufers (GIT_DIR, GIT_EXTER
   assert.ok(GIT_SCHALTER.includes('core.fsmonitor=false'));
 });
 
+test('Quelltext: unsichtbare Zeichen und Bidi-Zeichen stehen nur als Escape da', () => {
+  const wurzel = new URL('../', import.meta.url);
+  for (const ordner of ['bin', 'lib', 'scripts', 'test']) {
+    for (const f of readdirSync(new URL(ordner, wurzel), { recursive: true }).filter((x) => x.endsWith('.mjs'))) {
+      const zeilen = readFileSync(new URL(`${ordner}/${f}`, wurzel), 'utf8').split('\n');
+      assert.equal(zeilen.findIndex((z) => /[\u00ad\u061c\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/.test(z)) + 1, 0, `${ordner}/${f}, Zeile`);
+    }
+  }
+});
+
 test('Quelltext: keine Shell – weder exec noch shell: true', async () => {
   const { readFile } = await import('node:fs/promises');
   for (const f of ['../lib/git.mjs', '../lib/lokal.mjs', '../lib/konfig/git.mjs']) {

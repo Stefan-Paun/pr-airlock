@@ -60,7 +60,7 @@ test('Familie senkt geschützte Mitglieder nicht', () => {
 
 test('Pfade mit Bidi-/Steuerzeichen bekommen nie eine Ausnahme; Konfig-Befunde auch nicht', () => {
   const k = konf({ ausnahmen: [{ pfad: 'test/fixtures/**', grund: 'Fixtures dürfen alles' }] });
-  const trick = b('autostart/idea', 'warn', 'test/‮fixtures/x.js');
+  const trick = b('autostart/idea', 'warn', 'test/\u202efixtures/x.js');
   assert.equal(trick.unsauber, true);
   assert.equal(wendeKonfigAn([trick], k).befunde.length, 1);
   const kb = befund({ regel: 'config/changed', stufe: 'block', datei: 'test/fixtures/.schleuse.json', warum: 'w' });
