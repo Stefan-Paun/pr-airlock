@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, cpSync, symlinkSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +17,7 @@ import { toConsole } from '../lib/bericht/konsole.mjs';
 import { toMarkdown } from '../lib/bericht/markdown.mjs';
 import { toSarif } from '../lib/bericht/sarif.mjs';
 import { toJson } from '../lib/bericht/json.mjs';
+import { ladeKorpus, KORPUS_STANDARD } from '../lib/selbsttest/korpus.mjs';
 import { gitUmgebung } from '../lib/git.mjs';
 import { datei, fuellung, pseudoBlob } from './hilfen.mjs';
 
@@ -117,5 +118,18 @@ test('Flacher und partieller Klon: Die Meldung nennt den Befehl, der hilft, und 
     }
     g(teil, 'fetch', '-q', '--refetch', '--no-filter');
     for (const args of [['scan', '.'], ['diff', 'HEAD~1..HEAD']]) assert.equal(cli(teil, args).status, 0, args[0]);
+  });
+});
+
+test('Selbsttest: Systemdateien von Finder und Explorer im Korpus stören nicht, anderes Fremdes schon', async () => {
+  await mitOrdner(async (d) => {
+    cpSync(path.join(KORPUS_STANDARD, 'gut', 'changelog'), path.join(d, 'gut', 'changelog'), { recursive: true });
+    for (const n of ['.DS_Store', 'Thumbs.db', 'desktop.ini']) writeFileSync(path.join(d, 'gut', n), 'x');
+    assert.deepEqual((await ladeKorpus(d)).map((f) => f.kennung), ['changelog']);
+    writeFileSync(path.join(d, 'gut', 'notiz.txt'), 'x');
+    await assert.rejects(ladeKorpus(d), /"notiz\.txt" is not a case folder/);
+    rmSync(path.join(d, 'gut', 'notiz.txt')); rmSync(path.join(d, 'gut', '.DS_Store'));
+    symlinkSync('changelog', path.join(d, 'gut', '.DS_Store'));
+    await assert.rejects(ladeKorpus(d), /"\.DS_Store" is not a case folder/);
   });
 });

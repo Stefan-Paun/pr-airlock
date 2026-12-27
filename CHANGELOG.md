@@ -35,6 +35,7 @@
 - `diff` and `scan` say when they leave out a submodule, as the README said. Before, submodules were skipped without a word.
 - `diff` and `scan` say what to do in a shallow or partial clone. Before, the messages were `git merge-base failed: exit code 1` and `Unexpected git output (ls-tree)`.
 - A clone with `core.autocrlf=true` (the default of Git for Windows) keeps LF line endings, so `npm test` passes there. Tried with that setting on macOS, not on Windows.
+- `selftest` ignores `.DS_Store`, `Thumbs.db` and `desktop.ini` in the corpus. Before, opening `korpus/` in the macOS Finder could make it stop with exit code 2.
 
 ## 1.1.0
 
