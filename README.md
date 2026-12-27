@@ -55,7 +55,7 @@ GitHub blocks the event because workflows that check out and run PR code with it
 
 ### Inputs and outputs
 
-Inputs: `fail-on` (`block`, `warn`, `info`; unset means `failOn` from `.schleuse.json`, else `block`), `comment` (`false`), `sarif` (path; upload with `github/codeql-action/upload-sarif`), `token`. Outputs: `level`, `findings`.
+Inputs: `fail-on` (`block`, `warn`, `info`; unset means `failOn` from `.schleuse.json`, else `block`), `comment` (`false`), `sarif` (path, in a folder that exists; upload with `github/codeql-action/upload-sarif`), `token`. Outputs: `level`, `findings`.
 
 ### Which commit is judged
 
