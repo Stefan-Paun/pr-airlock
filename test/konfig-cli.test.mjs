@@ -132,12 +132,28 @@ test('Lokal: Konfiguration vom Merge-Base, nicht aus dem Arbeitsstand; geändert
     const gleich = await pruefeLokal([{ pfad: '.schleuse.json', bytes: r.text }], { basisText: r.text });
     assert.ok(!gleich.befunde.some((b) => b.regel === 'config/changed'));
     await assert.rejects(konfigAusMergeBase('--evil', { cwd: dir }), /Invalid reference/);
-    await assert.rejects(konfigAusMergeBase('gibtsnicht', { cwd: dir }), /No merge-base/);
+    await assert.rejects(konfigAusMergeBase('gibtsnicht', { cwd: dir }), /Revision not found: "gibtsnicht"/);
     // CLI: config show --base
     const cli = await exec('node', [BIN, 'config', 'show', '--base', 'main'], { cwd: dir });
     assert.equal(JSON.parse(cli.stdout).rules['appended/huge-line'], 'block');
     const pruefe = await exec('node', [BIN, 'config', 'check'], { cwd: dir });
     assert.match(pruefe.stdout, /: valid /);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test('--base im flachen Klon: Die Meldung nennt den Befehl, der hilft, und er hilft; ein Tippfehler heißt anders', async () => {
+  const { dir, git } = await repo();
+  try {
+    const flach = path.join(dir, 'flach');
+    await git('clone', '-q', '--depth', '1', '--no-single-branch', `file://${dir}`, flach);
+    const meldung = (args) => exec('node', [BIN, ...args], { cwd: flach }).then(() => 'kein Fehler', (e) => `${e.code} ${e.stderr}`);
+    for (const args of [['config', 'show', '--base'], ['files', '.schleuse.json', '--base']]) {
+      assert.match(await meldung([...args, 'origin/main']), /^2 .*No common ancestor found\. .*git fetch --unshallow/, args[0]);
+      assert.match(await meldung([...args, 'origin/mian']), /^2 .*Revision not found: "origin\/mian"/, args[0]);
+    }
+    await git('-C', flach, 'fetch', '-q', '--unshallow');
+    const danach = await exec('node', [BIN, 'config', 'show', '--base', 'origin/main'], { cwd: flach });
+    assert.equal(JSON.parse(danach.stdout).rules['appended/huge-line'], 'block');
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 

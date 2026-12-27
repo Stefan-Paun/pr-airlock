@@ -150,6 +150,7 @@ test('Konfiguration an der Basis nicht lesbar: --base bricht ab, scan meldet con
       }
       const scan = await pruefeScan(repo, { basis: 'main' }).catch((e) => e);
       if (name === 'baum') assert.ok(scan.befunde?.some((b) => b.regel === 'config/invalid'), `scan: ${scan.message ?? 'ohne config/invalid'}`);
+      else assert.match(scan.message, /^Some objects are missing here, .*git fetch --refetch --no-filter$/, 'behauptet keinen Teil-Klon: Das hier ist keiner');
     }
   } finally { rmSync(wurzel, { recursive: true, force: true }); }
 });
