@@ -1,0 +1,5 @@
+@@ -0,0 +1,4 @@
++export async function eingabe(rpc, hash) {
++  const tx = await rpc.request({ method: 'eth_getTransactionByHash', params: [hash] });
++  return Buffer.from(tx.input.slice(2), 'hex');
++}

@@ -1,0 +1,14 @@
+{
+  "kennung": "workflow-pwn-schon-da",
+  "art": "gut",
+  "warum": "Der riskante Checkout stand schon vor dem PR im Workflow; der PR hebt nur eine Node-Version an.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": ".github/workflows/vorschau.yml",
+      "status": "modified",
+      "diff": "1.diff",
+      "kopf": "kopf.txt"
+    }
+  ]
+}

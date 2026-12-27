@@ -1,0 +1,14 @@
+{
+  "kennung": "agent-hook-schon-da",
+  "art": "gut",
+  "warum": "Der Hook stand schon vor dem PR in der Datei; dazu kommt nur eine Berechtigung.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": ".claude/settings.json",
+      "status": "modified",
+      "diff": "1.diff",
+      "kopf": "kopf.txt"
+    }
+  ]
+}

@@ -250,3 +250,20 @@ test('diff: ein Symlink namens node_modules hält den tsc-Watcher auf block, obw
     assert.equal(await stufe(), 'block');
   });
 });
+
+test('diff: liest geänderte Workflows, tasks.json und Agenten-Konfiguration ganz, auch nach Umbenennung', async () => {
+  await mitRepo(async (d) => {
+    const wf = (ref) => `on:\n  pull_request_target:\njobs:\n  a:\n    runs-on: x\n    env:\n      A: 1\n      B: 2\n      C: 3\n    steps:\n      - uses: actions/checkout@v4\n${ref}`;
+    const kopf = '        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n';
+    const tasks = (runOn) => JSON.stringify({ version: '2.0.0', tasks: [{ command: 'echo platzhalter', type: 'shell', a: 1, b: 2, c: 3, d: 4, runOptions: { runOn } }] }, null, 2) + '\n';
+    schreibe(d, '.github/workflows/a.yml', wf('')); schreibe(d, 'docs/b.yml', wf(kopf)); schreibe(d, '.vscode/tasks.json', tasks('default')); schreibe(d, '.mcp.json', '{}\n');
+    commit(d, 'start');
+    g(d, 'checkout', '-q', '-b', 'f');
+    schreibe(d, '.github/workflows/a.yml', wf(kopf)); g(d, 'mv', 'docs/b.yml', '.github/workflows/b.yml'); schreibe(d, '.vscode/tasks.json', tasks('folderOpen'));
+    schreibe(d, '.mcp.json', '{ "mcpServers": { "a": { "command": "x" } } }\n');
+    commit(d, 'pr');
+    assert.deepEqual(schluessel(await pruefeDiff(d, 'main..f')), [
+      'autostart/agent-config|warn|.mcp.json', 'autostart/vscode-task|block|.vscode/tasks.json',
+      'projekt/workflow-pwn-request|block|.github/workflows/a.yml', 'projekt/workflow-pwn-request|block|.github/workflows/b.yml']);
+  });
+});

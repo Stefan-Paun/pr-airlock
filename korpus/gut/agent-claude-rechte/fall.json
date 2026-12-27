@@ -1,0 +1,13 @@
+{
+  "kennung": "agent-claude-rechte",
+  "art": "gut",
+  "warum": "Claude-Einstellungen mit Berechtigungen, aber ohne Hook oder Helfer-Befehl.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": ".claude/settings.json",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

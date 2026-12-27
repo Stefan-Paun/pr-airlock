@@ -1,0 +1,13 @@
+{
+  "kennung": "unsichtbar-i18n-persisch",
+  "art": "gut",
+  "warum": "Persische Übersetzung mit einzelnen Zero-Width Non-Joinern.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": "locales/fa.json",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

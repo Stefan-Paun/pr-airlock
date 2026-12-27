@@ -1,7 +1,7 @@
 {
   "kennung": "marker-config-bat",
   "art": "boese",
-  "warum": "config.bat (Orchestrator-Name der Kampagne) in einem Unterordner.",
+  "warum": "config.bat (Orchestrator-Name der Kampagne) in einem Unterordner, mit einem Push im Inhalt.",
   "erwartet": [
     {
       "regel": "marker/polinrider-bat",

@@ -1,0 +1,18 @@
+{
+  "kennung": "unsichtbar-variation-selector",
+  "art": "boese",
+  "warum": "Scheinbar leere Zeichenkette mit einem langen Lauf unsichtbarer Zeichen (Glassworm-Form). Immer dasselbe Zeichen, also ohne Inhalt.",
+  "erwartet": [
+    {
+      "regel": "tarnung/unsichtbar",
+      "stufe": "warn"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "src/index.js",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

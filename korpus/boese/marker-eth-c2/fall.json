@@ -1,0 +1,18 @@
+{
+  "kennung": "marker-eth-c2",
+  "art": "boese",
+  "warum": "Bekannte Ethereum-Adresse der Kampagne aus dem SafeDep-Bericht, nur als Zeichenkette.",
+  "erwartet": [
+    {
+      "regel": "marker/polinrider-eth-c2",
+      "stufe": "warn"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "src/a.js",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "kennung": "ketten-lesen-ohne-start",
+  "art": "gut",
+  "warum": "Wallet-Code liest eine Transaktion und dekodiert ihre Daten, startet aber nichts.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": "src/tx.ts",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

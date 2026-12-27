@@ -1,0 +1,13 @@
+{
+  "kennung": "unsichtbar-emoji",
+  "art": "gut",
+  "warum": "Emoji mit Variation Selector, Zero-Width Joiner und Schottland-Flagge.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": "src/emoji.ts",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

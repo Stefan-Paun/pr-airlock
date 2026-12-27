@@ -1,0 +1,12 @@
+@@ -12,6 +12,11 @@
+       "runOptions": {
+         "runOn": "folderOpen"
+       }
++    },
++    {
++      "label": "build",
++      "type": "npm",
++      "script": "build"
+     }
+   ]
+ }

@@ -1,0 +1,18 @@
+{
+  "kennung": "agent-cursor-hook",
+  "art": "boese",
+  "warum": "Cursor-Hook, der beim Sitzungsbeginn ein Kommando startet.",
+  "erwartet": [
+    {
+      "regel": "autostart/agent-config",
+      "stufe": "warn"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": ".cursor/hooks.json",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

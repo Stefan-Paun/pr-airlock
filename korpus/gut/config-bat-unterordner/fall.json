@@ -1,0 +1,21 @@
+{
+  "kennung": "config-bat-unterordner",
+  "art": "gut",
+  "warum": "Harmloses config.bat eines Build-Werkzeugs in einem Unterordner.",
+  "erwartet": [],
+  "bekannt": [
+    {
+      "art": "fehlalarm",
+      "regel": "marker/polinrider-bat",
+      "stufe": "warn",
+      "grund": "Der Name ist der des Orchestrator-Skripts. Im Unterordner und ohne passenden Inhalt nur noch warn statt block."
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "tools/windows/config.bat",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

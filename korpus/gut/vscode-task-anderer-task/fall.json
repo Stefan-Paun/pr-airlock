@@ -1,0 +1,14 @@
+{
+  "kennung": "vscode-task-anderer-task",
+  "art": "gut",
+  "warum": "Neben einem Task, der schon vorher beim Öffnen startet, kommt ein normaler Build-Task dazu.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": ".vscode/tasks.json",
+      "status": "modified",
+      "diff": "1.diff",
+      "kopf": "kopf.txt"
+    }
+  ]
+}

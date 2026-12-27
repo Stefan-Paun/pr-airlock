@@ -2,16 +2,16 @@
 
 Erzeugt am 2026-12-27 mit `node bin/schleuse.mjs selbsttest --format md --datum 2026-12-27`. Nicht von Hand ändern: `npm test` prüft, dass diese Datei zum Korpus passt.
 
-**Korpus:** 61 böse Fälle (Nachbildungen der *Form* bekannter Angriffe, Inhalt ist ein wirkungsloser Platzhalter) und 69 gute Fälle (harmlose Änderungen, die sich leicht verwechseln lassen). Alles liegt in [`korpus/`](../korpus/), ein Ordner je Fall mit Begründung.
+**Korpus:** 77 böse Fälle (Nachbildungen der *Form* bekannter Angriffe, Inhalt ist ein wirkungsloser Platzhalter) und 81 gute Fälle (harmlose Änderungen, die sich leicht verwechseln lassen). Alles liegt in [`korpus/`](../korpus/), ein Ordner je Fall mit Begründung.
 
 ## Gesamt
 
 | | Ergebnis |
 |---|---|
-| Erwartete Befunde gefunden (in der erwarteten Stufe) | 99 % (69/70) |
-| Böse Fälle ganz erkannt | 98 % (60/61) |
-| Gute Fälle mit Fehlalarm (ab warn) | 7 % (5/69) |
-| Abweichungen | 6 bekannt, 0 offen |
+| Erwartete Befunde gefunden (in der erwarteten Stufe) | 99 % (85/86) |
+| Böse Fälle ganz erkannt | 99 % (76/77) |
+| Gute Fälle mit Fehlalarm (ab warn) | 7 % (6/81) |
+| Abweichungen | 7 bekannt, 0 offen |
 
 ## Je Regel
 
@@ -19,51 +19,58 @@ Treffer: böse Fälle, die diese Regel erwarten, und wie viele davon sie in der 
 
 | Regel | Treffer | Fehlalarme |
 |---|---:|---:|
-| `anhang/fuellung` | 91 % (10/11) | 0 % (0/69) |
-| `anhang/riesenzeile` | 100 % (2/2) | 0 % (0/69) |
-| `anhang/global-tag` | 100 % (5/5) | 0 % (0/69) |
-| `marker/polinrider-bat` | 100 % (2/2) | 0 % (0/69) |
-| `marker/polinrider-v1` | 100 % (1/1) | 0 % (0/69) |
-| `marker/polinrider-v1-decoder` | 100 % (1/1) | 0 % (0/69) |
-| `marker/polinrider-v1-seed` | 100 % (1/1) | 0 % (0/69) |
-| `marker/polinrider-v2` | 100 % (1/1) | 0 % (0/69) |
-| `marker/polinrider-v2-seed` | 100 % (1/1) | 0 % (0/69) |
-| `marker/polinrider-global-bang` | 100 % (1/1) | 0 % (0/69) |
-| `marker/polinrider-global-v` | 100 % (1/1) | 0 % (0/69) |
-| `marker/polinrider-v3-tag` | 100 % (1/1) | 0 % (0/69) |
-| `marker/polinrider-xor-1` | 100 % (1/1) | 0 % (0/69) |
-| `marker/polinrider-xor-2` | 100 % (1/1) | 0 % (0/69) |
-| `marker/polinrider-c2-tron-1` | 100 % (1/1) | 0 % (0/69) |
-| `marker/polinrider-c2-tron-2` | 100 % (1/1) | 0 % (0/69) |
-| `marker/polinrider-c2-aptos-1` | 100 % (1/1) | 0 % (0/69) |
-| `marker/polinrider-c2-aptos-2` | 100 % (1/1) | 0 % (0/69) |
-| `marker/polinrider-c2-host` | – (0/0) | 0 % (0/69) |
-| `marker/blockchain-dead-drop` | – (0/0) | 0 % (0/69) |
-| `marker/polinrider-staking-uuid` | 100 % (1/1) | 0 % (0/69) |
-| `marker/polinrider-propagation` | 100 % (1/1) | 0 % (0/69) |
-| `tarnung/magic-bytes` | 100 % (4/4) | 0 % (0/69) |
-| `tarnung/base64-block` | 100 % (1/1) | 1 % (1/69) |
-| `autostart/vscode-task` | 100 % (6/6) | 3 % (2/69) |
-| `autostart/vscode-settings` | 100 % (1/1) | 0 % (0/69) |
-| `autostart/idea` | 100 % (1/1) | 0 % (0/69) |
-| `autostart/npm-lifecycle` | 100 % (2/2) | 1 % (1/69) |
-| `autostart/pipe-to-shell` | 100 % (3/3) | 0 % (0/69) |
-| `projekt/workflow-pwn-request` | 100 % (1/1) | 0 % (0/69) |
-| `projekt/workflow-aus-fork` | 100 % (1/1) | 0 % (0/69) |
-| `projekt/gitignore-versteck` | 100 % (2/2) | 0 % (0/69) |
-| `projekt/neues-skript-im-root` | 100 % (2/2) | 0 % (0/69) |
-| `lieferkette/lock-ohne-manifest` | 100 % (1/1) | 0 % (0/69) |
-| `lieferkette/quelle-gewechselt` | 100 % (2/2) | 1 % (1/69) |
-| `lieferkette/direkt-von-git-oder-url` | 100 % (1/1) | 0 % (0/69) |
-| `lieferkette/install-skript` | 100 % (1/1) | 0 % (0/69) |
-| `lieferkette/registry-umgebogen` | 100 % (2/2) | 0 % (0/69) |
-| `lieferkette/namensnaehe` | 100 % (1/1) | 0 % (0/69) |
-| `pruefung/unvollstaendig` | 100 % (2/2) | 0 % (0/69) |
+| `anhang/fuellung` | 91 % (10/11) | 0 % (0/81) |
+| `anhang/riesenzeile` | 100 % (2/2) | 0 % (0/81) |
+| `anhang/global-tag` | 100 % (5/5) | 0 % (0/81) |
+| `marker/polinrider-bat` | 100 % (3/3) | 1 % (1/81) |
+| `marker/polinrider-v1` | 100 % (1/1) | 0 % (0/81) |
+| `marker/polinrider-v1-decoder` | 100 % (1/1) | 0 % (0/81) |
+| `marker/polinrider-v1-seed` | 100 % (1/1) | 0 % (0/81) |
+| `marker/polinrider-v2` | 100 % (1/1) | 0 % (0/81) |
+| `marker/polinrider-v2-seed` | 100 % (1/1) | 0 % (0/81) |
+| `marker/polinrider-global-bang` | 100 % (1/1) | 0 % (0/81) |
+| `marker/polinrider-global-v` | 100 % (1/1) | 0 % (0/81) |
+| `marker/polinrider-v3-tag` | 100 % (1/1) | 0 % (0/81) |
+| `marker/polinrider-xor-1` | 100 % (1/1) | 0 % (0/81) |
+| `marker/polinrider-xor-2` | 100 % (1/1) | 0 % (0/81) |
+| `marker/polinrider-c2-tron-1` | 100 % (1/1) | 0 % (0/81) |
+| `marker/polinrider-c2-tron-2` | 100 % (1/1) | 0 % (0/81) |
+| `marker/polinrider-c2-aptos-1` | 100 % (1/1) | 0 % (0/81) |
+| `marker/polinrider-c2-aptos-2` | 100 % (1/1) | 0 % (0/81) |
+| `marker/polinrider-c2-host` | – (0/0) | 0 % (0/81) |
+| `marker/blockchain-dead-drop` | – (0/0) | 0 % (0/81) |
+| `marker/polinrider-eth-python` | 100 % (1/1) | 0 % (0/81) |
+| `marker/polinrider-eth-typescript` | 100 % (1/1) | 0 % (0/81) |
+| `marker/polinrider-eth-c2` | 100 % (1/1) | 0 % (0/81) |
+| `marker/polinrider-staking-uuid` | 100 % (1/1) | 0 % (0/81) |
+| `marker/polinrider-propagation` | 100 % (1/1) | 0 % (0/81) |
+| `tarnung/magic-bytes` | 100 % (5/5) | 0 % (0/81) |
+| `tarnung/base64-block` | 100 % (1/1) | 1 % (1/81) |
+| `tarnung/unsichtbar` | 100 % (2/2) | 0 % (0/81) |
+| `tarnung/ketten-lader` | 100 % (1/1) | 0 % (0/81) |
+| `autostart/vscode-task` | 100 % (8/8) | 2 % (2/81) |
+| `autostart/vscode-settings` | 100 % (1/1) | 0 % (0/81) |
+| `autostart/idea` | 100 % (1/1) | 0 % (0/81) |
+| `autostart/agent-config` | 100 % (3/3) | 0 % (0/81) |
+| `autostart/npm-lifecycle` | 100 % (2/2) | 1 % (1/81) |
+| `autostart/pipe-to-shell` | 100 % (3/3) | 0 % (0/81) |
+| `projekt/workflow-pwn-request` | 100 % (4/4) | 0 % (0/81) |
+| `projekt/workflow-aus-fork` | 100 % (1/1) | 0 % (0/81) |
+| `projekt/gitignore-versteck` | 100 % (2/2) | 0 % (0/81) |
+| `projekt/neues-skript-im-root` | 100 % (2/2) | 0 % (0/81) |
+| `lieferkette/lock-ohne-manifest` | 100 % (1/1) | 0 % (0/81) |
+| `lieferkette/quelle-gewechselt` | 100 % (2/2) | 1 % (1/81) |
+| `lieferkette/direkt-von-git-oder-url` | 100 % (1/1) | 0 % (0/81) |
+| `lieferkette/install-skript` | 100 % (1/1) | 0 % (0/81) |
+| `lieferkette/registry-umgebogen` | 100 % (2/2) | 0 % (0/81) |
+| `lieferkette/namensnaehe` | 100 % (1/1) | 0 % (0/81) |
+| `pruefung/unvollstaendig` | 100 % (2/2) | 0 % (0/81) |
 
 ## Bekannte Abweichungen
 
 Diese Fälle zeigen bewusste Grenzen der Regeln. Sie zählen in den Quoten oben mit, lassen den Selbsttest aber nicht scheitern. Verschwindet eine, scheitert der Selbsttest, bis der Korpus nachgezogen ist.
 
+- `config-bat-unterordner` (Fehlalarm, `marker/polinrider-bat`, gefunden: warn): Der Name ist der des Orchestrator-Skripts. Im Unterordner und ohne passenden Inhalt nur noch warn statt block.
 - `data-url-schrift` (Fehlalarm, `tarnung/base64-block`, gefunden: warn): Die Regel nimmt nur data:image/ aus. Eine eingebettete Schrift sieht für sie aus wie ein verpackter Payload; nur warn.
 - `fuellung-knapp-unter-schwelle` (Lücke, `anhang/fuellung`, gefunden: nichts): Die Schwelle liegt bei 120 Weißraum-Zeichen (gemessen: echte Fälle haben 500 bis 2000). Kürzere Füllungen sind auf dem Bildschirm meist noch sichtbar; die Schwelle ist per .schleuse.json senkbar.
 - `lieferkette-privater-mirror` (Fehlalarm, `lieferkette/quelle-gewechselt`, gefunden: warn): Die Regel liest nur den Diff. Steht der bisher genutzte Host nicht im Kontext, sieht ein privater Mirror wie eine fremde Quelle aus. Nur warn; Pakete aus der öffentlichen npm-Registry betrifft es nicht.

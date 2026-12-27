@@ -1,0 +1,13 @@
+@@ -5,6 +5,12 @@
+       "args": [
+         "docs-platzhalter"
+       ]
++    },
++    "hilfe": {
++      "command": "node",
++      "args": [
++        "platzhalter.js"
++      ]
+     }
+   }
+ }

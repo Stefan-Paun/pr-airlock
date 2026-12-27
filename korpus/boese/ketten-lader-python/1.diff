@@ -1,0 +1,4 @@
+@@ -0,0 +1,3 @@
++METHODE = 'eth_getTransactionByHash'
++quelle = bytes.fromhex('00').decode()
++exec('platzhalter')
