@@ -105,7 +105,7 @@ async function ordnerGroesse(dir) {
 function gitNetz(args, { cwd, eingabe = '', ordner, maxBytes }) {
   const schalter = ['-c', `core.hooksPath=${os.devNull}`, '-c', 'gc.auto=0', '-c', 'maintenance.auto=false', '-c', 'protocol.allow=never', '-c', 'protocol.https.allow=always'];
   return new Promise((resolve, reject) => {
-    const kind = spawn('git', [...schalter, ...args], { cwd, env: gitUmgebung(), stdio: ['pipe', 'ignore', 'pipe'] });
+    const kind = spawn('git', [...schalter, ...args], { cwd, env: { ...gitUmgebung(), GIT_ALLOW_PROTOCOL: 'https', GIT_NO_LAZY_FETCH: '0' }, stdio: ['pipe', 'ignore', 'pipe'] });
     let fehler = ''; let zuGross = false;
     const wache = setInterval(async () => {
       if (await ordnerGroesse(ordner) > maxBytes) { zuGross = true; kind.kill('SIGTERM'); }

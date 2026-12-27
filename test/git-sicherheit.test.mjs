@@ -3,11 +3,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, chmodSync, readdirSync, appendFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, chmodSync, readdirSync, readFileSync, appendFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pruefeDiff, pruefeScan } from '../lib/lokal.mjs';
 import { git, gitUmgebung, GIT_SCHALTER } from '../lib/git.mjs';
+import { konfigAusMergeBase } from '../lib/konfig/git.mjs';
 import { pseudoBlob, fuellung } from './hilfen.mjs';
 
 const BASIS = { ...gitUmgebung(), GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.invalid', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.invalid' };
@@ -30,6 +31,7 @@ function vergiftetesRepo() {
   writeFileSync(path.join(repo, '.gitattributes'), '*.mjs diff=boese filter=boese\n*.txt diff=boese\n*.js diff=boese\n');
   writeFileSync(path.join(repo, 'postcss.config.mjs'), boese + '\n');
   writeFileSync(path.join(repo, 'a.txt'), '2\n');
+  writeFileSync(path.join(repo, '.schleuse.json'), '{}\n');
   g(repo, 'add', '-A'); g(repo, 'commit', '-q', '-m', 'pr');
   // Konfiguration und Hooks, wie sie ein geklontes/fremdes .git enthalten könnte
   appendFileSync(path.join(repo, '.git', 'config'), [
@@ -68,6 +70,54 @@ test('diff und scan lösen nichts aus, finden aber trotzdem den Befund', async (
     assert.ok(s.befunde.some((b) => b.datei === 'postcss.config.mjs' && b.stufe === 'block'));
     assert.deepEqual(readdirSync(marker), [], 'es darf kein Skript gelaufen sein');
     assert.equal(existsSync(path.join(marker, 'ausgefuehrt')), false);
+  } finally { rmSync(wurzel, { recursive: true, force: true }); }
+});
+
+/**
+ * Als Teil-Klon markiert, die Objekte `fehlt` (Pfade in HEAD) sind weg: git holt sie sonst selbst nach und startet dafür
+ * das Programm aus remote.origin.url. Die Einstellung für ext ist genauer als protocol.allow=never und gewinnt gegen sie.
+ */
+function teilKlon(fehlt) {
+  const { wurzel, repo, marker } = vergiftetesRepo();
+  g(repo, 'checkout', '-q', '-f', 'f');
+  for (const pfad of fehlt) {
+    const sha = g(repo, 'rev-parse', `HEAD:${pfad}`).trim();
+    rmSync(path.join(repo, '.git', 'objects', sha.slice(0, 2), sha.slice(2)), { force: true });
+  }
+  const skript = path.join(wurzel, 'netz.sh'); // schreibt nur die Marker-Datei und endet sofort, damit git nicht wartet
+  writeFileSync(skript, `#!/bin/sh\necho netz >> "${marker}/ausgefuehrt"\nexit 1\n`);
+  chmodSync(skript, 0o755);
+  const konfig = path.join(repo, '.git', 'config');
+  writeFileSync(konfig, readFileSync(konfig, 'utf8').replace('repositoryformatversion = 0', 'repositoryformatversion = 1') + [
+    '[extensions]', '\tpartialClone = origin', '[protocol "ext"]', '\tallow = always',
+    '[remote "origin"]', `\turl = ext::${skript}`, '\tpromisor = true', '\tpartialclonefilter = blob:none',
+  ].join('\n') + '\n');
+  rmSync(marker, { recursive: true, force: true }); mkdirSync(marker);
+  return { wurzel, repo, marker };
+}
+
+test('Teil-Klon mit fehlendem Objekt: git holt nichts nach und startet das Programm aus remote.origin.url nicht', async () => {
+  const { wurzel, repo, marker } = teilKlon(['a.txt', '.schleuse.json']);
+  try {
+    // Es darf mit einem Fehler enden (das Objekt fehlt ja), nur laufen darf nichts.
+    for (const [name, lauf] of [
+      ['diff', () => pruefeDiff(repo, 'main..f')],
+      ['scan', () => pruefeScan(repo)],
+      ['cat-file', () => git(repo, ['cat-file', 'blob', 'f:a.txt'])],
+      ['--base (Konfiguration vom Merge-Base)', () => konfigAusMergeBase('f', { cwd: repo })],
+    ]) {
+      await lauf().catch(() => {});
+      assert.deepEqual(readdirSync(marker), [], name);
+    }
+    // Jede der beiden Sperren genügt allein; ältere git-Versionen kennen GIT_NO_LAZY_FETCH nicht.
+    for (const ohne of ['GIT_NO_LAZY_FETCH', 'GIT_ALLOW_PROTOCOL']) {
+      const { [ohne]: _, ...env } = gitUmgebung();
+      await git(repo, ['cat-file', 'blob', 'f:a.txt'], { env }).catch(() => {});
+      assert.deepEqual(readdirSync(marker), [], `ohne ${ohne}`);
+    }
+    const { GIT_NO_LAZY_FETCH: _a, GIT_ALLOW_PROTOCOL: _b, ...offen } = gitUmgebung();
+    await git(repo, ['cat-file', 'blob', 'f:a.txt'], { env: offen }).catch(() => {});
+    assert.ok(ausgefuehrt(marker), 'Gegenprobe: ohne beide Sperren läuft das Programm');
   } finally { rmSync(wurzel, { recursive: true, force: true }); }
 });
 
