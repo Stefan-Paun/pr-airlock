@@ -1,0 +1,13 @@
+{
+  "kennung": "marker-eth-fremde-adresse",
+  "art": "gut",
+  "warum": "Beliebige Ethereum-Adressen in Wallet-Code, eine davon mit demselben Anfang wie eine Kampagnen-Adresse.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": "src/adressen.ts",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}
