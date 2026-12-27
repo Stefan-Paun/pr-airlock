@@ -32,6 +32,7 @@
 - One prepared long line can no longer keep `marker/polinrider-propagation` busy for minutes. Before, the time grew with the square of the line length, so a single file could run the job into its timeout without a report.
 - Two files whose names differ only in invisible characters (or only after 300 characters) no longer share one finding. Before, an exception for the clean name could hide the finding of the other file. Excerpts and reasons lose bidi characters too, as the README said; before, only file names did.
 - A family in `rules` now raises protected rules as well: `"disguise/*": "block"` also lifts the warnings of `disguise/magic-bytes`. Before, they stayed at warn without a word. Lowering them is still impossible, and taking such a line out is listed as a loosening in `config/changed`.
+- `diff` and `scan` say when they leave out a submodule, as the README said. Before, submodules were skipped without a word.
 
 ## 1.1.0
 

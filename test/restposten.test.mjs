@@ -65,3 +65,27 @@ test('Familien-Stufe hebt geschützte Regeln an, senkt sie aber nie; ihr Entfern
   assert.deepEqual(lockerungen(null, streng), []);
   assert.ok(!lockerungen(null, konfig({ rules: { 'disguise/*': 'off' } })).some((z) => z.includes('magic-bytes')));
 });
+
+test('diff und scan nennen Submodule, die sie nicht lesen', async () => {
+  await mitOrdner(async (d) => {
+    g(d, 'init', '-q', '-b', 'main');
+    writeFileSync(path.join(d, 'a.txt'), '1\n'); g(d, 'add', 'a.txt'); g(d, 'commit', '-qm', 'start');
+    g(d, 'checkout', '-q', '-b', 'pr');
+    // Auch wenn das geprüfte Repo Submodule selbst ausblendet.
+    writeFileSync(path.join(d, '.gitmodules'), '[submodule "modul"]\n\tpath = modul\n\turl = https://git.example/modul\n\tignore = all\n');
+    g(d, 'add', '.gitmodules'); g(d, 'config', 'submodule.modul.ignore', 'all'); g(d, 'config', 'diff.ignoreSubmodules', 'all'); g(d, 'config', 'diff.submodule', 'log');
+    g(d, 'update-index', '--add', '--cacheinfo', `160000,${'1'.repeat(40)},modul`); g(d, 'commit', '-qm', 'modul');
+    const diff = cli(d, ['diff', 'main..pr']);
+    assert.equal(diff.status, 0, diff.stderr);
+    assert.match(diff.stdout, /1 files checked/);
+    assert.match(diff.stdout, /1 symlink\(s\)\/submodule\(s\) were not read/);
+    const scan = cli(d, ['scan', '.']);
+    assert.equal(scan.status, 0, scan.stderr);
+    assert.match(scan.stdout, /1 submodule\(s\) were not read/);
+    // Geänderter und entfernter Zeiger bringen die Zählung der Dateien nicht durcheinander.
+    g(d, 'update-index', '--add', '--cacheinfo', `160000,${'2'.repeat(40)},modul`); g(d, 'commit', '-qm', 'neu');
+    assert.match(cli(d, ['diff', 'HEAD~1..HEAD']).stdout, /1 symlink\(s\)\/submodule\(s\) were not read/);
+    g(d, 'update-index', '--force-remove', 'modul'); g(d, 'commit', '-qm', 'weg');
+    assert.equal(cli(d, ['diff', 'HEAD~1..HEAD']).status, 0);
+  });
+});
