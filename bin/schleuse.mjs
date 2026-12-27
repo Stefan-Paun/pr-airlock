@@ -19,7 +19,7 @@ import { selbsttest, gueltigesDatum } from '../lib/selbsttest/index.mjs';
 
 const HILFE = `schleuse – gate for incoming pull requests (PolinRider-style repo poisoning)
 
-Usage:
+Usage (from a clone, "schleuse" is short for: node <clone>/bin/schleuse.mjs):
   schleuse pr <owner/repo#123 | PR URL>   check a pull request via the GitHub API (never checks out or runs it)
   schleuse files <path...>                check local files as if they were fully added
   schleuse config check [file]            validate a .schleuse.json (default ./.schleuse.json)
@@ -131,7 +131,7 @@ async function main() {
     if (o.ziel.length > 1) throw new Error('One PR at a time');
     const ref = parsePrRef(o.ziel[0]);
     const token = await githubToken();
-    if (!token) log('no GitHub token found – anonymous requests are rate-limited (60/h)');
+    if (!token) log('no GitHub token found: GitHub allows 60 requests per hour without one (set GITHUB_TOKEN or run gh auth login)');
     ergebnis = await pruefePr(client({ token, log }), ref, { log, eingaben });
   } else if (o.befehl === 'diff') {
     ergebnis = await pruefeDiff(repoPfad(o.repo), o.ziel[0], { log, basis: o.base, eingaben });

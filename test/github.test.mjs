@@ -46,6 +46,29 @@ test('client: Token nur im Header, Pagination, Blob-Dekodierung, Fehlertext ohne
   assert.equal(aufrufe.length - vorher, 1, 'echtes 403 ohne Rate-Limit-Anzeichen wird nicht wiederholt');
 });
 
+test('client: verbrauchtes Stundenlimit bricht sofort ab, statt minutenlang zu warten', async () => {
+  const inSek = (n) => String(Math.floor(Date.now() / 1000) + n);
+  const lauf = async (token, headers) => {
+    let anfragen = 0; const zeilen = [];
+    const gh = client({ token, warteSek: [0.01], log: (z) => zeilen.push(z), fetchImpl: async () => { anfragen++; return antwort({ message: 'API rate limit exceeded' }, 403, headers); } });
+    const fehler = [];
+    for (const nr of [1, 2]) fehler.push(await gh.pr('a', 'b', nr).catch((e) => e));
+    return { anfragen, zeilen, fehler };
+  };
+  const lang = { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': inSek(1800) };
+  const ohne = await lauf(null, lang);
+  assert.equal(ohne.anfragen, 1, 'keine Wiederholung und keine weitere Anfrage nach der Sperre');
+  assert.deepEqual(ohne.zeilen, []);
+  for (const e of ohne.fehler) assert.match(e.message, /rate limit used up, resets in (30|31) min\. .*60 requests per hour: set GITHUB_TOKEN/);
+  const mit = await lauf('GEHEIM', lang);
+  assert.match(mit.fehler[0].message, /resets in (30|31) min\.$/, 'mit Token kein Token-Hinweis');
+  // Kurz vor der Rückstellung lohnt Warten weiterhin, ebenso bei retry-after (sekundäres Limit).
+  const kurz = await lauf(null, { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': inSek(0) });
+  assert.equal(kurz.anfragen, 4);
+  const sekundaer = await lauf(null, { ...lang, 'retry-after': '0' });
+  assert.equal(sekundaer.anfragen, 4);
+});
+
 test('pruefePr: erkennt Fork, lädt Blobs nur für Binärdateien, liefert Meta', async () => {
   const boese = datei('postcss.config.mjs', ['export default config;' + fuellung(507) + "global['!']='8-1';" + pseudoBlob(5200)]);
   const font = { filename: 'public/fonts/fa-solid-400.woff2', status: 'added', additions: 0, deletions: 0, sha: 'b'.repeat(40) };
