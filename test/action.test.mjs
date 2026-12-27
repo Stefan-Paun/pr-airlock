@@ -8,11 +8,11 @@ import { pseudoBlob, fuellung, datei } from './hilfen.mjs';
 
 const antwort = (daten) => ({ ok: true, status: 200, headers: new Headers(), text: async () => JSON.stringify(daten) });
 
-async function simuliere({ dateien, comment = 'false', failOn = 'block', vorhandeneKommentare = [], eventHead, apiHeads = ['abc'] }) {
+async function simuliere({ dateien, comment = 'false', failOn = 'block', vorhandeneKommentare = [], eventHead, apiHeads = ['abc'], sarifOrdner = '' }) {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'schleuse-action-'));
   const event = path.join(dir, 'event.json');
   await writeFile(event, JSON.stringify({ pull_request: { number: 7, ...(eventHead ? { head: { sha: eventHead } } : {}) }, repository: { full_name: 'org/repo' } }));
-  const summary = path.join(dir, 'summary.md'); const output = path.join(dir, 'out.txt'); const sarif = path.join(dir, 'r.sarif');
+  const summary = path.join(dir, 'summary.md'); const output = path.join(dir, 'out.txt'); const sarif = path.join(dir, sarifOrdner, 'r.sarif');
   await writeFile(summary, ''); await writeFile(output, '');
   const posts = [];
   let prAbrufe = 0; // `apiHeads`: Head-SHA je Abruf des PRs, der letzte Wert gilt weiter
@@ -28,6 +28,8 @@ async function simuliere({ dateien, comment = 'false', failOn = 'block', vorhand
   try {
     const r = await lauf({ env, fetchImpl, log: (s) => logs.push(s), standWarteSek: [0.01, 0.01] });
     return { ...r, summary: await readFile(summary, 'utf8'), output: await readFile(output, 'utf8'), sarif: JSON.parse(await readFile(sarif, 'utf8')), posts, logs };
+  } catch (e) {
+    throw Object.assign(e, { posts, logs, summary: await readFile(summary, 'utf8') }); // was bis zum Fehler schon draußen war
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -61,6 +63,16 @@ test('Action: comment=true postet einmal und aktualisiert danach den eigenen Kom
   assert.match(sauber.posts[0].body, /✅/, 'alter Befund-Kommentar wird auf sauber gesetzt');
   const nieKommentiert = await simuliere({ dateien: [datei('src/a.js', ['ok'])], comment: 'true' });
   assert.equal(nieKommentiert.posts.length, 0, 'sauber ohne alten Kommentar → kein neuer Kommentar');
+});
+
+test('Action: SARIF-Pfad nicht schreibbar → Kommentar und Meldung zum Ergebnis stehen trotzdem, erst dann der Fehler', async () => {
+  const boese = datei('eslint.config.mjs', ['export default [];' + fuellung(600) + pseudoBlob(3000) + 'fromCharCode(']);
+  const e = await simuliere({ dateien: [boese], comment: 'true', sarifOrdner: 'fehlt' }).catch((x) => x);
+  assert.match(e.message, /^Could not write sarif .*fehlt\/r\.sarif: the folder does not exist$/);
+  assert.equal(e.posts.length, 1);
+  assert.match(e.posts[0].body, /appended\/padding/);
+  assert.match(e.summary, /appended\/padding/);
+  assert.ok(e.logs.some((l) => l.startsWith('::error::Schleuse: 1 finding(s)')), e.logs.join('\n'));
 });
 
 test('Action: langer Bericht → Kommentar gekürzt, Summary ganz', async () => {

@@ -40,8 +40,6 @@ export async function lauf({ env = process.env, fetchImpl = fetch, log = (s) => 
   const markdown = kappe(bericht, 60_000);
   if (env.GITHUB_STEP_SUMMARY) await appendFile(env.GITHUB_STEP_SUMMARY, kappeBytes(bericht, 1_000_000));
   if (env.GITHUB_OUTPUT) await appendFile(env.GITHUB_OUTPUT, `level=${stufe}\nfindings=${ergebnis.befunde.length}\n`);
-  const sarifPfad = eingabe('sarif');
-  if (sarifPfad) await writeFile(sarifPfad, JSON.stringify(toSarif(ergebnis), null, 1));
 
   if (eingabe('comment', 'false') === 'true') {
     try {
@@ -63,6 +61,12 @@ export async function lauf({ env = process.env, fetchImpl = fetch, log = (s) => 
   const rang = (s) => STUFEN.indexOf(s);
   const durchgefallen = ergebnis.befunde.some((b) => rang(b.stufe) >= rang(failOn));
   if (durchgefallen) log(`::error::Schleuse: ${ergebnis.befunde.length} finding(s), highest level ${stufe}. Details in the job summary.`);
+
+  // Zuletzt: Ein falscher Pfad darf weder den Kommentar noch die Meldung zum Ergebnis verschlucken.
+  const sarifPfad = eingabe('sarif');
+  if (sarifPfad) {
+    try { await writeFile(sarifPfad, JSON.stringify(toSarif(ergebnis), null, 1)); } catch (e) { throw new Error(`Could not write sarif ${sarifPfad}: ${e.code === 'ENOENT' ? 'the folder does not exist' : e.message}`); }
+  }
   return { ergebnis, stufe, durchgefallen };
 }
 

@@ -36,7 +36,7 @@
 - `diff` and `scan` say what to do in a shallow or partial clone. Before, the messages were `git merge-base failed: exit code 1` and `Unexpected git output (ls-tree)`. In a shallow clone `files --base` and `config show --base` give the same advice, and they report a revision that does not exist as `Revision not found`. Before, both cases read `No merge-base found`.
 - A clone with `core.autocrlf=true` (the default of Git for Windows) keeps LF line endings, so `npm test` passes there. Tried with that setting on macOS, not on Windows.
 - `selftest` ignores `.DS_Store`, `Thumbs.db` and `desktop.ini` in the corpus. Before, opening `korpus/` in the macOS Finder could make it stop with exit code 2.
-- A report path that cannot be written (`--json`, `--md`, `--sarif`) no longer discards the result: the findings are printed first, then the message names the option and the path. The exit code stays 2.
+- A report path that cannot be written (`--json`, `--md`, `--sarif`) no longer discards the result: the findings are printed first, then the message names the option and the path. The exit code stays 2. In the action, a `sarif` path in a folder that does not exist no longer keeps the comment on the PR from being posted or updated.
 - One prepared long line in an `.npmrc` or `.yarnrc*` can no longer keep the check busy: the time now grows with the length of the line, not with its square.
 - The threshold `padding` works below 40 too. Before, `.schleuse.json` accepted values from 20, but shorter runs of whitespace were never looked at.
 - `disguise/magic-bytes` finds a GIF, MP3 or WebP file that is a script at the same time: the signature followed by a comment or an assignment, with NUL bytes in it.
