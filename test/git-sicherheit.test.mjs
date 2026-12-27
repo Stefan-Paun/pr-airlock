@@ -2,7 +2,7 @@
 // textconv und Filter stehen hier in .git/config bzw. .gitattributes – ihre Skripte schreiben nur eine Marker-Datei.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, chmodSync, readdirSync, readFileSync, appendFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -121,6 +121,39 @@ test('Teil-Klon mit fehlendem Objekt: git holt nichts nach und startet das Progr
   } finally { rmSync(wurzel, { recursive: true, force: true }); }
 });
 
+/** Entfernt ein loses Objekt, wie es in einem Teil-Klon oder einem beschädigten Repo fehlt. */
+const entferne = (repo, sha) => rmSync(path.join(repo, '.git', 'objects', sha.slice(0, 2), sha.slice(2)));
+
+test('Konfiguration an der Basis nicht lesbar: --base bricht ab, scan meldet config/invalid, nie still der Standard', async () => {
+  const wurzel = mkdtempSync(path.join(os.tmpdir(), 'schleuse-k-'));
+  const bin = new URL('../bin/schleuse.mjs', import.meta.url).pathname;
+  const neu = (name) => {
+    const repo = path.join(wurzel, name);
+    mkdirSync(repo);
+    g(repo, 'init', '-q', '-b', 'main');
+    writeFileSync(path.join(repo, 'a.js'), '1\n'); g(repo, 'add', '-A'); g(repo, 'commit', '-q', '-m', 'ohne');
+    writeFileSync(path.join(repo, '.schleuse.json'), '{"version":1}\n'); g(repo, 'add', '-A'); g(repo, 'commit', '-q', '-m', 'mit');
+    g(repo, 'checkout', '-q', '-b', 'f');
+    writeFileSync(path.join(repo, 'a.js'), '2\n'); g(repo, 'add', '-A'); g(repo, 'commit', '-q', '-m', 'f');
+    return repo;
+  };
+  try {
+    for (const [name, objekt] of [['datei', 'main:.schleuse.json'], ['baum', 'main^{tree}']]) {
+      const repo = neu(name);
+      assert.equal((await konfigAusMergeBase('main', { cwd: repo })).text.toString(), '{"version":1}\n');
+      assert.equal((await konfigAusMergeBase('main~1', { cwd: repo })).text, null, 'gibt es dort nicht: kein Fehler');
+      entferne(repo, g(repo, 'rev-parse', objekt).trim());
+      await assert.rejects(konfigAusMergeBase('main', { cwd: repo }), /\.schleuse\.json at the merge-base [0-9a-f]{7} is not readable: git /, name);
+      for (const args of [['config', 'show', '--base', 'main'], ['files', 'a.js', '--base', 'main']]) {
+        const r = spawnSync(process.execPath, [bin, ...args], { cwd: repo, encoding: 'utf8' });
+        assert.deepEqual([r.status, r.stdout], [2, ''], `${name}: ${args.join(' ')}`);
+      }
+      const scan = await pruefeScan(repo, { basis: 'main' }).catch((e) => e);
+      if (name === 'baum') assert.ok(scan.befunde?.some((b) => b.regel === 'config/invalid'), `scan: ${scan.message ?? 'ohne config/invalid'}`);
+    }
+  } finally { rmSync(wurzel, { recursive: true, force: true }); }
+});
+
 test('der git-Wrapper erlaubt nur lesende Objekt-Befehle (kein status/checkout/add: Filter und fsmonitor bleiben unberührt)', async () => {
   const { wurzel, repo, marker } = vergiftetesRepo();
   try {
@@ -147,7 +180,7 @@ test('Umgebung: nur Allowlist, GIT_*-Variablen des Aufrufers (GIT_DIR, GIT_EXTER
 
 test('Quelltext: keine Shell – weder exec noch shell: true', async () => {
   const { readFile } = await import('node:fs/promises');
-  for (const f of ['../lib/git.mjs', '../lib/lokal.mjs']) {
+  for (const f of ['../lib/git.mjs', '../lib/lokal.mjs', '../lib/konfig/git.mjs']) {
     const t = (await readFile(new URL(f, import.meta.url), 'utf8')).replace(/\/\/.*$/gm, '');
     assert.ok(!/(?<![.\w])exec(Sync|File|FileSync)?\b|shell:\s*true/.test(t), f);
     assert.match(t, /spawn\(|git\(/);
