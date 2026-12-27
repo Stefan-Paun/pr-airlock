@@ -97,7 +97,7 @@ test('diff: Binärdatei – echte Schrift ok, Text als .woff2 getarnt wird geblo
     schreibe(d, 'fa-solid-400.woff2', 'global["!"]="8-270-2";' + pseudoBlob(2000) + 'eval(');
     commit(d, 'fonts');
     const r = await pruefeDiff(d, 'main..f');
-    const t = r.befunde.filter((b) => b.regel === 'tarnung/magic-bytes');
+    const t = r.befunde.filter((b) => b.regel === 'disguise/magic-bytes');
     assert.deepEqual(t.map((b) => b.datei), ['fa-solid-400.woff2']);
     assert.equal(t[0].stufe, 'block');
   });
@@ -113,7 +113,7 @@ test('diff: Größenlimit je Datei – Code ohne Patch wird trotzdem ganz geprü
     const r = await pruefeDiff(d, 'main..f', { patchDatei: 1000 });
     const l = await leseAenderungen(d, 'main..f', { patchDatei: 1000 });
     assert.ok(l.dateien.every((x) => !x.patch), 'kein Patch über dem Limit');
-    assert.ok(r.befunde.some((b) => b.datei === 'next.config.mjs' && b.regel === 'anhang/fuellung'), 'Code per Blob geprüft');
+    assert.ok(r.befunde.some((b) => b.datei === 'next.config.mjs' && b.regel === 'appended/padding'), 'Code per Blob geprüft');
     assert.ok(r.meta.hinweise.some((h) => /daten\.csv/.test(h)), 'Nicht-Code ohne Diff wird gemeldet');
     // Gesamtlimit
     const l2 = await leseAenderungen(d, 'main..f', { patchGesamt: 100 });
@@ -130,19 +130,19 @@ test('diff: Dateinamen mit Leerzeichen, Sonderzeichen, Umlaut und führendem Bin
     commit(d, 'namen');
     const r = await pruefeDiff(d, 'main..f');
     assert.equal(r.meta.dateien, namen.length);
-    assert.deepEqual(r.befunde.filter((b) => b.regel === 'anhang/fuellung').map((b) => b.datei).sort(), [...namen].sort());
+    assert.deepEqual(r.befunde.filter((b) => b.regel === 'appended/padding').map((b) => b.datei).sort(), [...namen].sort());
     const s = await pruefeScan(d);
-    assert.equal(s.befunde.filter((b) => b.regel === 'anhang/fuellung').length, namen.length);
+    assert.equal(s.befunde.filter((b) => b.regel === 'appended/padding').length, namen.length);
   });
 });
 
 test('diff: Revisionen sind nie Optionen', async () => {
   await mitRepo(async (d) => {
     schreibe(d, 'a.txt', '1\n'); commit(d, 'start');
-    await assert.rejects(pruefeDiff(d, '--output=/tmp/schleuse-boese..HEAD'), /Ungültige Revision/);
-    await assert.rejects(pruefeDiff(d, '..-x'), /Ungültige Revision/);
-    await assert.rejects(pruefeDiff(d, 'gibtsnicht..HEAD'), /nicht gefunden/);
-    await assert.rejects(loeseRev(d, 'HEAD --version'), /Ungültige Revision/);
+    await assert.rejects(pruefeDiff(d, '--output=/tmp/schleuse-boese..HEAD'), /Invalid revision/);
+    await assert.rejects(pruefeDiff(d, '..-x'), /Invalid revision/);
+    await assert.rejects(pruefeDiff(d, 'gibtsnicht..HEAD'), /not found/);
+    await assert.rejects(loeseRev(d, 'HEAD --version'), /Invalid revision/);
     assert.equal((await pruefeDiff(d, 'main')).meta.dateien, 0, 'HEAD gegen sich selbst: keine Änderung');
   });
 });
@@ -161,17 +161,17 @@ test('scan: findet dieselben Befunde wie der API-Weg, ohne node_modules und ohne
     const r = await pruefeScan(d);
     const api = await pruefeDateien([datei('postcss.config.mjs', [boese, ''], { status: 'added' })]);
     assert.ok(schluessel(api).every((k) => schluessel(r).includes(k)));
-    assert.ok(r.befunde.some((b) => b.regel === 'tarnung/magic-bytes' && b.datei === 'font.woff2'));
+    assert.ok(r.befunde.some((b) => b.regel === 'disguise/magic-bytes' && b.datei === 'font.woff2'));
     assert.ok(!r.befunde.some((b) => /node_modules|ignoriert/.test(b.datei)));
-    assert.ok(!r.befunde.some((b) => b.regel === 'projekt/neues-skript-im-root'));
-    assert.deepEqual(r.meta.nichtAnwendbar.map((x) => x.id), ['projekt/workflow-aus-fork', 'projekt/neues-skript-im-root', 'lieferkette/lock-ohne-manifest', 'lieferkette/quelle-gewechselt', 'lieferkette/direkt-von-git-oder-url', 'lieferkette/install-skript', 'lieferkette/namensnaehe']);
+    assert.ok(!r.befunde.some((b) => b.regel === 'project/new-script-in-root'));
+    assert.deepEqual(r.meta.nichtAnwendbar.map((x) => x.id), ['project/workflow-from-fork', 'project/new-script-in-root', 'supply-chain/lock-without-manifest', 'supply-chain/source-changed', 'supply-chain/direct-from-git-or-url', 'supply-chain/install-script', 'supply-chain/similar-name']);
     assert.ok(r.meta.hinweise.some((h) => /node_modules/.test(h)));
-    assert.match(toConsole(r, { farben: false }), /nicht anwendbar im Scan: projekt\/workflow-aus-fork/);
-    assert.match(toMarkdown(r), /Nicht anwendbar im Scan/);
-    assert.match(toMarkdown(r), /verfolgten Dateien/);
+    assert.match(toConsole(r, { farben: false }), /not applicable in a scan: project\/workflow-from-fork/);
+    assert.match(toMarkdown(r), /Not applicable in a scan/);
+    assert.match(toMarkdown(r), /tracked files/);
     // Gegenprobe: dasselbe Skript als Änderung (diff) wird gemeldet
     g(d, 'checkout', '-q', '-b', 'f'); schreibe(d, 'neu.sh', 'echo\n'); commit(d, 'neu');
-    assert.ok((await pruefeDiff(d, 'main..f')).befunde.some((b) => b.regel === 'projekt/neues-skript-im-root'));
+    assert.ok((await pruefeDiff(d, 'main..f')).befunde.some((b) => b.regel === 'project/new-script-in-root'));
   });
 });
 
@@ -186,14 +186,14 @@ test('scan: liest HEAD aus der Objektdatenbank, nicht das Arbeitsverzeichnis; Sy
       schreibe(d, 'ok.js', boese + '\n'); // nicht committet → nicht Teil von HEAD
       const r = await pruefeScan(d);
       assert.equal(r.befunde.length, 0);
-      assert.ok(r.meta.hinweise.some((h) => /Symlink/.test(h)));
+      assert.ok(r.meta.hinweise.some((h) => /symlink/.test(h)));
       // auch im diff
       g(d, 'checkout', '-q', '-b', 'f'); g(d, 'checkout', '-q', '--', 'ok.js');
       rmSync(path.join(d, 'link.config.mjs')); symlinkSync(path.join(draussen, 'ziel.mjs'), path.join(d, 'zwei.config.mjs'));
       commit(d, 'noch ein link');
       const rd = await pruefeDiff(d, 'main..f');
       assert.ok(!rd.befunde.some((b) => b.datei === 'zwei.config.mjs'));
-      assert.ok(rd.meta.hinweise.some((h) => /Symlink/.test(h)));
+      assert.ok(rd.meta.hinweise.some((h) => /symlink/.test(h)));
     } finally { rmSync(draussen, { recursive: true, force: true }); }
   });
 });
@@ -203,7 +203,7 @@ test('scan: Dateilimit meldet sich, kein stilles Abschneiden', async () => {
     for (let i = 0; i < 6; i++) schreibe(d, `f${i}.txt`, 'x\n');
     commit(d, 'viele');
     const r = await pruefeScan(d, { maxDateien: 4 });
-    assert.ok(r.befunde.some((b) => b.regel === 'pruefung/unvollstaendig' && b.stufe === 'block'));
+    assert.ok(r.befunde.some((b) => b.regel === 'check/incomplete' && b.stufe === 'block'));
   });
 });
 
@@ -227,8 +227,8 @@ test('CLI: Exit-Codes 0/1/2 und Berichte für diff und scan', async () => {
     const json = path.join(d, '..', `bericht-${path.basename(d)}.json`);
     const r = await lauf(d, 'diff', 'main..f', '--json', json);
     assert.equal(r.code, 1);
-    assert.match(r.stdout, /anhang\/fuellung/);
-    assert.equal(JSON.parse(readFileSync(json, 'utf8')).meta.modus, 'diff');
+    assert.match(r.stdout, /appended\/padding/);
+    assert.equal(JSON.parse(readFileSync(json, 'utf8')).meta.mode, 'diff');
     rmSync(json);
     assert.equal((await lauf(d, 'diff', '--fail-on', 'block')).code, 1, 'Standard: HEAD gegen Merge-Base mit main');
     assert.equal((await lauf(d, 'scan')).code, 1);
@@ -264,6 +264,6 @@ test('diff: liest geänderte Workflows, tasks.json und Agenten-Konfiguration gan
     commit(d, 'pr');
     assert.deepEqual(schluessel(await pruefeDiff(d, 'main..f')), [
       'autostart/agent-config|warn|.mcp.json', 'autostart/vscode-task|block|.vscode/tasks.json',
-      'projekt/workflow-pwn-request|block|.github/workflows/a.yml', 'projekt/workflow-pwn-request|block|.github/workflows/b.yml']);
+      'project/workflow-pwn-request|block|.github/workflows/a.yml', 'project/workflow-pwn-request|block|.github/workflows/b.yml']);
   });
 });

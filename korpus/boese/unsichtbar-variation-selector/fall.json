@@ -4,7 +4,7 @@
   "warum": "Scheinbar leere Zeichenkette mit einem langen Lauf unsichtbarer Zeichen (Glassworm-Form). Immer dasselbe Zeichen, also ohne Inhalt.",
   "erwartet": [
     {
-      "regel": "tarnung/unsichtbar",
+      "regel": "disguise/invisible",
       "stufe": "warn"
     }
   ],

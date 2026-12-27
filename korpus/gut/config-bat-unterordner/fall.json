@@ -8,7 +8,7 @@
       "art": "fehlalarm",
       "regel": "marker/polinrider-bat",
       "stufe": "warn",
-      "grund": "Der Name ist der des Orchestrator-Skripts. Im Unterordner und ohne passenden Inhalt nur noch warn statt block."
+      "grund": "It has the name of the campaign's orchestrator script. In a subfolder and without matching content it is only warn instead of block."
     }
   ],
   "dateien": [

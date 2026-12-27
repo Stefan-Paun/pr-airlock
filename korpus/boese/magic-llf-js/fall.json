@@ -4,7 +4,7 @@
   "warum": "Vorgebliche Schrift mit der Endung .llf, in Wahrheit Text mit JavaScript-Form.",
   "erwartet": [
     {
-      "regel": "tarnung/magic-bytes",
+      "regel": "disguise/magic-bytes",
       "stufe": "block"
     }
   ],

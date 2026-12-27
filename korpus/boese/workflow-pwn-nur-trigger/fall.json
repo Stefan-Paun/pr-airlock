@@ -4,7 +4,7 @@
   "warum": "Ein Workflow, der den PR-Head auscheckt, wird von pull_request auf pull_request_target umgestellt.",
   "erwartet": [
     {
-      "regel": "projekt/workflow-pwn-request",
+      "regel": "project/workflow-pwn-request",
       "stufe": "block"
     }
   ],

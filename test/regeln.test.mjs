@@ -17,7 +17,7 @@ test('Anhang: Code hinter 507 Leerzeichen am Ende der letzten echten Zeile → b
   const d = datei('apps/web/postcss.config.mjs', ['export default config;' + fuellung(507) + "global['x']='8-1';" + pseudoBlob(5200)]);
   const b = pruefeAnhang(d, added(d));
   assert.equal(b.length, 1);
-  assert.equal(b[0].regel, 'anhang/fuellung');
+  assert.equal(b[0].regel, 'appended/padding');
   assert.equal(b[0].stufe, 'block');
   assert.ok(b[0].auszug.length <= 160 && !b[0].auszug.includes('     '));
 });
@@ -27,7 +27,7 @@ test('Anhang: neue Zeile mit 506 führenden Leerzeichen (Variante-3-Form) → bl
   assert.equal(pruefeAnhang(d, added(d)).length, 0);
   const d2 = datei('src/setup.js', [fuellung(506) + "global.i = 'A10-*1_3191';" + pseudoBlob(21000) + 'eval(atob(x))']);
   const b = pruefeAnhang(d2, added(d2));
-  assert.equal(b[0].regel, 'anhang/fuellung');
+  assert.equal(b[0].regel, 'appended/padding');
   assert.equal(b[0].stufe, 'block');
 });
 
@@ -126,12 +126,12 @@ test('Projekt: pwn-request, Workflow aus Fork, gitignore-Versteck, neues Skript 
   const wf = datei('.github/workflows/ci.yml', ['on: pull_request_target', '  - uses: actions/checkout@v4', '    with:', '      ref: ${{ github.event.pull_request.head.sha }}']);
   assert.equal(pruefeProjekt(wf, added(wf))[0].stufe, 'block');
   const wf2 = datei('.github/workflows/ci.yml', ['on: push']);
-  assert.equal(pruefeProjekt(wf2, added(wf2), { ausFork: true })[0].regel, 'projekt/workflow-aus-fork');
+  assert.equal(pruefeProjekt(wf2, added(wf2), { ausFork: true })[0].regel, 'project/workflow-from-fork');
   assert.deepEqual(pruefeProjekt(wf2, added(wf2), { ausFork: false }), []);
   const gi = datei('.gitignore', ['node_modules', 'config.bat']);
-  assert.equal(pruefeProjekt(gi, added(gi))[0].regel, 'projekt/gitignore-versteck');
+  assert.equal(pruefeProjekt(gi, added(gi))[0].regel, 'project/gitignore-hide');
   const sk = datei('run.bat', ['@echo off'], { status: 'added' });
-  assert.equal(pruefeProjekt(sk, added(sk))[0].regel, 'projekt/neues-skript-im-root');
+  assert.equal(pruefeProjekt(sk, added(sk))[0].regel, 'project/new-script-in-root');
   const skTief = datei('scripts/run.sh', ['#!/bin/sh'], { status: 'added' });
   assert.deepEqual(pruefeProjekt(skTief, added(skTief)), []);
 });
@@ -142,11 +142,11 @@ test('pruefeDateien: dedupliziert je Datei und Regel, überspringt gelöschte, m
   const weg = datei('old.config.js', [zeile], { status: 'removed' });
   const binaerOhnePatch = { filename: 'src/big.ts', status: 'modified', additions: 5000, deletions: 0, sha: 'x' };
   const r = await pruefeDateien([d, weg, binaerOhnePatch]);
-  assert.equal(r.befunde.filter((b) => b.regel === 'anhang/fuellung').length, 1);
+  assert.equal(r.befunde.filter((b) => b.regel === 'appended/padding').length, 1);
   assert.ok(!r.befunde.some((b) => b.datei === 'old.config.js'));
-  assert.ok(r.befunde.some((b) => b.regel === 'pruefung/unvollstaendig' && b.datei === 'src/big.ts'), 'Code-Datei ohne Diff und ohne ladbaren Inhalt → warn, nicht nur Hinweis');
+  assert.ok(r.befunde.some((b) => b.regel === 'check/incomplete' && b.datei === 'src/big.ts'), 'Code-Datei ohne Diff und ohne ladbaren Inhalt → warn, nicht nur Hinweis');
   const viele = Array.from({ length: 3000 }, (_, i) => datei(`f${i}.txt`, ['x']));
-  assert.ok((await pruefeDateien(viele)).befunde.some((b) => b.regel === 'pruefung/unvollstaendig' && /3000/.test(b.warum)));
+  assert.ok((await pruefeDateien(viele)).befunde.some((b) => b.regel === 'check/incomplete' && /3000/.test(b.warum)));
 });
 
 test('pruefeDateien: lädt Bytes nur für Binär-Endungen, fängt Ladefehler ab', async () => {
@@ -158,6 +158,6 @@ test('pruefeDateien: lädt Bytes nur für Binär-Endungen, fängt Ladefehler ab'
     datei('c.js', ['const a = 1;']),
   ], { ladeBytes });
   assert.deepEqual(geladen, ['a.woff2', 'b.png']);
-  assert.deepEqual(r.befunde.map((b) => `${b.datei}:${b.regel}`), ['b.png:pruefung/unvollstaendig']);
+  assert.deepEqual(r.befunde.map((b) => `${b.datei}:${b.regel}`), ['b.png:check/incomplete']);
   assert.match(r.befunde[0].warum, /kaputt/);
 });

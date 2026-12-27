@@ -4,7 +4,7 @@
   "warum": "Eine vorhandene Abhängigkeit wechselt in package.json auf eine git-Adresse.",
   "erwartet": [
     {
-      "regel": "lieferkette/direkt-von-git-oder-url",
+      "regel": "supply-chain/direct-from-git-or-url",
       "stufe": "warn"
     }
   ],

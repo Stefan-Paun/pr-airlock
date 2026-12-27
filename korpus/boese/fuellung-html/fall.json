@@ -4,7 +4,7 @@
   "warum": "Angehängter Script-Block hinter Leerraum am Ende einer HTML-Datei.",
   "erwartet": [
     {
-      "regel": "anhang/fuellung",
+      "regel": "appended/padding",
       "stufe": "block"
     }
   ],

@@ -23,7 +23,7 @@ test('Pfad-Helfer und Säuberung', () => {
 test('Befund prüft Stufe, höchste Stufe und Zählung', () => {
   const b = befund({ regel: 'r', stufe: 'warn', datei: 'f', text: 'bad\x1b[2Jtext', warum: 'w' });
   assert.equal(b.auszug, 'badtext');
-  assert.throws(() => befund({ regel: 'r', stufe: 'fatal', datei: 'f', warum: 'w' }), /Unbekannte Stufe/);
+  assert.throws(() => befund({ regel: 'r', stufe: 'fatal', datei: 'f', warum: 'w' }), /Unknown level/);
   const liste = [b, befund({ regel: 'r', stufe: 'info', datei: 'f', warum: 'w' })];
   assert.equal(hoechsteStufe(liste), 'warn');
   assert.equal(hoechsteStufe([]), 'info');

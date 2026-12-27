@@ -1,4 +1,4 @@
-// Regelfamilie lieferkette/*: je Regel Positiv- und Negativfälle, Fehlalarm-Sammlung, Scan, Konfiguration.
+// Regelfamilie supply-chain/*: je Regel Positiv- und Negativfälle, Fehlalarm-Sammlung, Scan, Konfiguration.
 // Alle Paketnamen und Adressen sind erfunden; nichts davon ist ein echtes Paket oder echter Schadcode.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,15 +10,15 @@ import { aenderung, json, npmLock, reg, integ } from './lieferkette-hilfen.mjs';
 import { HARMLOS } from './fixtures/lieferkette/harmlos.mjs';
 import { datei } from './hilfen.mjs';
 
-const lk = (befunde) => befunde.filter((b) => b.regel.startsWith('lieferkette/'));
+const lk = (befunde) => befunde.filter((b) => b.regel.startsWith('supply-chain/'));
 const finde = (r, regel) => r.befunde.find((b) => b.regel === regel);
 const manifest = (deps, extra = {}) => json({ name: 'beispiel-app', version: '1.0.0', scripts: { test: 'node --test' }, dependencies: deps, ...extra });
 const eintrag = (name, version, z, extra = {}) => ({ [`node_modules/${name}`]: { version, resolved: reg(name, version), integrity: integ(z), ...extra } });
 const L0 = { ...eintrag('kern-lib', '1.2.0', 'A'), ...eintrag('hilfs-werk', '3.0.0', 'B') };
 
 test('Regeln sind registriert und per .schleuse.json schaltbar', () => {
-  for (const r of ['lock-ohne-manifest', 'quelle-gewechselt', 'direkt-von-git-oder-url', 'install-skript', 'registry-umgebogen', 'namensnaehe']) assert.ok(REGEL_IDS.includes(`lieferkette/${r}`), r);
-  const k = ladeKonfig(JSON.stringify({ version: 1, regeln: { 'lieferkette/*': 'warnung', 'lieferkette/namensnaehe': 'aus' } }));
+  for (const r of ['lock-without-manifest', 'source-changed', 'direct-from-git-or-url', 'install-script', 'registry-redirected', 'similar-name']) assert.ok(REGEL_IDS.includes(`supply-chain/${r}`), r);
+  const k = ladeKonfig(JSON.stringify({ version: 1, regeln: { 'supply-chain/*': 'warnung', 'supply-chain/similar-name': 'aus' } }));
   assert.ok(k.konfig, JSON.stringify(k.fehler));
 });
 
@@ -46,27 +46,27 @@ test('Fehlalarm-Sammlung auch mit Kopf-Stand aus dem Blob (exakter Basis-Stand)'
 test('lock-ohne-manifest: Hinweis nur ohne passendes Manifest im Projektbaum', async () => {
   const lock = aenderung('package-lock.json', npmLock(L0), npmLock({ ...L0, ...eintrag('kern-lib', '1.2.1', 'C') }));
   const r = await pruefeDateien([lock]);
-  assert.equal(finde(r, 'lieferkette/lock-ohne-manifest')?.stufe, 'info');
+  assert.equal(finde(r, 'supply-chain/lock-without-manifest')?.stufe, 'info');
   const mitManifest = await pruefeDateien([lock, aenderung('packages/a/package.json', manifest({ x: '1' }), manifest({ x: '2' }))]);
-  assert.equal(finde(mitManifest, 'lieferkette/lock-ohne-manifest'), undefined, 'Workspace-Manifest unterhalb des Lockfiles passt');
+  assert.equal(finde(mitManifest, 'supply-chain/lock-without-manifest'), undefined, 'Workspace-Manifest unterhalb des Lockfiles passt');
   const sub = aenderung('tools/package-lock.json', npmLock(L0), npmLock({ ...L0, ...eintrag('kern-lib', '1.2.1', 'C') }));
   const daneben = await pruefeDateien([sub, aenderung('web/package.json', manifest({ x: '1' }), manifest({ x: '2' }))]);
-  assert.equal(finde(daneben, 'lieferkette/lock-ohne-manifest')?.stufe, 'info', 'Manifest in einem anderen Projekt passt nicht');
+  assert.equal(finde(daneben, 'supply-chain/lock-without-manifest')?.stufe, 'info', 'Manifest in einem anderen Projekt passt nicht');
   const nurKopf = await pruefeDateien([aenderung('package-lock.json', npmLock(L0), npmLock(L0, { name: 'umbenannt' }))]);
-  assert.equal(finde(nurKopf, 'lieferkette/lock-ohne-manifest'), undefined, 'nur Projektname geändert, kein Paket');
+  assert.equal(finde(nurKopf, 'supply-chain/lock-without-manifest'), undefined, 'nur Projektname geändert, kein Paket');
 });
 
 test('quelle-gewechselt: Host-Wechsel, git, Datei, Integrität bei gleicher Version → block', async () => {
   const faelle = [
     ['fremde Registry', { 'node_modules/kern-lib': { version: '1.2.0', resolved: 'https://pakete.boese.example/kern-lib/-/kern-lib-1.2.0.tgz', integrity: integ('A') } }, 'pakete.boese.example'],
     ['git', { 'node_modules/kern-lib': { version: '1.2.0', resolved: 'git+ssh://git@code.boese.example/x/kern-lib.git#abc', integrity: integ('A') } }, 'git'],
-    ['Datei', { 'node_modules/kern-lib': { version: '1.2.0', resolved: 'file:../../kern-lib-1.2.0.tgz', integrity: integ('A') } }, 'lokaler Pfad'],
+    ['Datei', { 'node_modules/kern-lib': { version: '1.2.0', resolved: 'file:../../kern-lib-1.2.0.tgz', integrity: integ('A') } }, 'local path'],
     ['http', { 'node_modules/kern-lib': { version: '1.2.0', resolved: 'http://registry.npmjs.org/kern-lib/-/kern-lib-1.2.0.tgz', integrity: integ('A') } }, 'http'],
-    ['Integrität', { 'node_modules/kern-lib': { version: '1.2.0', resolved: reg('kern-lib', '1.2.0'), integrity: integ('Z') } }, 'Integrität geändert'],
+    ['Integrität', { 'node_modules/kern-lib': { version: '1.2.0', resolved: reg('kern-lib', '1.2.0'), integrity: integ('Z') } }, 'integrity changed'],
   ];
   for (const [name, neu, erwartet] of faelle) {
     const r = await pruefeDateien([aenderung('package-lock.json', npmLock(L0), npmLock({ ...L0, ...neu }))]);
-    const b = finde(r, 'lieferkette/quelle-gewechselt');
+    const b = finde(r, 'supply-chain/source-changed');
     assert.equal(b?.stufe, 'block', name);
     assert.ok(b.details.some((d) => d.includes(erwartet)), `${name}: ${b.details}`);
     assert.ok(!b.details.join(' ').includes('/-/'), 'nur Host, nie die ganze Adresse');
@@ -78,7 +78,7 @@ test('quelle-gewechselt: neues Paket aus fremder Quelle → warn; aus der Regist
     aenderung('package.json', manifest({ 'kern-lib': '^1.2.0' }), manifest({ 'kern-lib': '^1.2.0', 'neu-lib': '^1.0.0' })),
     aenderung('package-lock.json', npmLock(L0), npmLock({ ...L0, 'node_modules/neu-lib': { version: '1.0.0', resolved: 'https://spiegel.boese.example/neu-lib-1.0.0.tgz', integrity: integ('N') } })),
   ]);
-  assert.equal(finde(fremd, 'lieferkette/quelle-gewechselt')?.stufe, 'warn');
+  assert.equal(finde(fremd, 'supply-chain/source-changed')?.stufe, 'warn');
   // Firmen-Mirror, der schon vorher im Lockfile steht, ist kein Wechsel
   const mirror = (n, v, z) => ({ [`node_modules/${n}`]: { version: v, resolved: `https://npm.firma.example/${n}/-/${n}-${v}.tgz`, integrity: integ(z) } });
   const M0 = { ...mirror('kern-lib', '1.2.0', 'A'), ...mirror('hilfs-werk', '3.0.0', 'B') };
@@ -92,12 +92,12 @@ test('quelle-gewechselt: neues Paket aus fremder Quelle → warn; aus der Regist
 test('quelle-gewechselt in yarn.lock (Registry-Alias) und pnpm-lock.yaml (Tarball statt Registry)', async () => {
   const y = (url) => `# yarn lockfile v1\n\n\nkern-lib@^1.2.0:\n  version "1.2.0"\n  resolved "${url}"\n  integrity ${integ('A')}\n`;
   const alias = await pruefeDateien([aenderung('yarn.lock', y('https://registry.yarnpkg.com/kern-lib/-/kern-lib-1.2.0.tgz'), y('https://registry.npmjs.org/kern-lib/-/kern-lib-1.2.0.tgz'))]);
-  assert.equal(finde(alias, 'lieferkette/quelle-gewechselt'), undefined, 'yarnpkg.com und npmjs.org sind dieselbe Registry');
+  assert.equal(finde(alias, 'supply-chain/source-changed'), undefined, 'yarnpkg.com und npmjs.org sind dieselbe Registry');
   const boese = await pruefeDateien([aenderung('yarn.lock', y('https://registry.yarnpkg.com/kern-lib/-/kern-lib-1.2.0.tgz'), y('https://pakete.boese.example/kern-lib-1.2.0.tgz'))]);
-  assert.equal(finde(boese, 'lieferkette/quelle-gewechselt')?.stufe, 'block');
+  assert.equal(finde(boese, 'supply-chain/source-changed')?.stufe, 'block');
   const p = (res) => `lockfileVersion: '9.0'\n\npackages:\n\n  kern-lib@1.2.0:\n    resolution: ${res}\n    engines: {node: '>=18'}\n`;
   const pn = await pruefeDateien([aenderung('pnpm-lock.yaml', p(`{integrity: ${integ('A')}}`), p(`{integrity: ${integ('A')}, tarball: https://pakete.boese.example/k.tgz}`))]);
-  assert.equal(finde(pn, 'lieferkette/quelle-gewechselt')?.stufe, 'block');
+  assert.equal(finde(pn, 'supply-chain/source-changed')?.stufe, 'block');
 });
 
 test('direkt-von-git-oder-url: git, Kurzform, Tarball, Pfad außerhalb → warn; Registry, workspace, Pfad im Repo → nichts', async () => {
@@ -109,13 +109,13 @@ test('direkt-von-git-oder-url: git, Kurzform, Tarball, Pfad außerhalb → warn;
   assert.equal(direktArt('file:../../../x', 'packages/app/package.json'), 'pfad');
 
   const r = await pruefeDateien([aenderung('package.json', manifest({ 'kern-lib': '^1.2.0' }), manifest({ 'kern-lib': '^1.2.0', 'werk-git': 'github:nutzer/werk-git' }))]);
-  const b = finde(r, 'lieferkette/direkt-von-git-oder-url');
+  const b = finde(r, 'supply-chain/direct-from-git-or-url');
   assert.equal(b?.stufe, 'warn');
   assert.ok(b.zeile > 0);
-  assert.match(b.details[0], /werk-git \(dependencies\): per git-Adresse/);
+  assert.match(b.details[0], /werk-git \(dependencies\): from a git address/);
   // Bestehende Abhängigkeit wechselt auf eine URL
   const wechsel = await pruefeDateien([aenderung('package.json', manifest({ 'kern-lib': '^1.2.0' }), manifest({ 'kern-lib': 'https://dl.example/kern-lib.tgz' }))]);
-  assert.equal(finde(wechsel, 'lieferkette/direkt-von-git-oder-url')?.stufe, 'warn');
+  assert.equal(finde(wechsel, 'supply-chain/direct-from-git-or-url')?.stufe, 'warn');
   // repository/homepage-Felder sind keine Abhängigkeiten
   const meta = await pruefeDateien([aenderung('package.json', manifest({ 'kern-lib': '^1.2.0' }), manifest({ 'kern-lib': '^1.2.0' }, { repository: 'github:nutzer/projekt', homepage: 'https://projekt.example' }))]);
   assert.equal(lk(meta.befunde).length, 0);
@@ -123,21 +123,21 @@ test('direkt-von-git-oder-url: git, Kurzform, Tarball, Pfad außerhalb → warn;
 
 test('install-skript: neues Paket oder neue Version mit Install-Skript → warn; schon vorhanden → nichts', async () => {
   const neu = await pruefeDateien([aenderung('package-lock.json', npmLock(L0), npmLock({ ...L0, ...eintrag('bau-neu', '1.0.0', 'X', { hasInstallScript: true }) })), aenderung('package.json', manifest({}), manifest({ 'bau-neu': '^1.0.0' }))]);
-  const b = finde(neu, 'lieferkette/install-skript');
+  const b = finde(neu, 'supply-chain/install-script');
   assert.equal(b?.stufe, 'warn');
-  assert.match(b.details[0], /bau-neu@1.0.0: neues Paket mit Install-Skript/);
+  assert.match(b.details[0], /bau-neu@1.0.0: new package with an install script/);
   const dazu = await pruefeDateien([aenderung('package-lock.json', npmLock(L0), npmLock({ ...L0, ...eintrag('hilfs-werk', '3.0.1', 'Y', { hasInstallScript: true }) })), aenderung('package.json', manifest({}), manifest({ x: '1' }))]);
-  assert.match(finde(dazu, 'lieferkette/install-skript')?.details[0] || '', /hilfs-werk@3.0.1: Install-Skript neu/);
+  assert.match(finde(dazu, 'supply-chain/install-script')?.details[0] || '', /hilfs-werk@3.0.1: install script added/);
   const schon = { ...L0, ...eintrag('bau-alt', '1.0.0', 'X', { hasInstallScript: true }) };
   const da = await pruefeDateien([aenderung('package-lock.json', npmLock(schon), npmLock({ ...schon, ...eintrag('bau-alt', '1.1.0', 'W', { hasInstallScript: true }) })), aenderung('package.json', manifest({}), manifest({ x: '1' }))]);
-  assert.equal(finde(da, 'lieferkette/install-skript'), undefined);
+  assert.equal(finde(da, 'supply-chain/install-script'), undefined);
   // pnpm: requiresBuild bei einem neuen Paket
   const p = (extra) => `lockfileVersion: '6.0'\n\npackages:\n\n  /kern-lib@1.2.0:\n    resolution: {integrity: ${integ('A')}}\n    dev: false\n${extra}`;
   const pn = await pruefeDateien([aenderung('pnpm-lock.yaml', p(''), p(`\n  /bau-neu@1.0.0:\n    resolution: {integrity: ${integ('B')}}\n    requiresBuild: true\n    dev: false\n`)), aenderung('package.json', manifest({}), manifest({ x: '1' }))]);
-  assert.equal(finde(pn, 'lieferkette/install-skript')?.stufe, 'warn');
+  assert.equal(finde(pn, 'supply-chain/install-script')?.stufe, 'warn');
   // Ganz neues Lockfile: Install-Skripte sind dann normal und kein Signal
   const frisch = await pruefeDateien([aenderung('package-lock.json', null, npmLock(schon))]);
-  assert.equal(finde(frisch, 'lieferkette/install-skript'), undefined);
+  assert.equal(finde(frisch, 'supply-chain/install-script'), undefined);
 });
 
 test('registry-umgebogen: fremde Registry, Scope, TLS, Prüfsummen → block; Token wird nie ausgegeben', async () => {
@@ -161,7 +161,7 @@ test('registry-umgebogen: fremde Registry, Scope, TLS, Prüfsummen → block; To
   ];
   for (const [pfad, inhalt, stufe] of faelle) {
     const r = await pruefeDateien([datei(pfad, inhalt.trimEnd().split('\n'), { status: 'added' })]);
-    const b = finde(r, 'lieferkette/registry-umgebogen');
+    const b = finde(r, 'supply-chain/registry-redirected');
     assert.equal(b?.stufe, stufe, `${pfad}: ${inhalt}`);
     assert.ok(!JSON.stringify(r).includes(geheim), `Token im Ergebnis: ${pfad}`);
     if (b.details.some((d) => d.includes('boese'))) assert.match(b.details.join(' '), /pakete\.boese\.example/);
@@ -176,33 +176,33 @@ test('registry-umgebogen: fremde Registry, Scope, TLS, Prüfsummen → block; To
 });
 
 test('namensnaehe: ein Zeichen, Dreher, Trenner, Scope → warn; nur gegen vorhandene eigene Pakete', async () => {
-  for (const [neu, alt, art] of [['kern-lib', 'kern-lab', 'ein Zeichen'], ['kren-lib', 'kern-lib', 'vertauschte Zeichen'], ['kern_lib', 'kern-lib', 'Trennzeichen'], ['kernlib', 'kern-lib', 'Trennzeichen'], ['kern-llib', 'kern-lib', 'ein Zeichen mehr oder weniger'], ['@flrma/werk', '@firma/werk', 'anderer Scope'], ['Kern-Lib', 'kern-lib', 'Groß-/Kleinschreibung']]) {
+  for (const [neu, alt, art] of [['kern-lib', 'kern-lab', 'one character'], ['kren-lib', 'kern-lib', 'swapped characters'], ['kern_lib', 'kern-lib', 'separators'], ['kernlib', 'kern-lib', 'separators'], ['kern-llib', 'kern-lib', 'one character more or less'], ['@flrma/werk', '@firma/werk', 'different scope'], ['Kern-Lib', 'kern-lib', 'upper/lower case']]) {
     assert.equal(namensnaehe(neu, alt), art, `${neu} ~ ${alt}`);
   }
   for (const [neu, alt] of [['@types/kern-lib', 'kern-lib'], ['kern-libx', 'kern-lib'], ['akern-lib', 'kern-lib'], ['zern-lib', 'kern-lib'], ['abc', 'abd'], ['@babel/werk', '@firma/werk'], ['@firma/werk', 'werk'], ['kern-lib', 'kern-lib'], ['react-dom', 'react-dnd']]) {
     assert.equal(namensnaehe(neu, alt), null, `${neu} ~ ${alt}`);
   }
   const r = await pruefeDateien([aenderung('package.json', manifest({ 'kern-lib': '^1.2.0', 'hilfs-werk': '^3.0.0' }), manifest({ 'kern-lib': '^1.2.0', 'hilfs-werk': '^3.0.0', 'hilfs_werk': '^3.0.0' }))]);
-  const b = finde(r, 'lieferkette/namensnaehe');
+  const b = finde(r, 'supply-chain/similar-name');
   assert.equal(b?.stufe, 'warn');
-  assert.match(b.warum, /hilfs_werk ähnelt dem vorhandenen hilfs-werk \(Unterschied: Trennzeichen\)/);
+  assert.match(b.warum, /hilfs_werk resembles the existing hilfs-werk \(difference: separators\)/);
   // Zwei neue Pakete, die einander ähneln, aber keins war vorher da: kein Befund
   const beide = await pruefeDateien([aenderung('package.json', manifest({ 'kern-lib': '^1.2.0' }), manifest({ 'kern-lib': '^1.2.0', 'farb-werk': '1', 'farb_werk': '1' }))]);
-  assert.equal(finde(beide, 'lieferkette/namensnaehe'), undefined);
+  assert.equal(finde(beide, 'supply-chain/similar-name'), undefined);
 });
 
 test('Nicht prüfbar: Lockfile ohne Diff oder ohne Paketkopf im Kontext → Hinweis statt Raten', async () => {
   const ohne = { filename: 'yarn.lock', status: 'modified', additions: 5000, deletions: 4000, sha: 'a'.repeat(40) };
   const r = await pruefeDateien([ohne]);
   assert.equal(lk(r.befunde).length, 0);
-  const u = finde(r, 'pruefung/unvollstaendig');
+  const u = finde(r, 'check/incomplete');
   assert.equal(u?.stufe, 'warn', 'fail-closed: nicht prüfbar ist ein Befund');
-  assert.match(u.warum, /Lieferkette nicht prüfbar: kein Diff/);
+  assert.match(u.warum, /Supply chain not checkable: no diff/);
   const kopflos = { filename: 'package-lock.json', status: 'modified', additions: 1, deletions: 1, sha: 'b'.repeat(40),
     patch: '@@ -40,3 +40,3 @@\n       "version": "1.2.0",\n-      "resolved": "https://registry.npmjs.org/kern-lib/-/kern-lib-1.2.0.tgz",\n+      "resolved": "https://pakete.boese.example/kern-lib-1.2.0.tgz",\n       "integrity": "sha512-x"' };
   const k = await pruefeDateien([kopflos]);
-  assert.equal(finde(k, 'lieferkette/quelle-gewechselt'), undefined);
-  assert.match(finde(k, 'pruefung/unvollstaendig')?.warum || '', /Lieferkette nicht prüfbar: 2 geänderte Zeile/);
+  assert.equal(finde(k, 'supply-chain/source-changed'), undefined);
+  assert.match(finde(k, 'check/incomplete')?.warum || '', /Supply chain not checkable: 2 changed line/);
 });
 
 test('Kopf-Stand aus dem Blob: Abschnitt außerhalb des Kontexts wird trotzdem erkannt', async () => {
@@ -211,19 +211,19 @@ test('Kopf-Stand aus dem Blob: Abschnitt außerhalb des Kontexts wird trotzdem e
   const neu = manifest({ ...deps, 'paket-e': 'github:nutzer/paket-e' });
   const d = aenderung('package.json', alt, neu);
   const ohneBlob = await pruefeDateien([d]);
-  assert.equal(finde(ohneBlob, 'lieferkette/direkt-von-git-oder-url'), undefined);
-  assert.equal(finde(ohneBlob, 'pruefung/unvollstaendig')?.stufe, 'warn');
+  assert.equal(finde(ohneBlob, 'supply-chain/direct-from-git-or-url'), undefined);
+  assert.equal(finde(ohneBlob, 'check/incomplete')?.stufe, 'warn');
   let geladen = 0;
   const mitBlob = await pruefeDateien([d], { ladeBytes: async () => { geladen++; return Buffer.from(neu); } });
   assert.equal(geladen, 1);
-  assert.equal(finde(mitBlob, 'lieferkette/direkt-von-git-oder-url')?.stufe, 'warn');
-  assert.equal(finde(mitBlob, 'pruefung/unvollstaendig'), undefined);
+  assert.equal(finde(mitBlob, 'supply-chain/direct-from-git-or-url')?.stufe, 'warn');
+  assert.equal(finde(mitBlob, 'check/incomplete'), undefined);
   // Blob passt nicht zum Patch → Rückfall, kein Absturz
   const falsch = await pruefeDateien([d], { ladeBytes: async () => Buffer.from('{"kaputt": ') });
-  assert.equal(finde(falsch, 'lieferkette/direkt-von-git-oder-url'), undefined);
+  assert.equal(finde(falsch, 'supply-chain/direct-from-git-or-url'), undefined);
   const wirft = await pruefeDateien([d], { ladeBytes: async () => { throw new Error('weg'); } });
   assert.ok(Array.isArray(wirft.befunde));
-  assert.ok(!wirft.befunde.some((b) => b.regel === 'pruefung/unvollstaendig' && /Blob|ladbar/.test(b.warum)), 'Manifest-Blob ist optional');
+  assert.ok(!wirft.befunde.some((b) => b.regel === 'check/incomplete' && /blob|loadable/i.test(b.warum)), 'Manifest-Blob ist optional');
 });
 
 test('Scan: nur registry-umgebogen gilt; node_modules und gelöschte Dateien werden übersprungen', async () => {
@@ -233,7 +233,7 @@ test('Scan: nur registry-umgebogen gilt; node_modules und gelöschte Dateien wer
     datei('package-lock.json', npmLock({ ...L0, ...eintrag('bau', '1.0.0', 'Q', { hasInstallScript: true }) }).split('\n'), { status: 'added' }),
   ];
   const r = await pruefeDateien(dateien, { kontext: { scan: true } });
-  assert.deepEqual(lk(r.befunde).map((b) => b.regel), ['lieferkette/registry-umgebogen']);
+  assert.deepEqual(lk(r.befunde).map((b) => b.regel), ['supply-chain/registry-redirected']);
   const nm = await pruefeDateien([datei('node_modules/x/.npmrc', ['strict-ssl=false'])]);
   assert.equal(lk(nm.befunde).length, 0);
   const weg = await pruefeDateien([{ ...datei('.npmrc', ['strict-ssl=false']), status: 'removed' }]);
@@ -250,7 +250,7 @@ test('Review: Umgehungen über Abschnitte, overrides, scp-git, Anführungszeiche
   ]) {
     const d = aenderung('package.json', manifest({ 'kern-lib': '^1.2.0' }), neu);
     const r = await pruefeDateien([d], { ladeBytes: async () => Buffer.from(d.kopf) });
-    assert.equal(finde(r, 'lieferkette/direkt-von-git-oder-url')?.stufe, 'warn', name);
+    assert.equal(finde(r, 'supply-chain/direct-from-git-or-url')?.stufe, 'warn', name);
   }
   const geheim = ['TOKEN', 'IM', 'PFAD', '42'].join('');
   for (const [pfad, zeile, stufe] of [
@@ -262,7 +262,7 @@ test('Review: Umgehungen über Abschnitte, overrides, scp-git, Anführungszeiche
     ['.yarnrc', '"strict-ssl" "false"', 'block'],
   ]) {
     const r = await pruefeDateien([datei(pfad, [zeile])]);
-    assert.equal(finde(r, 'lieferkette/registry-umgebogen')?.stufe, stufe, zeile);
+    assert.equal(finde(r, 'supply-chain/registry-redirected')?.stufe, stufe, zeile);
     assert.ok(!JSON.stringify(r).includes(geheim), `Pfad-Token im Ergebnis: ${zeile}`);
   }
 });
@@ -272,7 +272,7 @@ test('Review: Yarn-Berry-Upgrade (cacheKey) und Lockfile-v1-Migration sind kein 
   const r = await pruefeDateien([aenderung('yarn.lock', berry('10', 'aaaa1111'), berry('10c0', '10c0/bbbb2222')), aenderung('package.json', manifest({}), manifest({ x: '1' }))]);
   assert.equal(lk(r.befunde).filter((b) => b.stufe !== 'info').length, 0, JSON.stringify(lk(r.befunde)));
   const gleich = await pruefeDateien([aenderung('yarn.lock', berry('10c0', '10c0/aaaa1111'), berry('10c0', '10c0/bbbb2222'))]);
-  assert.equal(finde(gleich, 'lieferkette/quelle-gewechselt')?.stufe, 'block', 'ohne cacheKey-Wechsel bleibt es ein Befund');
+  assert.equal(finde(gleich, 'supply-chain/source-changed')?.stufe, 'block', 'ohne cacheKey-Wechsel bleibt es ein Befund');
   const v1 = json({ name: 'beispiel-app', lockfileVersion: 1, requires: true, dependencies: { 'kern-lib': { version: '1.2.0', resolved: reg('kern-lib', '1.2.0'), integrity: integ('A') } } });
   const v3 = npmLock(eintrag('kern-lib', '1.2.0', 'A', { hasInstallScript: true }));
   const m = await pruefeDateien([aenderung('package-lock.json', v1, v3), aenderung('package.json', manifest({}), manifest({ x: '1' }))]);

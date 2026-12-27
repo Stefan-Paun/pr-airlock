@@ -16,7 +16,7 @@ const boeseZeile = 'export default {};' + fuellung(507) + pseudoBlob(3000) + 'fr
 test('Code-Datei ohne Patch und additions 0 (NUL-Byte → „binär“) wird trotzdem aus dem Blob geprüft', async () => {
   const d = { filename: 'postcss.config.mjs', status: 'modified', additions: 0, deletions: 0, changes: 0, sha: 'a'.repeat(40) };
   const r = await pruefeDateien([d], { ladeBytes: async () => Buffer.from('// \0\n' + boeseZeile + '\n') });
-  assert.ok(r.befunde.some((b) => b.regel === 'anhang/fuellung' && b.stufe === 'block'));
+  assert.ok(r.befunde.some((b) => b.regel === 'appended/padding' && b.stufe === 'block'));
   const rename = { filename: 'b.js', previous_filename: 'a.js', status: 'renamed', additions: 0, deletions: 0, changes: 0, sha: 'a'.repeat(40) };
   let geladen = 0;
   await pruefeDateien([rename], { ladeBytes: async () => { geladen++; return Buffer.from(''); } });
@@ -26,9 +26,9 @@ test('Code-Datei ohne Patch und additions 0 (NUL-Byte → „binär“) wird tro
 test('Code-Datei am Größenlimit → block, weil das Ende ungeprüft bleibt; Binärkopf am Limit ist normal', async () => {
   const gross = { filename: 'eslint.config.mjs', status: 'modified', additions: 0, sha: 'a'.repeat(40) };
   const r = await pruefeDateien([gross], { ladeBytes: async (d, max) => { assert.equal(max, BLOB_CODE); return Buffer.alloc(max, 0x20); } });
-  const u = r.befunde.find((b) => b.regel === 'pruefung/unvollstaendig');
+  const u = r.befunde.find((b) => b.regel === 'check/incomplete');
   assert.equal(u?.stufe, 'block');
-  assert.match(u.warum, /Ende wurde nicht geprüft/);
+  assert.match(u.warum, /the end was not checked/);
   const font = { filename: 'a.woff2', status: 'added', additions: 0, sha: 'b'.repeat(40) };
   const r2 = await pruefeDateien([font], { ladeBytes: async (d, max) => Buffer.concat([Buffer.from('774f4632', 'hex'), Buffer.alloc(max, 1)]).subarray(0, max) });
   assert.deepEqual(r2.befunde, []);
@@ -47,9 +47,9 @@ test('Blob-Deckel: Fonts und Code vor Bildern, ungeprüfter Font ist block', asy
   const reihenfolge = [];
   const r = await pruefeDateien([...bilder, font], { maxBlobs: 3, ladeBytes: async (d) => { reihenfolge.push(d.filename); return Buffer.from(d.filename.endsWith('.png') ? '89504e470d0a1a0a' : '774f4632', 'hex'); } });
   assert.equal(reihenfolge[0], 'zzz/fa-solid-400.woff2', 'Font zuerst');
-  assert.ok(r.befunde.every((b) => b.regel === 'pruefung/unvollstaendig' && b.stufe === 'warn'), 'nur Bilder blieben ungeprüft → warn');
+  assert.ok(r.befunde.every((b) => b.regel === 'check/incomplete' && b.stufe === 'warn'), 'nur Bilder blieben ungeprüft → warn');
   const r2 = await pruefeDateien([font, { ...font, filename: 'b.ttf' }], { maxBlobs: 1, ladeBytes: async () => Buffer.from('774f4632', 'hex') });
-  assert.equal(r2.befunde.find((b) => b.regel === 'pruefung/unvollstaendig')?.stufe, 'block');
+  assert.equal(r2.befunde.find((b) => b.regel === 'check/incomplete')?.stufe, 'block');
   assert.equal(risiko({ filename: 'x.mjs' }), 0);
   assert.equal(risiko({ filename: 'x.woff2' }), 1);
   assert.equal(risiko({ filename: 'x.png' }), 2);
@@ -87,10 +87,10 @@ test('Runde 3: Budget, Tempo bei 5 MB kurzer Zeilen, exakte C2-Hosts, generierte
   const buf = Buffer.from('a;\n'.repeat(750_000));
   const r = await pd([kurz], { budget: 2 * 1024 * 1024, ladeBytes: async (d, m) => buf.subarray(0, m) });
   assert.ok(Date.now() - t < 6000, `750k kurze Zeilen in ${Date.now() - t} ms (vor der Optimierung ~4 s)`);
-  assert.equal(r.befunde.find((b) => b.regel === 'pruefung/unvollstaendig')?.stufe, 'block', 'am Limit → block');
+  assert.equal(r.befunde.find((b) => b.regel === 'check/incomplete')?.stufe, 'block', 'am Limit → block');
   const lock = { filename: 'package-lock.json', status: 'modified', additions: 0, sha: 'a'.repeat(40) };
   const r2 = await pd([lock], { ladeBytes: async (d, m) => Buffer.alloc(m, 0x20) });
-  assert.equal(r2.befunde.find((b) => b.regel === 'pruefung/unvollstaendig')?.stufe, 'warn', 'generierte Datei am Limit → warn');
+  assert.equal(r2.befunde.find((b) => b.regel === 'check/incomplete')?.stufe, 'warn', 'generierte Datei am Limit → warn');
   const drei = Array.from({ length: 3 }, (_, i) => ({ filename: `c${i}.mjs`, status: 'modified', additions: 0, sha: 'a'.repeat(40) }));
   const r3 = await pd(drei, { budget: 1000, ladeBytes: async (d, m) => Buffer.alloc(Math.min(m, 600), 0x20) });
   assert.ok(r3.befunde.some((b) => /Budget/.test(b.warum) && b.stufe === 'block'));

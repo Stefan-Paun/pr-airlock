@@ -4,7 +4,7 @@
   "warum": "Dieselbe Riesenzeile in einer normalen Quelldatei: warn statt block.",
   "erwartet": [
     {
-      "regel": "anhang/riesenzeile",
+      "regel": "appended/huge-line",
       "stufe": "warn"
     }
   ],

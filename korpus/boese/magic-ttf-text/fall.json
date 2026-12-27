@@ -4,7 +4,7 @@
   "warum": "Eine .ttf, die nur Text enthält.",
   "erwartet": [
     {
-      "regel": "tarnung/magic-bytes",
+      "regel": "disguise/magic-bytes",
       "stufe": "block"
     }
   ],

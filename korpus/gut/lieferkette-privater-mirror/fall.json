@@ -6,9 +6,9 @@
   "bekannt": [
     {
       "art": "fehlalarm",
-      "regel": "lieferkette/quelle-gewechselt",
+      "regel": "supply-chain/source-changed",
       "stufe": "warn",
-      "grund": "Die Regel liest nur den Diff. Steht der bisher genutzte Host nicht im Kontext, sieht ein privater Mirror wie eine fremde Quelle aus. Nur warn; Pakete aus der öffentlichen npm-Registry betrifft es nicht."
+      "grund": "The rule only reads the diff. If the host used so far is not in the context, a private mirror looks like a foreign source. Warn only; packages from the public npm registry are not affected."
     }
   ],
   "dateien": [

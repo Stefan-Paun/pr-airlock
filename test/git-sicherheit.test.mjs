@@ -75,7 +75,7 @@ test('der git-Wrapper erlaubt nur lesende Objekt-Befehle (kein status/checkout/a
   const { wurzel, repo, marker } = vergiftetesRepo();
   try {
     for (const befehl of ['status', 'checkout', 'add', 'commit', 'log', 'config', 'clone', 'fetch', 'submodule']) {
-      await assert.rejects(git(repo, [befehl]), /nicht erlaubt/, befehl);
+      await assert.rejects(git(repo, [befehl]), /not allowed/, befehl);
     }
     await git(repo, ['rev-parse', 'HEAD']);
     await git(repo, ['diff', '--no-ext-diff', '--no-textconv', 'main', 'f', '--']);

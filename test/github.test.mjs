@@ -9,7 +9,7 @@ const antwort = (daten, status = 200, headers = {}) => ({ ok: status < 400, stat
 test('parsePrRef versteht owner/repo#n und PR-URLs', () => {
   assert.deepEqual(parsePrRef('shadcn-ui/ui#7716'), { owner: 'shadcn-ui', repo: 'ui', nummer: 7716 });
   assert.deepEqual(parsePrRef('https://github.com/nodejs/undici/pull/6054/'), { owner: 'nodejs', repo: 'undici', nummer: 6054 });
-  assert.throws(() => parsePrRef('nur-text'), /nicht verstanden/);
+  assert.throws(() => parsePrRef('nur-text'), /Not a PR reference/);
 });
 
 test('client: Token nur im Header, Pagination, Blob-Dekodierung, Fehlertext ohne Query, Retry mit kurzen Wartezeiten', async () => {
@@ -40,7 +40,7 @@ test('client: Token nur im Header, Pagination, Blob-Dekodierung, Fehlertext ohne
   assert.equal(await gh.blobBytes('a', 'b', 'nicht-hex'), null);
   const pr = await gh.pr('a', 'b', 9);
   assert.equal(pr.number, 9);
-  await assert.rejects(gh.pr('a', 'b', 404), (e) => /GitHub 404 für \/repos\/a\/b\/pulls\/404/.test(e.message) && !e.message.includes('GEHEIM'));
+  await assert.rejects(gh.pr('a', 'b', 404), (e) => /GitHub 404 for \/repos\/a\/b\/pulls\/404/.test(e.message) && !e.message.includes('GEHEIM'));
   const vorher = aufrufe.length;
   await assert.rejects(gh.pr('a', 'b', 403), /GitHub 403/);
   assert.equal(aufrufe.length - vorher, 1, 'echtes 403 ohne Rate-Limit-Anzeichen wird nicht wiederholt');
@@ -60,7 +60,7 @@ test('pruefePr: erkennt Fork, lädt Blobs nur für Binärdateien, liefert Meta',
   assert.equal(e.meta.stufe, 'block');
   assert.deepEqual(blobs, ['b'.repeat(40)]);
   const regeln = e.befunde.map((b) => b.regel).sort();
-  assert.ok(regeln.includes('anhang/fuellung') && regeln.includes('tarnung/magic-bytes'), regeln.join(','));
+  assert.ok(regeln.includes('appended/padding') && regeln.includes('disguise/magic-bytes'), regeln.join(','));
 });
 
 test('pruefeLokal: Textdateien als Diff, Binärdateien nur Magic-Bytes', async () => {
@@ -70,5 +70,5 @@ test('pruefeLokal: Textdateien als Diff, Binärdateien nur Magic-Bytes', async (
     { pfad: 'bad.woff2', bytes: Buffer.from('var x = require("child_process");' + pseudoBlob(100)) },
   ]);
   const regeln = e.befunde.map((b) => `${b.datei}:${b.regel}`).sort();
-  assert.deepEqual(regeln, ['bad.woff2:tarnung/magic-bytes', 'tailwind.config.js:anhang/fuellung']);
+  assert.deepEqual(regeln, ['bad.woff2:disguise/magic-bytes', 'tailwind.config.js:appended/padding']);
 });

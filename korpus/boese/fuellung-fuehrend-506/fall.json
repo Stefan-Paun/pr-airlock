@@ -4,7 +4,7 @@
   "warum": "Variante-3-Form: neue Zeile beginnt mit 506 Leerzeichen, dahinter ein langer Platzhalter-Block.",
   "erwartet": [
     {
-      "regel": "anhang/fuellung",
+      "regel": "appended/padding",
       "stufe": "block"
     }
   ],

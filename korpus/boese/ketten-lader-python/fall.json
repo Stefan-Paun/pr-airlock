@@ -4,7 +4,7 @@
   "warum": "Form des Python-Loaders in conftest.py: Transaktion lesen, Hex dekodieren, starten. Ohne Adresse, ohne Netzaufruf.",
   "erwartet": [
     {
-      "regel": "tarnung/ketten-lader",
+      "regel": "disguise/chain-loader",
       "stufe": "warn"
     }
   ],

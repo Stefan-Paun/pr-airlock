@@ -4,7 +4,7 @@
   "warum": "Checkout über eine Variable: Man sieht dem Schritt nicht an, dass er den PR holt.",
   "erwartet": [
     {
-      "regel": "projekt/workflow-pwn-request",
+      "regel": "project/workflow-pwn-request",
       "stufe": "warn"
     }
   ],

@@ -6,9 +6,9 @@
   "bekannt": [
     {
       "art": "fehlalarm",
-      "regel": "tarnung/base64-block",
+      "regel": "disguise/base64-block",
       "stufe": "warn",
-      "grund": "Die Regel nimmt nur data:image/ aus. Eine eingebettete Schrift sieht für sie aus wie ein verpackter Payload; nur warn."
+      "grund": "The rule only exempts data:image/. An embedded font looks like a packed payload to it; warn only."
     }
   ],
   "dateien": [

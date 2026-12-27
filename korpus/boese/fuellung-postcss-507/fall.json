@@ -4,7 +4,7 @@
   "warum": "Variante-1-Form: 507 Leerzeichen hinter der letzten echten Zeile, dahinter ein Platzhalter mit Ausführungs-Token.",
   "erwartet": [
     {
-      "regel": "anhang/fuellung",
+      "regel": "appended/padding",
       "stufe": "block"
     }
   ],

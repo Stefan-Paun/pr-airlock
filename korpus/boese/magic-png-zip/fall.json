@@ -4,7 +4,7 @@
   "warum": "Ein „Bild“, das mit dem Kopf eines ZIP-Archivs beginnt: anderes Binärformat, daher warn.",
   "erwartet": [
     {
-      "regel": "tarnung/magic-bytes",
+      "regel": "disguise/magic-bytes",
       "stufe": "warn"
     }
   ],

@@ -26,7 +26,7 @@ function geaendert(filename, alt, neu, extra = {}) {
 }
 const pruefe = async (...dateien) => (await pruefeDateien(dateien, { ladeBytes: async (d, max) => (d._kopf == null ? null : Buffer.from(d._kopf).subarray(0, max)) })).befunde;
 const stufe = async (regel, ...dateien) => (await pruefe(...dateien)).find((b) => b.regel === regel)?.stufe;
-const PWN = 'projekt/workflow-pwn-request';
+const PWN = 'project/workflow-pwn-request';
 const TASK = 'autostart/vscode-task';
 const AGENT = 'autostart/agent-config';
 
@@ -110,7 +110,7 @@ test('tasks.json: Kommentare, Escapes, kaputtes JSON und UTF-16 verstecken nicht
 
 test('Ganzer Stand nicht ladbar oder über dem Deckel: kein stiller Durchgang, und diese Dateien sind zuerst dran', async () => {
   const d = geaendert(TASKS, tasks([task()]), tasks([task(AUTO)]), { _kopf: null });
-  assert.equal(await stufe('pruefung/unvollstaendig', d), 'block');
+  assert.equal(await stufe('check/incomplete', d), 'block');
   const bilder = Array.from({ length: 5 }, (_, i) => ({ filename: `${i}.woff2`, status: 'added', additions: 0, deletions: 0, sha: SHA }));
   const geladen = [];
   await pruefeDateien([...bilder, d], { maxBlobs: 1, ladeBytes: async (x) => { geladen.push(x.filename); return Buffer.from('774f4632', 'hex'); } });
@@ -157,24 +157,24 @@ test('Agenten-Konfiguration: nur Neues zählt, und env-Werte stehen nicht im Ber
   const alt = JSON.stringify({ mcpServers: { a: { command: 'x' } } }, null, 2);
   const neu = JSON.stringify({ mcpServers: { a: { command: 'x' }, b: { command: 'y', args: ['z'], env: { TOKEN: 'geheim' } } } }, null, 2);
   const [b] = (await pruefe(geaendert('.mcp.json', alt, neu))).filter((x) => x.regel === AGENT);
-  assert.deepEqual(b.details, ['MCP-Server b: y z']);
+  assert.deepEqual(b.details, ['MCP server b: y z']);
   assert.doesNotMatch(JSON.stringify(b), /geheim/);
   assert.equal(await stufe(AGENT, geaendert('.mcp.json', neu, neu.replace('geheim', 'anders'))), 'warn', 'geänderte Umgebung zählt');
 });
 
 test('Unsichtbare Zeichen: Grenze bei 16 am Stück', async () => {
-  const n = (z, k) => stufe('tarnung/unsichtbar', datei('a.md', [`x${z.repeat(k)}y`]));
+  const n = (z, k) => stufe('disguise/invisible', datei('a.md', [`x${z.repeat(k)}y`]));
   for (const z of ['\u{e0100}', '\ufe00', '\u{e0041}', '\ue000', '\u200b', '\u3164', '\u{f0000}']) {
     assert.equal(await n(z, 16), 'warn', z.codePointAt(0).toString(16));
     assert.equal(await n(z, 15), undefined, z.codePointAt(0).toString(16));
   }
   assert.equal(await n('\u2800', 80), undefined, 'Braille-Bilder');
   const [b] = await pruefe(datei('a.js', ['`' + '\u{e0100}'.repeat(300) + '`']));
-  assert.match(b.auszug, /300 unsichtbare Zeichen/);
+  assert.match(b.auszug, /300 invisible characters/);
 });
 
 test('Ketten-Lader: erst alle drei Teile zusammen', async () => {
-  const K = 'tarnung/ketten-lader';
+  const K = 'disguise/chain-loader';
   const lesen = "m = 'eth_getTransactionByHash'"; const hex = 'q = bytes.fromhex(x)'; const start = 'import subprocess as s';
   assert.equal(await stufe(K, datei('conftest.py', [lesen, hex, start])), 'warn');
   for (const z of [[lesen, hex], [lesen, start], [hex, start], [lesen, hex, 'const a = /x/.exec(b)']]) assert.equal(await stufe(K, datei('a.py', z)), undefined, z.join(' | '));

@@ -4,7 +4,7 @@
   "warum": "Derselbe Trick mit Zeichen aus der Private Use Area, Inhalt bedeutungslos.",
   "erwartet": [
     {
-      "regel": "tarnung/unsichtbar",
+      "regel": "disguise/invisible",
       "stufe": "warn"
     }
   ],

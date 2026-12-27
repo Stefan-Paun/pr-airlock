@@ -4,7 +4,7 @@
   "warum": "Neues PowerShell-Skript im Projektstamm.",
   "erwartet": [
     {
-      "regel": "projekt/neues-skript-im-root",
+      "regel": "project/new-script-in-root",
       "stufe": "warn"
     }
   ],

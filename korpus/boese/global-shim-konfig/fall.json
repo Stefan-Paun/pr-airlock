@@ -4,7 +4,7 @@
   "warum": "Der CommonJS-Rückweg global[...]=require in einer ESM-Konfig-Datei.",
   "erwartet": [
     {
-      "regel": "anhang/global-tag",
+      "regel": "appended/global-tag",
       "stufe": "block"
     }
   ],

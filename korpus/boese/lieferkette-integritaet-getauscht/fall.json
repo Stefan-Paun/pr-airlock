@@ -4,7 +4,7 @@
   "warum": "Integritätswert in yarn.lock ändert sich, die Version bleibt gleich.",
   "erwartet": [
     {
-      "regel": "lieferkette/quelle-gewechselt",
+      "regel": "supply-chain/source-changed",
       "stufe": "block"
     }
   ],

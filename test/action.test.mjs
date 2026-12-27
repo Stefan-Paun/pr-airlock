@@ -76,7 +76,7 @@ test('Action: ohne pull_request im Event klare Fehlermeldung', async () => {
   try {
     const event = path.join(dir, 'e.json');
     await writeFile(event, JSON.stringify({ push: {} }));
-    await assert.rejects(lauf({ env: { GITHUB_EVENT_PATH: event, GITHUB_REPOSITORY: 'a/b', GITHUB_EVENT_NAME: 'push' } }), /Kein pull_request/);
+    await assert.rejects(lauf({ env: { GITHUB_EVENT_PATH: event, GITHUB_REPOSITORY: 'a/b', GITHUB_EVENT_NAME: 'push' } }), /No pull_request/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
