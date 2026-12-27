@@ -214,3 +214,19 @@ test('autostart/pipe-to-shell: eval "$(curl …)" und source <(curl …)', async
   const { user, system } = process.cpuUsage(von);
   assert.ok((user + system) / 1e6 < 10, `${(user + system) / 1e6} s`);
 });
+
+test('tasks.json als Symlink: warn über die API, in diff und in scan', async () => {
+  const T = 'autostart/vscode-task';
+  const ueberApi = async (zeilen, status = 'added') => (await pruefeDateien([datei('.vscode/tasks.json', zeilen, { status })], { ladeBytes: async () => Buffer.from(zeilen.join('\n')) })).befunde.filter((b) => b.regel === T).map((b) => b.stufe);
+  assert.deepEqual(await ueberApi(['../docs/beispiel.json']), ['warn']);
+  assert.deepEqual(await ueberApi(['../docs/beispiel.json'], 'modified'), ['warn']);
+  for (const harmlos of [['{ "version": "2.0.0", "tasks": [] }'], [''], ['// noch leer'], ['[]']]) assert.deepEqual(await ueberApi(harmlos), [], harmlos[0]);
+  await mitOrdner(async (d) => {
+    g(d, 'init', '-q', '-b', 'main');
+    writeFileSync(path.join(d, 'a.txt'), '1\n'); g(d, 'add', 'a.txt'); g(d, 'commit', '-qm', 'start');
+    g(d, 'checkout', '-q', '-b', 'pr');
+    mkdirSync(path.join(d, '.vscode')); symlinkSync('../a.txt', path.join(d, '.vscode/tasks.json'));
+    g(d, 'add', '.vscode/tasks.json'); g(d, 'commit', '-qm', 'link');
+    for (const args of [['diff', 'main..pr'], ['scan', '.']]) assert.match(cli(d, args).stdout, /WARN +autostart\/vscode-task +\.vscode\/tasks\.json/, args[0]);
+  });
+});
