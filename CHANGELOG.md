@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Fixed
+- An `.npmrc` or `.yarnrc*` without a diff (NUL byte, very large) or renamed into place is now read whole. Before, a redirected registry in it passed without a finding.
+
 ## 1.1.0
 
 ### Upgrading from 1.0.0
