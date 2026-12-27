@@ -23,6 +23,7 @@
 - `config/changed` lists every loosening. Before, the list stopped at 30 entries without saying so, and many new exceptions could hide a raised threshold or a later `failOn`; the exceptions now come last. Other findings with more than 30 details say how many are left out.
 - The console lists every suppressed finding. Before, it stopped at 50.
 - `scripts/feldtest.mjs` also runs when the clone is reached through a symlink (on macOS everything under `/tmp`). Before, it did nothing and ended with exit code 0, so `run --check` looked passed.
+- `diff`, `scan` and `--base` say why git cannot read the folder: git not found, not a folder, not a git repository, no commits yet, or a repository that belongs to another user. Before, all of these were `Revision not found: "HEAD"`.
 
 ## 1.1.0
 
