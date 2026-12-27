@@ -237,3 +237,16 @@ test('CLI: Exit-Codes 0/1/2 und Berichte für diff und scan', async () => {
     assert.equal((await lauf(d, 'diff', '--', '--output=x')).code, 2);
   });
 });
+
+test('diff: ein Symlink namens node_modules hält den tsc-Watcher auf block, obwohl er nicht gelesen wird', async () => {
+  await mitRepo(async (d) => {
+    schreibe(d, 'a.txt', '1\n'); commit(d, 'start');
+    g(d, 'checkout', '-q', '-b', 'f');
+    schreibe(d, '.vscode/tasks.json', JSON.stringify({ version: '2.0.0', tasks: [{ label: 'w', type: 'shell', command: 'npx tsc --watch', runOptions: { runOn: 'folderOpen' } }] }, null, 2) + '\n');
+    commit(d, 'watcher');
+    const stufe = async () => (await pruefeDiff(d, 'main..f')).befunde.find((b) => b.regel === 'autostart/vscode-task')?.stufe;
+    assert.equal(await stufe(), 'warn');
+    symlinkSync('werkzeug', path.join(d, 'node_modules')); commit(d, 'link');
+    assert.equal(await stufe(), 'block');
+  });
+});

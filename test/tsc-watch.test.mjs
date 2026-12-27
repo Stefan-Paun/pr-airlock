@@ -12,13 +12,13 @@ const zeilen = (tasks) => JSON.stringify({ version: '2.0.0', tasks }, null, 2).s
 const stufe = async (z, dazu = []) => (await pruefeDateien([datei(PFAD, z), ...dazu])).befunde.find((b) => b.regel === 'autostart/vscode-task')?.stufe;
 
 test('reine tsc-Watcher mit folderOpen: warn statt block', async () => {
-  for (const c of ['tsc -w', 'npx tsc --watch', 'npx --no-install tsc --noEmit --watch', 'pnpm exec tsc -b -w', 'yarn tsc -p tsconfig.build.json --watch', 'tsc --watch --project packages/a']) {
+  for (const c of ['tsc -w', 'npx tsc --watch', 'npx --no-install tsc --noEmit --watch', 'pnpm exec tsc -b -w', 'yarn exec tsc -p tsconfig.build.json --watch', 'tsc --watch --project packages/a']) {
     assert.equal(await stufe(zeilen([task({ isBackground: true, problemMatcher: '$tsc-watch', group: { kind: 'build', isDefault: true } }, c)])), 'warn', c);
   }
 });
 
 test('alles, was ein anderes Programm starten kann, bleibt block', async () => {
-  for (const c of ['node x.js', 'npx tsc', 'npx tsc --watch && node x.js', 'npx tsc --watch; x', 'npx tsc --watch | x', 'npx tsc --watch $(x)', './tsc --watch', 'npx tsc-x --watch', 'npx -p andere tsc --watch', 'npx tsc --watch\u00a0x', 'npx tsc --watch --plugins x']) {
+  for (const c of ['yarn tsc --watch', 'pnpm tsc --watch', 'node x.js', 'npx tsc', 'npx tsc --watch && node x.js', 'npx tsc --watch; x', 'npx tsc --watch | x', 'npx tsc --watch $(x)', './tsc --watch', 'npx tsc-x --watch', 'npx -p andere tsc --watch', 'npx tsc --watch\u00a0x', 'npx tsc --watch --plugins x']) {
     assert.equal(await stufe(zeilen([task({}, c)])), 'block', c);
   }
   for (const extra of [{ args: ['x'] }, { options: { cwd: 'x' } }, { options: { env: { PATH: 'x' } } }, { windows: { command: 'x' } }, { osx: { command: 'npx tsc --watch' } }, { dependsOn: ['x'] }, { type: 'anders' }]) {
@@ -31,11 +31,17 @@ test('alles, was ein anderes Programm starten kann, bleibt block', async () => {
   assert.equal(await stufe(mitEinschub('"label": ":", "command": "node x.js",')), 'block', 'zwei Felder in einer Zeile');
 });
 
-test('bringt der PR sein eigenes tsc mit, bleibt es block', async () => {
-  for (const p of ['tsc.cmd', 'node_modules/.bin/tsc', 'node_modules/typescript/lib/tsc.js']) {
+test('ändert der PR, welches Programm hinter tsc steht, bleibt es block', async () => {
+  for (const p of ['tsc.cmd', 'npx.cmd', 'node_modules/.bin/tsc', 'node_modules/typescript/lib/tsc.js', 'node_modules', 'package.json', 'packages/a/package.json', 'Package.JSON', 'pac\u212aage.json',
+    'package.yaml', 'package-lock.json', 'yarn.lock', 'pnpm-lock.yaml', '.npmrc', '.yarnrc', '.yarnrc.yml', '.yarn/releases/yarn.cjs', '.pnpmfile.cjs', 'pnpm-workspace.yaml', '.pnp.cjs', '.vscode/settings.json']) {
     assert.equal(await stufe(zeilen([task()]), [datei(p, ['x'])]), 'block', p);
   }
-  assert.equal(await stufe(zeilen([task()]), [datei('src/a.ts', ['x'])]), 'warn');
+  // Nur der Dateiname zählt: Ein Escape im Inhalt oder ein fehlender Diff hilft nicht.
+  assert.equal(await stufe(zeilen([task()]), [datei('package.json', ['  "bin": { "\\u0074sc": "x.js" }'])]), 'block', 'Escape');
+  assert.equal(await stufe(zeilen([task()]), [datei('package.json', [], { patch: undefined })]), 'block', 'ohne Diff');
+  for (const p of ['src/a.ts', 'tsconfig.json', 'src/node.ts', 'docs/package.json.md']) {
+    assert.equal(await stufe(zeilen([task()]), [datei(p, ['x'])]), 'warn', p);
+  }
 });
 
 test('Manifest-Blobs zählen gegen den Blob-Deckel', async () => {

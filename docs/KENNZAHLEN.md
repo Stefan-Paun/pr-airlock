@@ -2,14 +2,14 @@
 
 Erzeugt am 2026-12-27 mit `node bin/schleuse.mjs selbsttest --format md --datum 2026-12-27`. Nicht von Hand ändern: `npm test` prüft, dass diese Datei zum Korpus passt.
 
-**Korpus:** 59 böse Fälle (Nachbildungen der *Form* bekannter Angriffe, Inhalt ist ein wirkungsloser Platzhalter) und 69 gute Fälle (harmlose Änderungen, die sich leicht verwechseln lassen). Alles liegt in [`korpus/`](../korpus/), ein Ordner je Fall mit Begründung.
+**Korpus:** 61 böse Fälle (Nachbildungen der *Form* bekannter Angriffe, Inhalt ist ein wirkungsloser Platzhalter) und 69 gute Fälle (harmlose Änderungen, die sich leicht verwechseln lassen). Alles liegt in [`korpus/`](../korpus/), ein Ordner je Fall mit Begründung.
 
 ## Gesamt
 
 | | Ergebnis |
 |---|---|
-| Erwartete Befunde gefunden (in der erwarteten Stufe) | 99 % (67/68) |
-| Böse Fälle ganz erkannt | 98 % (58/59) |
+| Erwartete Befunde gefunden (in der erwarteten Stufe) | 99 % (69/70) |
+| Böse Fälle ganz erkannt | 98 % (60/61) |
 | Gute Fälle mit Fehlalarm (ab warn) | 7 % (5/69) |
 | Abweichungen | 6 bekannt, 0 offen |
 
@@ -43,7 +43,7 @@ Treffer: böse Fälle, die diese Regel erwarten, und wie viele davon sie in der 
 | `marker/polinrider-propagation` | 100 % (1/1) | 0 % (0/69) |
 | `tarnung/magic-bytes` | 100 % (4/4) | 0 % (0/69) |
 | `tarnung/base64-block` | 100 % (1/1) | 1 % (1/69) |
-| `autostart/vscode-task` | 100 % (4/4) | 3 % (2/69) |
+| `autostart/vscode-task` | 100 % (6/6) | 3 % (2/69) |
 | `autostart/vscode-settings` | 100 % (1/1) | 0 % (0/69) |
 | `autostart/idea` | 100 % (1/1) | 0 % (0/69) |
 | `autostart/npm-lifecycle` | 100 % (2/2) | 1 % (1/69) |
