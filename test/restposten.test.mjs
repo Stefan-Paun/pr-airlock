@@ -171,3 +171,17 @@ test('Schwelle padding wirkt auch unter 40', async () => {
   assert.deepEqual(await stufen(19, 20), []);
   assert.deepEqual(await stufen(25, 120), []);
 });
+
+test('disguise/magic-bytes: GIF, MP3 und WebP, die zugleich Skript sind, auch mit Nullbytes im Kommentar', async () => {
+  const pruefe = async (name, bytes) => (await pruefeDateien([{ filename: name, status: 'added', additions: 0, deletions: 0, sha: 'a'.repeat(40) }], { ladeBytes: async () => bytes })).befunde.map((b) => `${b.regel} ${b.stufe}`);
+  const roh = (s) => Buffer.from(s, 'latin1');
+  const rest = "\0\0\x80\0\0 */=1;console.log('platzhalter')";
+  for (const [name, kopf] of [['a.gif', 'GIF89a/*'], ['a.gif', 'GIF87a//'], ['a.gif', 'GIF89a="'], ['a.mp3', 'ID3/*'], ['a.webp', 'RIFF=/*xWEBP'], ['a.webp', 'RIFF/**xWEBP']]) {
+    assert.deepEqual(await pruefe(name, roh(kopf + rest)), ['disguise/magic-bytes block'], kopf);
+  }
+  // Echte Köpfe: auch Breite 61 (0x3d, „=“) und 47 (0x2f, „/“), ID3 v2.3, WebP mit gerader Größe.
+  const gif = (b) => Buffer.concat([roh('GIF89a'), Buffer.from([b & 255, b >> 8, 10, 0, 0x80, 0, 0]), Buffer.alloc(40)]);
+  for (const b of [1, 47, 61, 815, 2560, 3840, 7680]) assert.deepEqual(await pruefe('a.gif', gif(b)), [], `Breite ${b}`);
+  assert.deepEqual(await pruefe('a.mp3', roh('ID3\x03\0\0\0\0\x0f\x76TIT2' + '\0'.repeat(20))), []);
+  assert.deepEqual(await pruefe('a.webp', roh('RIFF<=\0\0WEBPVP8 ' + '\0'.repeat(20))), []);
+});
