@@ -20,6 +20,8 @@
 - `appended/global-tag` also matches `globalThis`, backticks and `global['r']=require` at the end of a line without a semicolon.
 - `appended/huge-line` and `appended/global-tag` treat `.eslintrc.js` and other `.*rc.js`, `*.conf.js` and `.pnpmfile.cjs` as config files (block instead of warn), and a config file in `build/` is no longer skipped.
 - A code file over 5 MB in `dist/`, `build/`, `out/` or `vendor/`, or named `*.min.js` or `*.bundle.js`, is now a `check/incomplete` block, as the README said. Before, it was only a warning, although its end had not been read. Lockfiles and other generated JSON or YAML stay at warn.
+- `config/changed` lists every loosening. Before, the list stopped at 30 entries without saying so, and many new exceptions could hide a raised threshold or a later `failOn`; the exceptions now come last. Other findings with more than 30 details say how many are left out.
+- The console lists every suppressed finding. Before, it stopped at 50.
 
 ## 1.1.0
 

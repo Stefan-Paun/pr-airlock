@@ -10,8 +10,10 @@ import { pruefeDateien } from '../lib/regeln/index.mjs';
 import { pruefeDiff, pruefeScan, repoWurzel, pfadAb } from '../lib/lokal.mjs';
 import { pruefeLokal } from '../lib/pruefung.mjs';
 import { gitUmgebung } from '../lib/git.mjs';
-import { STUFEN } from '../lib/befund.mjs';
-import { lockerungen } from '../lib/konfig/aenderung.mjs';
+import { STUFEN, befund } from '../lib/befund.mjs';
+import { toConsole } from '../lib/bericht/konsole.mjs';
+import { toMarkdown } from '../lib/bericht/markdown.mjs';
+import { lockerungen, aenderungsBefund } from '../lib/konfig/aenderung.mjs';
 import { ladeKonfig } from '../lib/konfig/schema.mjs';
 import { GESCHUETZT, REGEL_SPANNE } from '../lib/konfig/regelliste.mjs';
 import { ladeKorpus, KORPUS_STANDARD } from '../lib/selbsttest/korpus.mjs';
@@ -516,4 +518,31 @@ test('Code über dem Limit ist auch in dist/, vendor/ und *.min.js block; generi
   for (const p of ['src/app.js', 'dist/app.js', 'dist/index.mjs', 'build/main.cjs', 'out/a.html', 'vendor/x.js', 'vendor/x.php', 'a.min.js', 'a.bundle.js']) assert.equal(await stufe(p), 'block', p);
   // package-lock.json meldet zusätzlich die Lieferkette als nicht vergleichbar, ebenfalls warn.
   for (const p of ['package-lock.json', 'web/pnpm-lock.yaml', 'dist/daten.json', 'vendor/tabelle.yml']) assert.equal(await stufe(p), 'warn', p);
+});
+
+// ---------------------------------------------------------------- Listen im Bericht: nie still gekürzt
+
+test('config/changed nennt jede Lockerung, auch neben 200 neuen Ausnahmen; die Ausnahmen stehen zuletzt', () => {
+  const exceptions = Array.from({ length: 200 }, (_, i) => ({ path: `src/f${i}.js`, reason: 'erfundener Grund' }));
+  const kopfText = JSON.stringify({ version: 1, exceptions, thresholds: { padding: 9999 }, rules: { 'disguise/base64-block': 'off' }, failOn: 'block' });
+  const b = aenderungsBefund({ basisKonfig: ladeKonfig('{"version":1,"failOn":"info"}').konfig, kopfText });
+  assert.equal(b.details.length, 203);
+  assert.match(b.details[0], /^Rule disguise\/base64-block: warn → off/);
+  assert.match(b.details[1], /^Threshold padding: 120 → 9999/);
+  assert.match(b.details[2], /^failOn: info → block/);
+  const konsole = toConsole({ befunde: [b] }, { farben: false });
+  for (const i of [0, 30, 199]) assert.ok(konsole.includes(`src/f${i}.js`), `Ausnahme ${i}`);
+});
+
+test('andere Befunde kürzen ihre Einzelheiten nach 30, sagen es aber', () => {
+  const mit = (n) => befund({ regel: 'x/y', stufe: 'warn', datei: 'a', warum: 'w', details: Array.from({ length: n }, (_, i) => `d${i}`) }).details;
+  assert.equal(mit(30).at(-1), 'd29');
+  assert.deepEqual(mit(35).slice(-2), ['d29', '… and 5 more']);
+});
+
+test('unterdrückte Befunde: die Konsole nennt alle, Markdown nennt 100 und verweist auf sie', () => {
+  const unterdrueckt = Array.from({ length: 120 }, (_, i) => ({ regel: 'x/y', stufe: 'warn', datei: `f${i}`, zeile: null, art: 'ausnahme', muster: 'f*', grund: 'erfunden' }));
+  const konsole = toConsole({ befunde: [], unterdrueckt }, { farben: false });
+  for (const u of unterdrueckt) assert.ok(konsole.includes(`  ${u.datei}  - suppressed`), u.datei);
+  assert.match(toMarkdown({ befunde: [], unterdrueckt }), /… and 20 more; the console output \(job log\) lists all of them/);
 });
