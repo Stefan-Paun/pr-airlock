@@ -104,6 +104,7 @@ test('Fail-closed: Code-Datei ohne Diff wird aus dem Blob geprüft; Blob-Deckel 
   assert.equal(r2.befunde.filter((b) => b.regel === 'check/incomplete').length, 1);
   const r3 = await pruefeDateien([], { kontext: { erwarteteDateien: 5 } });
   assert.match(r3.befunde[0].warum, /reports 5/);
+  assert.equal(r3.befunde[0].stufe, 'block', 'eine gekürzte Dateiliste darf nicht als geprüft durchgehen');
 });
 
 test('Base64-Scan ist linear: 1-MB-Zeile mit vielen 1999er-Läufen unter 300 ms', () => {

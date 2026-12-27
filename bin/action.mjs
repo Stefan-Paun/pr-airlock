@@ -35,9 +35,10 @@ export async function lauf({ env = process.env, fetchImpl = fetch, log = (s) => 
   const stufe = ergebnis.befunde.length ? hoechsteStufe(ergebnis.befunde) : 'none';
   logSicher(toConsole(ergebnis, { farben: false }));
 
-  // GitHub lehnt Kommentare über 65 536 Zeichen ab.
-  const markdown = kappe(toMarkdown(ergebnis), 60_000);
-  if (env.GITHUB_STEP_SUMMARY) await appendFile(env.GITHUB_STEP_SUMMARY, markdown);
+  // Zwei Grenzen von GitHub: Kommentare höchstens 65 536 Zeichen, das Summary eines Schritts höchstens 1 MiB (darüber fällt es ganz weg).
+  const bericht = toMarkdown(ergebnis);
+  const markdown = kappe(bericht, 60_000);
+  if (env.GITHUB_STEP_SUMMARY) await appendFile(env.GITHUB_STEP_SUMMARY, kappeBytes(bericht, 1_000_000));
   if (env.GITHUB_OUTPUT) await appendFile(env.GITHUB_OUTPUT, `level=${stufe}\nfindings=${ergebnis.befunde.length}\n`);
   const sarifPfad = eingabe('sarif');
   if (sarifPfad) await writeFile(sarifPfad, JSON.stringify(toSarif(ergebnis), null, 1));
@@ -65,8 +66,16 @@ export async function lauf({ env = process.env, fetchImpl = fetch, log = (s) => 
   return { ergebnis, stufe, durchgefallen };
 }
 
+const GEKUERZT = '\n\n_… shortened. The job log lists every finding._\n';
+
 export function kappe(text, max) {
-  return text.length <= max ? text : text.slice(0, max) + '\n\n_… shortened. The job log lists every finding._\n';
+  return text.length <= max ? text : text.slice(0, max) + GEKUERZT;
+}
+
+/** Wie `kappe`, aber in UTF-8-Bytes; ein angeschnittenes letztes Zeichen fällt weg. */
+export function kappeBytes(text, max) {
+  const bytes = Buffer.from(text);
+  return bytes.length <= max ? text : bytes.subarray(0, max).toString('utf8').replace(/\ufffd+$/, '') + GEKUERZT;
 }
 
 export function istHauptmodul(argv1 = process.argv[1]) {
