@@ -4,6 +4,7 @@
 
 ### Fixed
 - An `.npmrc` or `.yarnrc*` without a diff (NUL byte, very large) or renamed into place is now read whole. Before, a redirected registry in it passed without a finding.
+- A second `resolved` or `integrity` in the same lockfile entry no longer hides a changed source, and an address added to an npm entry that had none is compared too.
 
 ## 1.1.0
 

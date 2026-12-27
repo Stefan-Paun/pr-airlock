@@ -9,7 +9,7 @@ import path from 'node:path';
 import { pruefeDateien } from '../lib/regeln/index.mjs';
 import { pruefeDiff, pruefeScan } from '../lib/lokal.mjs';
 import { gitUmgebung } from '../lib/git.mjs';
-import { datei } from './hilfen.mjs';
+import { aenderung, npmLock, reg, integ } from './lieferkette-hilfen.mjs';
 
 const finde = (r, regel) => r.befunde.find((b) => b.regel === regel);
 
@@ -75,4 +75,45 @@ test('rc-Datei mit NUL-Byte, übergroß oder umbenannt über echtes git: diff un
     commit('um');
     assert.equal(finde(await pruefeDiff(dir, 'main..um'), REG)?.stufe, 'block', 'diff umbenannt');
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+// ---------------------------------------------------------------- Lockfile: doppelte und nachgetragene Felder
+
+const QUELLE = 'supply-chain/source-changed';
+const BOESE = 'https://pakete.boese.example/kern-lib.tgz';
+const manifestDazu = aenderung('package.json', '{\n  "name": "a"\n}', '{\n  "name": "b"\n}');
+
+test('Lockfile: ein doppeltes resolved/integrity versteckt den Quellenwechsel nicht (es gilt der letzte Wert)', async () => {
+  const alt = npmLock({ 'node_modules/kern-lib': { version: '1.2.0', resolved: reg('kern-lib', '1.2.0'), integrity: integ('A') } });
+  const zeile = (feld, wert) => `      "${feld}": "${wert}"`;
+  const original = zeile('integrity', integ('A'));
+  assert.ok(alt.includes(original));
+  const hinten = alt.replace(original, `${original},\n${zeile('resolved', BOESE)},\n${zeile('integrity', integ('B'))}`);
+  assert.equal(JSON.parse(hinten).packages['node_modules/kern-lib'].resolved, BOESE);
+  const r = await pruefeDateien([aenderung('package-lock.json', alt, hinten), manifestDazu]);
+  const b = finde(r, QUELLE);
+  assert.equal(b?.stufe, 'block');
+  assert.match(b.details.join(' '), /npm registry → pakete\.boese\.example/);
+  assert.match(b.details.join(' '), /resolved, integrity listed twice/);
+  // Steht die fremde Zeile vor der echten, gilt zwar der alte Wert, doppelt bleibt aber doppelt.
+  const vorn = alt.replace(zeile('resolved', reg('kern-lib', '1.2.0')), `${zeile('resolved', BOESE)},\n${zeile('resolved', reg('kern-lib', '1.2.0'))}`);
+  assert.equal(finde(await pruefeDateien([aenderung('package-lock.json', alt, vorn), manifestDazu]), QUELLE)?.stufe, 'block');
+  // War das Feld schon vor dem PR doppelt und ändert sich etwas anderes, ist das nicht Sache dieses PRs.
+  const nurDev = hinten.replace(zeile('integrity', integ('B')), `${zeile('integrity', integ('B'))},\n      "dev": true`);
+  assert.equal(finde(await pruefeDateien([aenderung('package-lock.json', hinten, nurDev), manifestDazu]), QUELLE), undefined);
+});
+
+test('yarn.lock: ein doppeltes resolved wird ebenso gemeldet', async () => {
+  const y = (mehr) => `# yarn lockfile v1\n\n\nkern-lib@^1.2.0:\n  version "1.2.0"\n  resolved "${reg('kern-lib', '1.2.0')}"\n${mehr}  integrity ${integ('A')}\n`;
+  const r = await pruefeDateien([aenderung('yarn.lock', y(''), y(`  resolved "${BOESE}"\n`)), manifestDazu]);
+  assert.equal(finde(r, QUELLE)?.stufe, 'block');
+});
+
+test('package-lock.json: nachgetragenes resolved bei bestehendem Paket → fremd warn, npm-Registry nichts', async () => {
+  const lock = (resolved) => npmLock({ 'node_modules/kern-lib': { version: '1.2.0', ...(resolved && { resolved }), integrity: integ('A') } });
+  const mit = async (resolved) => finde(await pruefeDateien([aenderung('package-lock.json', lock(null), lock(resolved)), manifestDazu]), QUELLE);
+  const b = await mit(BOESE);
+  assert.equal(b?.stufe, 'warn');
+  assert.match(b.warum, /existing package/);
+  assert.equal(await mit(reg('kern-lib', '1.2.0')), undefined);
 });
