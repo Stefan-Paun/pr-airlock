@@ -183,7 +183,7 @@ A project can tune the gate with a `.schleuse.json` in the repository root (exam
 | Field | Meaning |
 |---|---|
 | `version` | schema version, must be `1` |
-| `rules` | rule id or `family/*` → `off` \| `info` \| `warn` \| `block`. An exact id beats its family. The level replaces the rule's own level for every finding of that rule |
+| `rules` | rule id or `family/*` → `off` \| `info` \| `warn` \| `block`. An exact id beats its family. The level replaces the rule's own level for every finding of that rule. A family raises [protected rules](#threat-model) too, but never lowers them |
 | `exceptions` | list of `{ path, rule?, reason }`. `reason` is mandatory (at least 8 characters). `path` supports `*` (within a segment), `**` (across segments, only as a whole segment) and `?`, rooted at the repository root, case-sensitive; a pattern that matches everything (`**`, `*`, `**/*`) is rejected |
 | `thresholds` | the numeric constants the rules use today: `padding`, `leading`, `minCode`, `hugeLine`, `entropy`, `tokenMin`, `base64Min` (higher = fewer findings; each has a sane range) |
 | `failOn` | `info` \| `warn` \| `block`: the run fails at this level or higher |

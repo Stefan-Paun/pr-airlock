@@ -10,6 +10,9 @@ import { fileURLToPath } from 'node:url';
 import { pruefeDateien } from '../lib/regeln/index.mjs';
 import { abschluss } from '../lib/pruefung.mjs';
 import { ladeKonfig } from '../lib/konfig/schema.mjs';
+import { wendeKonfigAn, wirksameKonfig } from '../lib/konfig/anwenden.mjs';
+import { lockerungen } from '../lib/konfig/aenderung.mjs';
+import { befund } from '../lib/befund.mjs';
 import { toConsole } from '../lib/bericht/konsole.mjs';
 import { toMarkdown } from '../lib/bericht/markdown.mjs';
 import { toSarif } from '../lib/bericht/sarif.mjs';
@@ -50,4 +53,15 @@ test('Auszug und Grund enthalten keine Bidi-Zeichen', async () => {
   const r = await pruefeDateien([datei('eslint.config.mjs', [`global['!']='8-270-2'; // \u202eabc\u2066 \u200f\u061c`])]);
   assert.match(r.befunde[0].auszug, /abc/);
   assert.doesNotMatch(JSON.stringify(r.befunde), /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/);
+});
+
+test('Familien-Stufe hebt geschützte Regeln an, senkt sie aber nie; ihr Entfernen zählt als Lockerung', () => {
+  const b = (regel, stufe) => befund({ regel, stufe, datei: 'x.ico', warum: 'w' });
+  const mit = (stufe, liste) => wendeKonfigAn(liste, wirksameKonfig(konfig({ rules: { 'disguise/*': stufe } }))).befunde.map((x) => x.stufe);
+  assert.deepEqual(mit('block', [b('disguise/magic-bytes', 'warn'), b('disguise/base64-block', 'warn')]), ['block', 'block']);
+  for (const stufe of ['warn', 'info', 'off']) assert.deepEqual(mit(stufe, [b('disguise/magic-bytes', 'block'), b('disguise/magic-bytes', 'warn')]), ['block', 'warn'], stufe);
+  const streng = konfig({ rules: { 'disguise/*': 'block' } });
+  assert.ok(lockerungen(streng, null).includes('Rule disguise/magic-bytes: block → warn'));
+  assert.deepEqual(lockerungen(null, streng), []);
+  assert.ok(!lockerungen(null, konfig({ rules: { 'disguise/*': 'off' } })).some((z) => z.includes('magic-bytes')));
 });
