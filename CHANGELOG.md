@@ -16,6 +16,7 @@
 - `autostart/npm-lifecycle` finds install scripts of any length. Before, a command of more than 300 characters was skipped without a finding. JSON escapes and a second script on the same line are read too.
 - `project/workflow-pwn-request` and `autostart/vscode-task` no longer block harmless changes only because the right words are in the added lines: a workflow that checks out the base and passes the PR head to a script as a value, or a task that was already there and is only indented differently. New in turn: `git checkout "$SHA"` and similar in a `pull_request_target` workflow that mentions the PR head is reported.
 - `project/workflow-pwn-request` ignores comments everywhere. Before, `# never on pull_request_target` could block a harmless workflow whose content could not be read whole. New in turn: `git clone` of the PR's repository or branch, and git commands continued with a backslash, are reported.
+- `autostart/npm-lifecycle` and `autostart/pipe-to-shell` recognise more ways to run a download: `| sudo bash`, `| /bin/sh`, `sh -c "$(curl …)"`, `bash <(curl …)`. Before, these were only a warning in `package.json` and nothing in scripts and workflows. An install script whose name and command are on different lines is found too.
 
 ## 1.1.0
 
