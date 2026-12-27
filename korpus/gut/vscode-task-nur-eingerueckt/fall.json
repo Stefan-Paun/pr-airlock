@@ -1,0 +1,14 @@
+{
+  "kennung": "vscode-task-nur-eingerueckt",
+  "art": "gut",
+  "warum": "Der Task startet schon vor dem PR beim Öffnen; der PR ändert nur die Einrückung seiner Zeile.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": ".vscode/tasks.json",
+      "status": "modified",
+      "diff": "1.diff",
+      "kopf": "kopf.txt"
+    }
+  ]
+}

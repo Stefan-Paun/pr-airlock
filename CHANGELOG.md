@@ -14,6 +14,7 @@
 - Files without a diff whose type no rule reads whole (`.go`, `.css`, `Makefile`, `.exe`, …) are always named in a note. Before, a file that git or GitHub treats as binary was skipped without a word. A `package.json` without a diff is always reported as `check/incomplete`.
 - `config/changed` lists every lowered rule. Before, setting `autostart/npm-lifecycle` (or `autostart/*`) to `warn` was reported as "Nothing loosened", although it lowers the block for `curl … | sh` in an install script.
 - `autostart/npm-lifecycle` finds install scripts of any length. Before, a command of more than 300 characters was skipped without a finding. JSON escapes and a second script on the same line are read too.
+- `project/workflow-pwn-request` and `autostart/vscode-task` no longer block harmless changes only because the right words are in the added lines: a workflow that checks out the base and passes the PR head to a script as a value, or a task that was already there and is only indented differently. New in turn: `git checkout "$SHA"` and similar in a `pull_request_target` workflow that mentions the PR head is reported.
 
 ## 1.1.0
 

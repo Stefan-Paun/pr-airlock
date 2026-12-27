@@ -380,3 +380,40 @@ test('autostart/npm-lifecycle: ein langes, maskiertes oder zweites Skript in der
   assert.equal(await stufe('    "\\u0070ostinstall": "node \\u002de 1"'), 'block', 'JSON-Escapes');
   assert.equal(await stufe('    "test": "node -e 1"', '    "lint": "eslint \\"postinstall\\""'), undefined);
 });
+
+// ---------------------------------------------------------------- Ganz gelesene Dateien: Wortprobe überstimmt den Vergleich nicht
+
+const PWN = 'project/workflow-pwn-request';
+const ausKopf = { ladeBytes: async (d, max) => Buffer.from(d.kopf).subarray(0, max) };
+const HEAD_SHA = '${{ github.event.pull_request.head.sha }}';
+const wfMit = (...schritte) => `on:\n  pull_request_target:\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n${schritte.map((s) => s.split('\n').map((z, i) => (i ? '        ' : '      - ') + z).join('\n')).join('\n')}\n`;
+const BASIS = 'uses: actions/checkout@v4';
+const wfStufe = async (text, extra = {}) => finde(await pruefeDateien([aenderung('.github/workflows/a.yml', null, text, extra)], ausKopf), PWN)?.stufe;
+
+test('Workflow: Checkout der Basis und head.sha nur als Wert für einen Bericht ist kein pwn-request', async () => {
+  assert.equal(await wfStufe(wfMit(BASIS, `run: node report.mjs\nenv:\n  HEAD_SHA: ${HEAD_SHA}`)), undefined);
+  assert.equal(await wfStufe(wfMit(BASIS, `run: git fetch origin $GITHUB_BASE_REF && git switch \${{ github.base_ref }}\nenv:\n  HEAD_SHA: ${HEAD_SHA}`)), undefined, 'git holt nur die Basis');
+});
+
+test('Workflow: Was der Leser nur halb versteht, bleibt mit head.sha im Text block', async () => {
+  const env = `env:\n  HEAD_SHA: ${HEAD_SHA}`;
+  for (const [name, text] of [
+    ['ref über env', wfMit(`${BASIS}\nwith:\n  ref: \${{ env.HEAD_SHA }}\n${env}`)],
+    ['git mit Variable', wfMit(BASIS, `run: |\n  git fetch origin "$HEAD_SHA"\n  git checkout "$HEAD_SHA"\n${env}`)],
+    ['git reset mit Ausdruck', wfMit(BASIS, `run: git reset --hard \${{ env.HEAD_SHA }}\n${env}`)],
+    ['YAML-Alias', wfMit(`run: echo a\nenv:\n  X: &kopf ${HEAD_SHA}`, `${BASIS}\nwith:\n  ref: *kopf`)],
+    ['Alias in Klammern', wfMit(`run: echo a\nenv:\n  X: &kopf ${HEAD_SHA}`, `${BASIS}\nwith: { ref: *kopf }`)],
+    ['Escape im Schlüssel', wfMit(`${BASIS}\nwith:\n  "r\\u0065f": ${HEAD_SHA}`)],
+    ['steps als Escape', wfMit(`${BASIS}\nwith:\n  ref: ${HEAD_SHA}`).replace('steps:', '"st\\x65ps":')],
+    ['Schlüssel mit Fragezeichen', wfMit(`${BASIS}\nwith:\n  ? ref\n  : ${HEAD_SHA}`)],
+  ]) assert.equal(await wfStufe(text), 'block', name);
+  assert.equal(await wfStufe(wfMit(BASIS, `run: node a.mjs\n${env}`), { status: 'modified', sha: null }), 'block', 'Inhalt nicht lesbar: Es gilt die Wortprobe');
+});
+
+test('tasks.json: ein vorhandener Autostart-Task, nur anders eingerückt, ist nichts Neues', async () => {
+  const alt = '{\n  "version": "2.0.0",\n  "tasks": [\n    { "label": "a", "type": "shell", "command": "make dev", "runOptions": {"runOn": "folderOpen"} }\n  ]\n}\n';
+  const pruefe = async (neu, extra = {}) => finde(await pruefeDateien([aenderung('.vscode/tasks.json', alt, neu, extra)], ausKopf), 'autostart/vscode-task')?.stufe;
+  assert.equal(await pruefe(alt.replace('    {', '      {')), undefined);
+  assert.equal(await pruefe(alt.replace('make dev', 'make  dev')), 'block', 'das Kommando selbst hat sich geändert');
+  assert.equal(await pruefe(alt.replace('    {', '      {'), { sha: null }), 'block', 'Inhalt nicht lesbar: Es gilt die Wortprobe');
+});

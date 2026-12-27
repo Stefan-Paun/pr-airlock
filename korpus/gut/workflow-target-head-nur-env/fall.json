@@ -1,0 +1,13 @@
+{
+  "kennung": "workflow-target-head-nur-env",
+  "art": "gut",
+  "warum": "Neuer Workflow mit pull_request_target und Checkout der Basis; head.sha geht nur als Wert an ein eigenes Skript.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": ".github/workflows/bericht.yml",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}
