@@ -414,6 +414,56 @@ test('Workflow: Was der Leser nur halb versteht, bleibt mit head.sha im Text blo
   assert.equal(await wfStufe(wfMit(BASIS, `run: node a.mjs\n${env}`), { status: 'modified', sha: null }), 'block', 'Inhalt nicht lesbar: Es gilt die Wortprobe');
 });
 
+test('Workflow: Holt ein Schritt den PR-Code in einer weniger üblichen Schreibweise, bleibt es mit head.sha im Text block', async () => {
+  const env = `env:\n  SHA: ${HEAD_SHA}\n  URL: \${{ github.event.pull_request.head.repo.clone_url }}`;
+  const run = (befehl) => wfMit(BASIS, `run: ${befehl}\n${env}`);
+  const checkout = (wert) => wfMit(`run: echo a\n${env}`, `${BASIS}\nwith:\n  ref: ${wert}`);
+  const jobMitWorkflow = `${wfMit(BASIS)}  b:\n    uses: ./.github/workflows/bauen.yml\n    with:\n      ref: ${HEAD_SHA}\n`;
+  for (const [name, text] of [
+    ['git -C, Variable', run('git -C . fetch origin "$SHA" && git -C . checkout "$SHA" && npm test')],
+    ['git -C, Ausdruck', run(`git -C . fetch origin ${HEAD_SHA}`)],
+    ['git -C mit Ausdruck als Pfad', run('git -C ${{ github.workspace }} fetch origin "$SHA"')],
+    ['git -C, pull/N/head', run('git -C . fetch origin pull/${{ github.event.number }}/head')],
+    ['git -c', run('git -c protocol.version=2 fetch origin "$SHA"')],
+    ['mehrere globale Optionen', run('git --no-pager --git-dir="a b/.git" --work-tree x -c a=b checkout "$SHA"')],
+    ['git worktree add', run('git worktree add pr "$SHA"')],
+    ['git remote add', run('git remote add pr "$URL" && git fetch pr main')],
+    ['git clone mit Variable', run('git clone "$URL" pr && cd pr && npm test')],
+    ['gefalteter Befehl', run('>-\n    git fetch origin\n    "$SHA"')],
+    ['Befehl ohne Blockzeichen über zwei Zeilen', run('git fetch origin\n    "$SHA"')],
+    ['gh -R', run('gh -R a/b pr checkout 1')],
+    ['gh pr --repo', run('gh pr --repo=a/b checkout 1')],
+    ['Tarball über gh api', run('gh api repos/a/b/tarball/$SHA | tar xz')],
+    ['Archiv über curl', run('curl -L https://github.com/a/b/archive/$SHA.tar.gz | tar xz')],
+    ['Archiv über github-script', wfMit(BASIS, `uses: actions/github-script@v7\nwith:\n  script: |\n    await github.rest.repos.downloadTarballArchive({ owner, repo, ref: context.payload.pull_request.head.sha })`)],
+    ['matrix', checkout('${{ matrix.sha }}')],
+    ['vars', checkout('${{ vars.REF }}')],
+    ['fromJSON', checkout('${{ fromJSON(toJSON(github.event.pull_request)).head.sha }}')],
+    ['format', checkout("${{ format('{0}', fromJSON(toJSON(github.event)).pull_request['head'].sha) }}")],
+    ['Basis oder Head', checkout('${{ github.base_ref || matrix.sha }}')],
+    ['lokale Action', wfMit(BASIS, `uses: ./.github/actions/holen\nwith:\n  ref: ${HEAD_SHA}`)],
+    ['wiederverwendeter Workflow', jobMitWorkflow],
+  ]) assert.equal(await wfStufe(text), 'block', name);
+});
+
+test('Workflow: Dieselben Befehle mit Werten der Basis bleiben ohne Befund', async () => {
+  const env = `env:\n  HEAD_SHA: ${HEAD_SHA}`;
+  for (const [name, text] of [
+    ['git -C mit der Basis', wfMit(BASIS, `run: git -C "$GITHUB_WORKSPACE" fetch origin "$GITHUB_BASE_REF"\n${env}`)],
+    ['Token in der Adresse', wfMit(BASIS, `run: git clone https://x-access-token:\${{ secrets.T }}@github.com/a/werkzeug "$RUNNER_TEMP/w"\n${env}`)],
+    ['Checkout der Basis', wfMit(`run: node report.mjs\n${env}`, `${BASIS}\nwith:\n  repository: \${{ github.repository }}\n  ref: \${{ github.event.pull_request.base.sha || github.event.repository.default_branch || 'main' }}`)],
+    ['ref nur als Feld in github-script', wfMit(BASIS, 'uses: actions/github-script@v7\nwith:\n  script: |\n    await github.rest.repos.getContent({ owner, repo, path: "a.json", ref: context.payload.pull_request.head.sha })')],
+    ['env nach einem einzeiligen Befehl', wfMit(BASIS, `run: git fetch origin main\n${env}`)],
+  ]) assert.equal(await wfStufe(text), undefined, name);
+});
+
+test('Workflow: Ein zweiter Git-Befehl neben einem schon vorhandenen im selben Schritt wird gemeldet', async () => {
+  const alt = wfMit(BASIS, `run: |\n  git fetch origin "$A"\nenv:\n  SHA: ${HEAD_SHA}`);
+  const neu = alt.replace('"$A"\n', '"$A"\n          git checkout "$SHA"\n');
+  const stufe = async (kopf) => finde(await pruefeDateien([aenderung('.github/workflows/a.yml', alt, kopf)], { ladeBytes: async (d, max, seite) => Buffer.from(seite === 'basis' ? alt : d.kopf).subarray(0, max) }), PWN)?.stufe;
+  assert.equal(await stufe(neu), 'warn');
+});
+
 test('tasks.json: ein vorhandener Autostart-Task, nur anders eingerückt, ist nichts Neues', async () => {
   const alt = '{\n  "version": "2.0.0",\n  "tasks": [\n    { "label": "a", "type": "shell", "command": "make dev", "runOptions": {"runOn": "folderOpen"} }\n  ]\n}\n';
   const pruefe = async (neu, extra = {}) => finde(await pruefeDateien([aenderung('.vscode/tasks.json', alt, neu, extra)], ausKopf), 'autostart/vscode-task')?.stufe;

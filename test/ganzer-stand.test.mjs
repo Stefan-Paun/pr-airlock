@@ -190,6 +190,7 @@ test('Präparierte Riesendateien bremsen die neuen Leser nicht aus', () => {
     pwnStellen('on: pull_request_target\n' + s); pwnStellen(`on: pull_request_target\njobs:\n  steps:\n    - uses: actions/checkout@v4\n      ref: ${s}`);
   }
   pwnStellen('on: pull_request_target\nsteps:\n' + '  - uses: actions/checkout\n    ref: ${{ env.X }}\n'.repeat(20000));
+  for (const t of ['git -C x${{', 'git -C "', 'git -c a=b ', 'git fetch ${{ a }}@b ', 'archive/', 'gh -R a ', 'git fetch\n          ']) pwnStellen(`on: pull_request_target # head.sha\njobs:\n  steps:\n    - run: ${t.repeat(N)}`);
   const ms = process.cpuUsage(start).user / 1000;
   assert.ok(ms < 15000, `${ms} ms Rechenzeit`);
 });

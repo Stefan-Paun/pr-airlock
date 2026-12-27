@@ -2,14 +2,14 @@
 
 Generated on 2026-12-27 with `node bin/schleuse.mjs selftest --format md --date 2026-12-27`. Do not edit by hand: `npm test` checks that this file matches the corpus.
 
-**Corpus:** 85 bad cases (they reproduce the *shape* of known attacks, the content is an inert placeholder) and 85 good cases (harmless changes that are easy to confuse). Everything is in [`korpus/`](../korpus/), one folder per case with a reason. The case names and reasons there are in German.
+**Corpus:** 87 bad cases (they reproduce the *shape* of known attacks, the content is an inert placeholder) and 85 good cases (harmless changes that are easy to confuse). Everything is in [`korpus/`](../korpus/), one folder per case with a reason. The case names and reasons there are in German.
 
 ## Total
 
 | | Result |
 |---|---|
-| Expected findings reported (at the expected level) | 99% (94/95) |
-| Bad cases fully detected | 99% (84/85) |
+| Expected findings reported (at the expected level) | 99% (96/97) |
+| Bad cases fully detected | 99% (86/87) |
 | Good cases with a false alarm (warn or higher) | 7% (6/85) |
 | Deviations | 7 known, 0 open |
 
@@ -54,7 +54,7 @@ Hits: of the bad cases that expect this rule, how many it reports at the expecte
 | `autostart/agent-config` | 100% (3/3) | 0% (0/85) |
 | `autostart/npm-lifecycle` | 100% (3/3) | 1% (1/85) |
 | `autostart/pipe-to-shell` | 100% (4/4) | 0% (0/85) |
-| `project/workflow-pwn-request` | 100% (6/6) | 0% (0/85) |
+| `project/workflow-pwn-request` | 100% (8/8) | 0% (0/85) |
 | `project/workflow-from-fork` | 100% (1/1) | 0% (0/85) |
 | `project/gitignore-hide` | 100% (2/2) | 0% (0/85) |
 | `project/new-script-in-root` | 100% (2/2) | 0% (0/85) |

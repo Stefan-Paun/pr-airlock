@@ -1,0 +1,18 @@
+{
+  "kennung": "workflow-pwn-lokale-action",
+  "art": "boese",
+  "warum": "Der Checkout holt die Basis, danach bekommt eine lokale Action den PR-Head als ref:.",
+  "erwartet": [
+    {
+      "regel": "project/workflow-pwn-request",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": ".github/workflows/bericht.yml",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}
