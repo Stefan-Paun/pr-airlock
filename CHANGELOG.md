@@ -9,6 +9,7 @@
 - `appended/padding` looks at the first long run of whitespace in a line, not only the longest. Before, a second, longer run at the end of the line hid the code between them.
 - `disguise/magic-bytes` no longer trusts the signature alone: `wOF2`, `wOFF`, `true`, `OTTO` and `GIF89a` are printable, so a script could start with them. `.eot` files are checked too.
 - `diff`, `scan` and `--base` no longer let git fetch missing objects. Before, a repository whose `.git/config` marked it as a partial clone could make git start a program named there. That needs a `.git` folder from someone else (an archive, a shared folder); a normal `git clone` does not copy `.git/config`.
+- A prepared file can no longer abort the whole check (exit code 2, no report). If a rule stops with an error on one file, that file is a `check/incomplete` block and all other findings stay in the report.
 
 ## 1.1.0
 

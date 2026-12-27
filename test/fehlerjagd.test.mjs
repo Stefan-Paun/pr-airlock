@@ -192,3 +192,51 @@ test('disguise/magic-bytes: .eot wird geprüft (Kennung an Byte 34)', async () =
   assert.equal(await pruefe(eot), undefined);
   assert.equal((await pruefe(Buffer.from("console.log('platzhalter');\n".repeat(5))))?.stufe, 'block');
 });
+
+// ---------------------------------------------------------------- Absturz durch eine präparierte Datei
+
+const FALLE = { toString: null }; // aus JSON gelesen: lässt sich nicht in Text umwandeln
+const ganzNeu = (pfad, inhalt) => datei(pfad, (typeof inhalt === 'string' ? inhalt : JSON.stringify(inhalt)).split('\n'), { status: 'added' });
+
+test('Agenten-Konfiguration mit Nicht-Text an jeder Stelle: Befund statt Absturz', async () => {
+  const faelle = [
+    ['.mcp.json', { mcpServers: { a: { command: FALLE } } }],
+    ['.mcp.json', { mcpServers: { a: { command: 'x', args: [FALLE, [FALLE]] } } }],
+    ['.mcp.json', { mcpServers: { a: { headersHelper: FALLE } } }],
+    ['.claude/settings.json', { hooks: { Stop: [{ hooks: [{ command: FALLE }] }] } }],
+    ['.claude/settings.json', { statusLine: { command: FALLE } }],
+    ['.claude/settings.json', { enabledMcpjsonServers: [FALLE] }],
+    ['.cursor/hooks.json', { hooks: { stop: [{ command: FALLE }] } }],
+    ['.cursor/environment.json', { install: FALLE }],
+    ['.cursor/environment.json', { terminals: [{ name: FALLE, command: FALLE }] }],
+  ];
+  for (const [pfad, inhalt] of faelle) {
+    const r = await pruefeDateien([ganzNeu(pfad, inhalt), datei('postcss.config.js', ["global['!']='8-270-2'"])]);
+    const b = finde(r, 'autostart/agent-config');
+    assert.equal(b?.stufe, 'warn', JSON.stringify(inhalt));
+    assert.match(b.details.join(' '), /toString/, 'der Bericht zeigt, was dort steht');
+    assert.equal(finde(r, 'appended/global-tag')?.stufe, 'block', 'der Befund der anderen Datei bleibt');
+    assert.equal(finde(r, 'check/incomplete'), undefined);
+  }
+});
+
+test('200.000 Trefferzeilen in einer Datei sprengen den Stack nicht', async () => {
+  const r = await pruefeDateien([datei('a.js', Array(200000).fill("global.i='1'"))]);
+  assert.equal(finde(r, 'appended/global-tag')?.stufe, 'warn');
+});
+
+test('Wirft eine Regel bei einer Datei doch einen Fehler: check/incomplete als block, alle anderen Befunde bleiben', async () => {
+  const kaputt = { length: 3, get 0() { throw new Error('unerwartet'); } }; // steht für einen Fehler, den heute niemand kennt
+  const r = await pruefeDateien([ohneDiff('b.js'), datei('postcss.config.js', ["global['!']='8-270-2'"])], { ladeBytes: async () => kaputt });
+  assert.equal(finde(r, 'appended/global-tag')?.stufe, 'block');
+  const b = finde(r, 'check/incomplete');
+  assert.equal(b?.stufe, 'block');
+  assert.equal(b.datei, 'b.js');
+  assert.match(b.warum, /unerwartet/);
+  // Auch der dateiübergreifende Teil (Lieferkette) darf den Bericht nicht mitreißen.
+  let scharf = false; // erst wenn die Einzelprüfung beim letzten Eintrag (dem Bild) ist
+  const lock = Object.defineProperty(datei('package-lock.json', ['x']), 'status', { get() { if (scharf) throw new Error('unerwartet'); return 'modified'; } });
+  const l = await pruefeDateien([lock, datei('postcss.config.js', ["global['!']='8-270-2'"]), ohneDiff('z.png')], { ladeBytes: async () => { scharf = true; return Buffer.from('89504e470d0a1a0a', 'hex'); } });
+  assert.equal(finde(l, 'appended/global-tag')?.stufe, 'block');
+  assert.deepEqual(l.befunde.filter((x) => x.regel === 'check/incomplete').map((x) => [x.datei, x.stufe]), [['(supply chain)', 'block']]);
+});
