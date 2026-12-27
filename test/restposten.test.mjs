@@ -162,3 +162,12 @@ test('.npmrc und .yarnrc: präparierte lange Zeilen kosten lineare Zeit, Zugangs
   const tls = await pruefeDateien([datei('.npmrc', ['strict-ssl = false']), datei('.yarnrc', ['"strict-ssl" false'])]);
   assert.deepEqual(tls.befunde.map((b) => b.stufe), ['block', 'block']);
 });
+
+test('Schwelle padding wirkt auch unter 40', async () => {
+  const zeile = (n) => 'export default {};' + fuellung(n) + pseudoBlob(300) + 'eval(';
+  const stufen = async (n, padding) => (await pruefeDateien([datei('postcss.config.mjs', [zeile(n)])], { kontext: { schwellen: { padding } } })).befunde.filter((b) => b.regel === 'appended/padding').map((b) => b.stufe);
+  assert.deepEqual(await stufen(25, 20), ['block']);
+  assert.deepEqual(await stufen(39, 39), ['block']);
+  assert.deepEqual(await stufen(19, 20), []);
+  assert.deepEqual(await stufen(25, 120), []);
+});
