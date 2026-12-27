@@ -10,12 +10,20 @@ import { toSarif } from '../lib/bericht/sarif.mjs';
 import { toConsole } from '../lib/bericht/konsole.mjs';
 import { STUFEN, hoechsteStufe } from '../lib/befund.mjs';
 
+/**
+ * Fremdtext darf im Job-Log keinen Befehl an den Runner bilden. Er kennt zwei Formen: `::befehl::` am Zeilenanfang (auch nach
+ * Weißraum) und die alte `##[befehl]` an jeder Stelle der Zeile. Ein Nullbreiten-Zeichen trennt beide
+ * (auch falls .NET es beim Suchen überliest: Dann beginnt der Befehlsname mit `[` oder `:`, und so heißt keiner).
+ * CR zuerst weg, sonst entsteht aus `#\r#[` danach doch noch ein Befehl.
+ */
+export function fuersLog(s) {
+  return String(s).replace(/\r/g, '').replace(/^([^\S\n]|\u0085)*(?=::)/gm, '$&\u200b').replace(/##(?=\[)/g, '##\u200b');
+}
+
 export async function lauf({ env = process.env, fetchImpl = fetch, log = (s) => console.log(s), standWarteSek } = {}) {
   // Der Runner setzt INPUT_<NAME> in Großbuchstaben und lässt Bindestriche stehen (INPUT_FAIL-ON); @actions/core ersetzt nur Leerzeichen.
   const eingabe = (name, std = '') => String(env[`INPUT_${name.toUpperCase()}`] ?? env[`INPUT_${name.toUpperCase().replace(/-/g, '_')}`] ?? std).trim();
-  // Fremdtext darf im Job-Log keine Workflow-Commands bilden: ein `::` am Zeilenanfang wird entschärft.
-  const sicher = (s) => String(s).replace(/^::/gm, '\u200b::').replace(/\r/g, '');
-  const logSicher = (s) => log(sicher(s));
+  const logSicher = (s) => log(fuersLog(s));
   const eventPfad = env.GITHUB_EVENT_PATH;
   if (!eventPfad) throw new Error('GITHUB_EVENT_PATH is missing. Is this running outside GitHub Actions?');
   const event = JSON.parse(await readFile(eventPfad, 'utf8'));
@@ -56,7 +64,7 @@ export async function lauf({ env = process.env, fetchImpl = fetch, log = (s) => 
         await gh.kommentarAendern(owner, repo, meins.id, markdown); // frühere Befunde sind weg → Kommentar auf „sauber“ setzen
       }
     } catch (e) {
-      log(`::warning::Schleuse: could not post the comment (${sicher(e.message)}). The result still counts.`);
+      log(`::warning::Schleuse: could not post the comment (${fuersLog(e.message)}). The result still counts.`);
     }
   }
 
@@ -83,5 +91,5 @@ export function istHauptmodul(argv1 = process.argv[1]) {
 }
 
 if (istHauptmodul()) {
-  lauf().then(({ durchgefallen }) => { process.exitCode = durchgefallen ? 1 : 0; }).catch((e) => { console.log(`::error::schleuse: ${String(e.message).replace(/\r?\n/g, ' ')}`); process.exitCode = 2; });
+  lauf().then(({ durchgefallen }) => { process.exitCode = durchgefallen ? 1 : 0; }).catch((e) => { console.log(`::error::schleuse: ${fuersLog(String(e.message).replace(/[\r\n]+/g, ' '))}`); process.exitCode = 2; });
 }
