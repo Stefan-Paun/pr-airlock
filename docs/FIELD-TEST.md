@@ -6,7 +6,7 @@ PR list from 2026-12-27: the 100 most recently opened merged pull requests into 
 
 ## Through the GitHub API
 
-What the action and `schleuse pr` report. Checked on 2026-12-27, all 500 PRs.
+What the action and `schleuse pr` report. Checked on 2026-12-28, all 500 PRs.
 
 | Project | PRs | by bots | from forks | files | block | warn | info only | no finding |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|

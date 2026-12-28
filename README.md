@@ -133,7 +133,7 @@ It is read from the base branch, never from the PR under review, so a PR cannot 
 
 ## Field test (2026-12-27)
 
-How often does Schleuse complain about ordinary pull requests? The 100 most recently opened merged PRs each of vercel/next.js, tailwindlabs/tailwindcss, shadcn-ui/ui, nestjs/nest and prisma/prisma, checked through the GitHub API, the way the action does it. Each PR counts once, under its highest level. Measured with the rules of version 1.1.0; the checks added since then can find more, and the test has not been repeated with them.
+How often does Schleuse complain about ordinary pull requests? The 100 most recently opened merged PRs each of vercel/next.js, tailwindlabs/tailwindcss, shadcn-ui/ui, nestjs/nest and prisma/prisma, checked through the GitHub API, the way the action does it. Each PR counts once, under its highest level. First measured with the rules of version 1.1.0 and repeated on 28 December 2026 with the stricter rules of that day: the same findings for all 500 PRs.
 
 | PRs | files | block | warn | info only | no finding |
 |---:|---:|---:|---:|---:|---:|
@@ -145,7 +145,7 @@ How often does Schleuse complain about ordinary pull requests? The 100 most rece
 
 The findings were classified by an AI assistant (Claude) that read the diffs, not by a person. Every finding with its reason, the numbers per project and the command to repeat the test are in [docs/FIELD-TEST.md](docs/FIELD-TEST.md).
 
-Limits: five JavaScript and TypeScript projects. Among the 9,074 changed files `disguise/magic-bytes` had only one to check, a `.woff2` (counted separately, not part of the stored results), so this says next to nothing about its false alarms. The three known attacks (prisma/prisma-examples#8391, neutralinojs/neutralinojs#1602, omar-dulaimi/prisma-zod-generator#363) were checked again on 2026-12-27; the padding thresholds were measured on such PRs, and new variants are untested.
+Limits: five JavaScript and TypeScript projects. Among the 9,074 changed files `disguise/magic-bytes` had only one to check, a `.woff2` (counted separately, not part of the stored results), so this says next to nothing about its false alarms. The three known attacks (prisma/prisma-examples#8391, neutralinojs/neutralinojs#1602, omar-dulaimi/prisma-zod-generator#363) were checked again on 2026-12-28; the padding thresholds were measured on such PRs, and new variants are untested.
 
 ## What it does not do
 

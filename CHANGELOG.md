@@ -13,6 +13,7 @@
 - `SECURITY.md` says how to report a way around the gate privately, `CONTRIBUTING.md` how to change a rule, with a list of the German words in the code.
 - The README is about a third as long. Rules, workflow, command line and configuration have their own pages in `docs/`, and a drawing shows what a poisoned pull request looks like. A test follows every link and checks that every rule is described.
 - The README and the field test page say that an AI assistant classified the findings, not a person.
+- The field test was repeated with the current rules, through git and through the GitHub API: the same findings for all 500 pull requests.
 
 ### Fixed
 - An `.npmrc` or `.yarnrc*` without a diff (NUL byte, very large) or renamed into place is now read whole. Before, a redirected registry in it passed without a finding.
