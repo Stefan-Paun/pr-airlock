@@ -37,6 +37,7 @@ Schleuse · prisma/prisma-examples#8391 · commit 57475fa · 15 files checked
   65 block · 1 warn · 0 info
   BLOCK appended/padding  accelerate/accelerate-hacker-news/postcss.config.mjs:12
         Code hidden behind 507 whitespace characters inside a line (fromCharCode, .split(, .join(). This is how PolinRider appends its loader to config files.
+  Result: NOT passed. 65 findings at block in 13 files. Read them before anyone merges, checks out or runs this.
 ```
 
 A clean run ends with exit code 0 and says:
