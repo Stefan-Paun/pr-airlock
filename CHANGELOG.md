@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- `appended/padding` also finds padding that is interrupted by a few other characters, made of empty lines, or repeated in front of many short pieces of code, and it now looks at every text file with a diff, not only at files with a known code extension (`Makefile`, git hooks, `.rs`, `.go` and so on; prose and data such as `.md` and `.csv` get a warning at most). Before, these forms passed without a finding.
+
 ### Documentation
 - The README is about a third as long. Rules, workflow, command line and configuration have their own pages in `docs/`, and a drawing shows what a poisoned pull request looks like. A test follows every link and checks that every rule is described.
 - The README and the field test page say that an AI assistant classified the findings, not a person.

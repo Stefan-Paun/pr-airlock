@@ -14,10 +14,16 @@ Contents: [appended code](#appended-code-appended) · [known markers](#known-mar
 
 **Block; warn when there is no execution token and only the entropy is high.** Code that whitespace pushes out of view:
 
-- an added line with 120 or more whitespace characters *inside* it (spaces, tabs, NBSP, em-space, ideographic space, BOM), followed by 200 or more characters of code, or
-- an added line that starts with 200 or more whitespace characters, followed by as much code.
+- an added line with 120 or more whitespace characters *inside* it (spaces, tabs, NBSP, em-space, ideographic space, BOM), followed by 200 or more characters of code. Other characters in between, such as a short comment, do not end the gap as long as whitespace clearly outweighs them;
+- an added line with 200 or more whitespace characters in front, followed by as much code. Empty lines directly before it count too;
+- several lines that each hide a shorter piece of code this way, if the pieces add up to 200 characters and contain an execution token.
 
-It applies to every code-like file, `dist/` and `.min.js` included. Measured on real PolinRider PRs: 507 or 2,000 spaces, then 5,000 to 22,000 characters on one line.
+Measured on real PolinRider PRs: 507 or 2,000 spaces, then 5,000 to 22,000 characters on one line.
+
+It applies to every text file with a diff, also without a known extension (`Makefile`, `.husky/pre-commit`). Two kinds of files are judged more mildly:
+
+- **Prose and data** (`.md`, `.mdx`, `.txt`, `.csv`, `.svg` and similar): a warning at most, and only with an execution token, because padded table columns are normal there. A long table cell with code in it, behind a very wide column, can cause a false warning.
+- **Generated files** (`dist/`, `vendor/`, `*.min.js` and similar): only one unbroken run of whitespace inside a line counts, because boxes and banners in a bundle look like an interrupted gap.
 
 ### `appended/huge-line`
 

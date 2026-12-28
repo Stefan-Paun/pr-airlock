@@ -1,0 +1,18 @@
+{
+  "kennung": "fuellung-git-hook",
+  "art": "boese",
+  "warum": "Füllung in einem Git-Hook ohne Dateiendung.",
+  "erwartet": [
+    {
+      "regel": "appended/padding",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": ".husky/pre-commit",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

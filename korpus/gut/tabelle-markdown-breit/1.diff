@@ -1,0 +1,5 @@
+@@ -0,0 +1,4 @@
++| Name | Beschreibung |
++| --- | --- |
++| `split`                                                                                                                                                      | Zerlegt den Text an einem Trennzeichen, wie `text.split(sep)`.                                                                                                                                 |
++| `join`                                                                                                                                                      | Fügt die Teile wieder zusammen, wie `teile.join(sep)`.                                                                                                                                         |

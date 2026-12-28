@@ -1,0 +1,13 @@
+{
+  "kennung": "tabelle-markdown-breit",
+  "art": "gut",
+  "warum": "Von Prettier aufgefüllte Tabelle mit sehr breiter Spalte; in den Zellen stehen Funktionsnamen.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": "docs/api.mdx",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}
