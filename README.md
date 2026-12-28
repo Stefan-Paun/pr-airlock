@@ -151,6 +151,7 @@ Limits: five JavaScript and TypeScript projects. Among the 9,074 changed files `
 
 - It does not run, install or really understand the PR's code. A payload split across many short lines without padding would need a different detector.
 - It does not read every file type. Code files are read even when GitHub leaves out their diff; other types without a diff (`.go`, `.css`, `Makefile`, `.exe`, …) only get a note in the report, which does not change the exit code. [Details](docs/RULES.md#checkincomplete).
+- It does not know every file that starts something by itself: dev containers, VS Code workspace files, direnv and git hooks have [no rule of their own yet](docs/RULES.md#autostart-autostart).
 - It is not a replacement for scanning your own machine or organisation after an infection; see [wormward](https://github.com/0fatihyildiz/wormward) and the [OpenSourceMalware dossier](https://github.com/OpenSourceMalware/PolinRider) for that.
 
 ## Background

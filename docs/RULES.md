@@ -79,6 +79,8 @@ Only the first 256 KB of a binary file are read. At most 300 files and 50 MB are
 
 ## Autostart (`autostart/*`)
 
+No rule of their own yet: commands in `.devcontainer/devcontainer.json`, tasks in a `*.code-workspace` file, `.envrc` (direnv), git hook folders such as `.husky/` and `.githooks/`, and `script-shell` or `node-options` in an `.npmrc`. Padding, known markers and downloads into a shell are reported there like in every other file. Read changes to them yourself.
+
 ### `autostart/vscode-task`
 
 **Block, or warn for a plain TypeScript watcher.** `.vscode/tasks.json` with `runOn: folderOpen` and a command. A changed file is read whole and compared with its state before the PR: adding only `runOn` to an existing task blocks, and so does changing only the command of a task that already runs on open. An unrelated new task does not.
