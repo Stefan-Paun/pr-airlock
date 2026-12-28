@@ -1,0 +1,18 @@
+{
+  "kennung": "workflow-pwn-git-variable",
+  "art": "boese",
+  "warum": "Der Checkout holt die Basis, erst ein git-Befehl mit einer Variablen wechselt auf den PR-Head.",
+  "erwartet": [
+    {
+      "regel": "project/workflow-pwn-request",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": ".github/workflows/bericht.yml",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

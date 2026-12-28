@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 336" width="880" height="336" role="img" aria-labelledby="titel text">
+  <title id="titel">What a poisoned pull request shows, and what it hides</title>
+  <desc id="text">Drawing, not a screenshot. In the diff of accelerate/accelerate-hacker-news/postcss.config.mjs the line "export default config;" is removed and added again; both look the same. 507 spaces further to the right the new line goes on with 4,784 characters of obfuscated code. Schleuse reports BLOCK appended/padding at line 12. File, line and numbers are those of prisma/prisma-examples#8391.</desc>
+  <style>
+    .wort { font: 600 15px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #f8f8f2; }
+    .klein { font: 13px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #c3c7da; }
+    .code { font: 14px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; fill: #f8f8f2; }
+    .schmal { font-size: 13px; }
+    .grau { fill: #a4accb; } .rot { fill: #ff6e6e; } .gruen { fill: #50fa7b; } .gelb { fill: #f1fa8c; } .cyan { fill: #8be9fd; }
+    .fett { font-weight: 700; }
+    .kasten { fill: #1e1f29; stroke: #44475a; }
+  </style>
+  <rect width="880" height="336" rx="10" fill="#282a36"/>
+
+  <text x="24" y="36" class="wort">What you see in the diff</text>
+  <rect x="24" y="50" width="356" height="116" rx="6" class="kasten"/>
+  <text x="40" y="76" class="code schmal grau">…/postcss.config.mjs</text>
+  <text x="40" y="104" class="code rot" xml:space="preserve">- export default config;</text>
+  <text x="40" y="128" class="code gruen" xml:space="preserve">+ export default config;</text>
+  <text x="40" y="153" class="klein">Both lines look the same.</text>
+
+  <text x="450" y="112" class="code schmal gelb" text-anchor="middle">507 spaces</text>
+  <path d="M388 123 H504" stroke="#f1fa8c" stroke-width="1.5" stroke-dasharray="4 5" fill="none"/>
+  <path d="M504 118 l9 5 l-9 5 z" fill="#f1fa8c"/>
+
+  <text x="520" y="36" class="wort">What the new line also contains</text>
+  <rect x="520" y="50" width="336" height="116" rx="6" class="kasten" style="stroke:#ff5555"/>
+  <g fill="#6272a4">
+    <rect x="536" y="66" width="118" height="9" rx="2"/><rect x="660" y="66" width="64" height="9" rx="2"/><rect x="730" y="66" width="110" height="9" rx="2"/>
+    <rect x="536" y="83" width="72" height="9" rx="2"/><rect x="614" y="83" width="150" height="9" rx="2"/><rect x="770" y="83" width="70" height="9" rx="2"/>
+    <rect x="536" y="100" width="136" height="9" rx="2"/><rect x="678" y="100" width="48" height="9" rx="2"/><rect x="732" y="100" width="108" height="9" rx="2"/>
+  </g>
+  <text x="536" y="136" class="code rot">4,784 characters</text>
+  <text x="536" y="155" class="klein">of obfuscated code that the build tool will run</text>
+
+  <text x="24" y="204" class="wort">What Schleuse says</text>
+  <rect x="24" y="218" width="832" height="98" rx="6" class="kasten"/>
+  <text x="40" y="245" class="code schmal grau">$ node bin/schleuse.mjs pr prisma/prisma-examples#8391</text>
+  <text x="40" y="273" class="code schmal" xml:space="preserve"><tspan class="rot fett">BLOCK</tspan> <tspan class="cyan">appended/padding</tspan>  accelerate/accelerate-hacker-news/postcss.config.mjs:12</text>
+  <text x="40" y="299" class="code schmal grau">Code hidden behind 507 whitespace characters inside a line (fromCharCode, .split(, .join().</text>
+</svg>

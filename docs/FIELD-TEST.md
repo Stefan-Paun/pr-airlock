@@ -6,7 +6,7 @@ PR list from 2026-12-27: the 100 most recently opened merged pull requests into 
 
 ## Through the GitHub API
 
-What the action and `schleuse pr` report. Checked on 2026-12-27, all 500 PRs.
+What the action and `schleuse pr` report. Checked on 2026-12-28, all 500 PRs.
 
 | Project | PRs | by bots | from forks | files | block | warn | info only | no finding |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -34,7 +34,7 @@ The two ways differ for 9 of 500 PRs. GitHub leaves out the diff of some large f
 
 ## Findings by rule
 
-Findings of both ways, each counted once. Each was classified by hand from the diff (done by an AI assistant, Claude). *True but harmless*: what the rule says is correct (for example, a workflow file really was changed from a fork), but the change is ordinary. *False alarm*: what the rule says or suspects is not the case.
+Findings of both ways, each counted once. Each was classified by an AI assistant (Claude) that read the diff, not by a person. *True but harmless*: what the rule says is correct (for example, a workflow file really was changed from a fork), but the change is ordinary. *False alarm*: what the rule says or suspects is not the case.
 
 | Rule | Findings | PRs | Attack | True but harmless | False alarm |
 |---|---:|---:|---:|---:|---:|

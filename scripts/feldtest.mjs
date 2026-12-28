@@ -8,6 +8,7 @@
 //
 // Fremder Code wird nie ausgecheckt oder ausgeführt: Die Klone sind bare, gelesen werden nur git-Objekte.
 import { spawn } from 'node:child_process';
+import { realpathSync } from 'node:fs';
 import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -47,7 +48,7 @@ const ABFRAGE = `query($owner:String!,$name:String!,$zweig:String,$anzahl:Int!){
 
 async function graphql(token, variables) {
   const res = await fetch('https://api.github.com/graphql', {
-    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'schleuse/1.1', 'Content-Type': 'application/json' },
+    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'schleuse/1.2', 'Content-Type': 'application/json' },
     body: JSON.stringify({ query: ABFRAGE, variables }),
   });
   const json = await res.json().catch(() => null);
@@ -105,7 +106,7 @@ async function ordnerGroesse(dir) {
 function gitNetz(args, { cwd, eingabe = '', ordner, maxBytes }) {
   const schalter = ['-c', `core.hooksPath=${os.devNull}`, '-c', 'gc.auto=0', '-c', 'maintenance.auto=false', '-c', 'protocol.allow=never', '-c', 'protocol.https.allow=always'];
   return new Promise((resolve, reject) => {
-    const kind = spawn('git', [...schalter, ...args], { cwd, env: gitUmgebung(), stdio: ['pipe', 'ignore', 'pipe'] });
+    const kind = spawn('git', [...schalter, ...args], { cwd, env: { ...gitUmgebung(), GIT_ALLOW_PROTOCOL: 'https', GIT_NO_LAZY_FETCH: '0' }, stdio: ['pipe', 'ignore', 'pipe'] });
     let fehler = ''; let zuGross = false;
     const wache = setInterval(async () => {
       if (await ordnerGroesse(ordner) > maxBytes) { zuGross = true; kind.kill('SIGTERM'); }
@@ -269,7 +270,7 @@ export function alleBefunde(ergebnis, apiCheck) {
   return [...alle.values()];
 }
 
-/** Jeder Befund braucht genau eine Einordnung von Hand; überzählige Einträge sind ebenfalls ein Fehler. */
+/** Jeder Befund braucht genau eine Einordnung; überzählige Einträge sind ebenfalls ein Fehler. */
 export function pruefeEinordnung(ergebnis, apiCheck, einordnung) {
   const erwartet = new Set(alleBefunde(ergebnis, apiCheck).map((a) => a.k));
   const fehler = [];
@@ -309,7 +310,7 @@ The two ways differ for ${apiCheck.differences.length} of ${apiCheck.checked} PR
 
 ## Findings by rule
 
-Findings of both ways, each counted once. Each was classified by hand from the diff (done by an AI assistant, Claude). *True but harmless*: what the rule says is correct (for example, a workflow file really was changed from a fork), but the change is ordinary. *False alarm*: what the rule says or suspects is not the case.
+Findings of both ways, each counted once. Each was classified by an AI assistant (Claude) that read the diff, not by a person. *True but harmless*: what the rule says is correct (for example, a workflow file really was changed from a fork), but the change is ordinary. *False alarm*: what the rule says or suspects is not the case.
 
 | Rule | Findings | PRs | Attack | True but harmless | False alarm |
 |---|---:|---:|---:|---:|---:|
@@ -364,6 +365,11 @@ async function main([befehl, ...rest]) {
   return befehle[befehl](o);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+// Node löst Symlinks in import.meta.url auf, in argv[1] nicht (macOS: /tmp ist einer). Ohne realpath liefe main nicht, und der Lauf sähe bestanden aus.
+function istHauptmodul(argv1 = process.argv[1]) {
+  try { return Boolean(argv1) && realpathSync(argv1) === fileURLToPath(import.meta.url); } catch { return false; }
+}
+
+if (istHauptmodul()) {
   main(process.argv.slice(2)).then((c) => { process.exitCode = c ?? 0; }).catch((e) => { console.error(`feldtest: ${e.message}`); process.exitCode = 2; });
 }

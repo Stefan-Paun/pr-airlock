@@ -1,0 +1,13 @@
+{
+  "kennung": "kasten-im-bundle",
+  "art": "gut",
+  "warum": "Gebautes, einzeiliges Programm mit einem Kasten aus Zeichen als Begrüßung.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": "dist/cli.js",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

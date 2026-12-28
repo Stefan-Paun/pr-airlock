@@ -30,7 +30,7 @@ test('Bypass: Zeilen, die mit ++ oder -- beginnen, werden nicht mehr übersprung
 });
 
 test('Dateinamen-Injektion: Zeilenumbrüche, Workflow-Commands, ESC und Bidi-Zeichen werden entschärft', () => {
-  const fies = 'x.js\n::set-output name=level::none\n\n[Passwort](https://evil)\x1b[2J‮';
+  const fies = 'x.js\n::set-output name=level::none\n\n[Passwort](https://evil)\x1b[2J\u202e';
   assert.equal(saeuberePfad(fies), 'x.js␊::set-output name=level::none␊␊[Passwort](https://evil)');
   const b = befund({ regel: 'r', stufe: 'warn', datei: fies, warum: 'w\n::error::x' });
   assert.ok(!b.datei.includes('\n') && !b.warum.includes('\n'));

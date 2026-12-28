@@ -95,3 +95,54 @@ test('pruefeLokal: Textdateien als Diff, Binärdateien nur Magic-Bytes', async (
   const regeln = e.befunde.map((b) => `${b.datei}:${b.regel}`).sort();
   assert.deepEqual(regeln, ['bad.woff2:disguise/magic-bytes', 'tailwind.config.js:appended/padding']);
 });
+
+// ---------------------------------------------------------------- Netzwackler
+
+const netzfehler = (cause) => Object.assign(new TypeError('fetch failed'), { cause });
+const SCHRIFT = { filename: 'public/a.woff2', status: 'added', additions: 0, deletions: 0, sha: 'a'.repeat(40) };
+const schriftAntwort = () => { const b = Buffer.concat([Buffer.from('774f46320001000000015ff000130000', 'hex'), Buffer.alloc(200, 1)]); return new Response(b); };
+/** PR mit einer Schrift, deren Blob-Abruf der Reihe nach `stoerungen` erlebt und danach klappt. */
+async function pruefeMitStoerung(stoerungen) {
+  let blobs = 0;
+  const fetchImpl = async (url) => {
+    if (url.includes('/files?')) return antwort([SCHRIFT]);
+    if (!url.includes('/git/blobs/')) return url.includes('/contents/') ? antwort({}, 404) : antwort({ number: 1, changed_files: 1, base: { sha: 'b'.repeat(40), repo: { full_name: 'a/b' } }, head: { sha: 'c'.repeat(40), repo: { full_name: 'a/b' } } });
+    const s = stoerungen[blobs++];
+    return s ? s() : schriftAntwort();
+  };
+  const zeilen = [];
+  const r = await pruefePr(client({ token: 'GEHEIM', fetchImpl, netzWarteSek: [0.01, 0.01], log: (z) => zeilen.push(z) }), { owner: 'a', repo: 'b', nummer: 1 });
+  return { befunde: r.befunde.map((b) => `${b.regel} ${b.stufe} ${b.warum}`), blobs, zeilen };
+}
+
+test('client: ein einzelner Netzfehler macht einen sauberen PR nicht rot, ein dauerhafter schon', async () => {
+  const abbruch = () => new Response(new ReadableStream({ start(c) { c.enqueue(new Uint8Array(4)); c.error(new TypeError('terminated')); } }));
+  for (const [name, stoerung] of [['502', () => antwort('x', 502)], ['503', () => antwort('x', 503)], ['Verbindung', () => { throw netzfehler({ code: 'ECONNRESET' }); }], ['Abbruch mitten im Inhalt', abbruch]]) {
+    const r = await pruefeMitStoerung([stoerung]);
+    assert.deepEqual([r.befunde, r.blobs], [[], 2], name);
+    assert.ok(r.zeilen.some((z) => /trying again/.test(z)), name);
+  }
+  const dauernd = await pruefeMitStoerung(Array(9).fill(() => { throw netzfehler({ code: 'ECONNRESET' }); }));
+  assert.equal(dauernd.blobs, 3);
+  assert.equal(dauernd.befunde.length, 1);
+  assert.match(dauernd.befunde[0], /^check\/incomplete block Content not loadable: Could not reach api\.github\.com \(ECONNRESET\)/);
+});
+
+test('client: Schreiben wird nie wiederholt, und ein langer Ausfall kostet nur begrenzt viele Wiederholungen', async () => {
+  let n = 0;
+  const gh = client({ token: 't', netzWarteSek: [0.001, 0.001], fetchImpl: async () => { n++; throw netzfehler({ code: 'ECONNRESET' }); } });
+  await assert.rejects(gh.kommentarSetzen('a', 'b', 1, 'x'), /Could not reach/);
+  await assert.rejects(gh.kommentarAendern('a', 'b', 1, 'x'), /Could not reach/);
+  assert.equal(n, 2);
+  n = 0;
+  for (let i = 0; i < 50; i++) await assert.rejects(gh.blobBytes('a', 'b', 'a'.repeat(40)));
+  assert.equal(n, 50 + 10);
+});
+
+test('client: Netzfehler nennen Host und Ursache, nie den Token', async () => {
+  const meldung = (cause, text) => client({ token: 'GEHEIM', netzWarteSek: [], fetchImpl: async () => { throw Object.assign(new TypeError(text ?? 'fetch failed'), { cause }); } }).pr('a', 'b', 1).then(() => null, (e) => e.message);
+  assert.equal(await meldung({ code: 'ENOTFOUND', message: 'getaddrinfo ENOTFOUND api.github.com' }), 'Could not reach api.github.com (ENOTFOUND)');
+  assert.equal(await meldung(new AggregateError([{ code: 'ECONNREFUSED' }])), 'Could not reach api.github.com (ECONNREFUSED)');
+  assert.equal(await meldung({ code: 0, message: 'Request was cancelled.' }), 'Could not reach api.github.com (Request was cancelled.)');
+  assert.equal(await meldung(undefined, 'Header "Bearer GEHEIM" is invalid'), 'Could not reach api.github.com (Header "Bearer ***" is invalid)');
+});

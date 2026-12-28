@@ -1,0 +1,27 @@
+{
+  "kennung": "pipe-to-shell-ersetzung",
+  "art": "boese",
+  "warum": "Download landet ohne nacktes „| sh“ in einer Shell: über $(…) im Skript, über sudo und Pfad im postinstall.",
+  "erwartet": [
+    {
+      "regel": "autostart/pipe-to-shell",
+      "stufe": "warn"
+    },
+    {
+      "regel": "autostart/npm-lifecycle",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "scripts/setup.sh",
+      "status": "added",
+      "diff": "1.diff"
+    },
+    {
+      "pfad": "package.json",
+      "status": "modified",
+      "diff": "2.diff"
+    }
+  ]
+}

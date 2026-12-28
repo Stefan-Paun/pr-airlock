@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync, existsSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { pruefeDiff, pruefeScan, zerlegeBereich, leseAenderungen } from '../lib/lokal.mjs';
 import { pruefeDateien } from '../lib/regeln/index.mjs';
 import { git, gitUmgebung, loeseRev } from '../lib/git.mjs';
@@ -266,4 +267,36 @@ test('diff: liest geänderte Workflows, tasks.json und Agenten-Konfiguration gan
       'autostart/agent-config|warn|.mcp.json', 'autostart/vscode-task|block|.vscode/tasks.json',
       'project/workflow-pwn-request|block|.github/workflows/a.yml', 'project/workflow-pwn-request|block|.github/workflows/b.yml']);
   });
+});
+
+test('diff und scan nennen den wahren Grund, wenn git hier nicht lesen kann', async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'schleuse-grund-'));
+  const CLI = fileURLToPath(new URL('../bin/schleuse.mjs', import.meta.url));
+  const ruf = (args, env = {}) => {
+    const r = spawnSync(process.execPath, [CLI, ...args], { cwd: dir, encoding: 'utf8', env: { ...process.env, ...env } });
+    assert.equal(r.status, 2, r.stdout);
+    return r.stderr;
+  };
+  const echt = path.join(dir, 'echt');
+  try {
+    mkdirSync(path.join(dir, 'kein-repo'));
+    writeFileSync(path.join(dir, 'datei.md'), 'x');
+    for (const d of ['leer', 'echt']) g(dir, 'init', '-q', '-b', 'main', d);
+    schreibe(echt, 'a.txt', 'a'); commit(echt, 'a');
+    for (const args of [['scan', 'kein-repo'], ['diff', '--repo', 'kein-repo'], ['diff', '--repo', 'kein-repo', 'a..b']]) assert.match(ruf(args), /Not a git repository: .*kein-repo/, args.join(' '));
+    assert.match(ruf(['scan', 'datei.md']), /Not a folder: .*datei\.md/);
+    assert.match(ruf(['scan', 'leer']), /no commits yet/);
+    assert.match(ruf(['diff', '--repo', 'leer']), /no commits yet/);
+    assert.match(ruf(['config', 'show', '--base', 'main']), /Not a git repository/);
+    const ohneGit = path.join(dir, 'ohne-git'); mkdirSync(ohneGit);
+    assert.match(ruf(['scan', 'echt'], { PATH: ohneGit }), /git not found/);
+    // Fremder Besitzer: git-Attrappe im PATH, die git selbst so tun lässt (Test-Schalter von git).
+    const wrapper = path.join(dir, 'wrapper'); mkdirSync(wrapper);
+    const gitPfad = execFileSync('/bin/sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
+    writeFileSync(path.join(wrapper, 'git'), `#!/bin/sh\nGIT_TEST_ASSUME_DIFFERENT_OWNER=1 exec "${gitPfad}" "$@"\n`, { mode: 0o755 });
+    assert.match(ruf(['scan', 'echt'], { PATH: wrapper + path.delimiter + process.env.PATH }), /belongs to another user.*safe\.directory/);
+    // Eine Revision, die es wirklich nicht gibt, heißt weiter so.
+    assert.match(ruf(['diff', '--repo', 'echt', 'gibtsnicht..HEAD']), /Revision not found: "gibtsnicht"/);
+    assert.match(ruf(['diff', '--repo', 'leer', 'gibtsnicht..HEAD']), /Revision not found: "gibtsnicht"/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

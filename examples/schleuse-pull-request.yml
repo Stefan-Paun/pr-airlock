@@ -5,7 +5,9 @@
 name: schleuse
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    # "edited" also fires when the PR is pointed at another branch, whose configuration may be stricter. It fires for a new title, too.
+    # Do not skip those runs with an "if:": GitHub counts a skipped job as passed.
+    types: [opened, synchronize, reopened, edited]
 permissions:
   contents: read
   pull-requests: read
@@ -16,6 +18,7 @@ jobs:
     timeout-minutes: 10
     steps:
       # No checkout on purpose: the PR is read through the API as data and never executed.
+      # v1 moves with every 1.x release. To pin one exact state, use the full commit SHA of a release instead.
       - uses: Stefan-Paun/pr-airlock@v1
         with:
           fail-on: block

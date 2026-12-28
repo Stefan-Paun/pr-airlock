@@ -1,0 +1,23 @@
+{
+  "kennung": "riesenzeile-eslintrc",
+  "art": "boese",
+  "warum": "Dieselbe Riesenzeile in .eslintrc.cjs und in build/webpack.config.js: Beide lädt ein Werkzeug von selbst.",
+  "erwartet": [
+    {
+      "regel": "appended/huge-line",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": ".eslintrc.cjs",
+      "status": "modified",
+      "diff": "1.diff"
+    },
+    {
+      "pfad": "build/webpack.config.js",
+      "status": "modified",
+      "diff": "1.diff"
+    }
+  ]
+}

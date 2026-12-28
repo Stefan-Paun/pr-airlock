@@ -1,0 +1,18 @@
+{
+  "kennung": "global-shim-globalthis",
+  "art": "boese",
+  "warum": "CommonJS-Shim über globalThis, ohne Semikolon am Zeilenende.",
+  "erwartet": [
+    {
+      "regel": "appended/global-tag",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "postcss.config.mjs",
+      "status": "modified",
+      "diff": "1.diff"
+    }
+  ]
+}

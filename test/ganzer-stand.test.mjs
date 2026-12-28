@@ -183,12 +183,14 @@ test('Ketten-Lader: erst alle drei Teile zusammen', async () => {
 
 test('Präparierte Riesendateien bremsen die neuen Leser nicht aus', () => {
   const N = 200000;
-  const start = Date.now();
+  const start = process.cpuUsage(); // Rechenzeit statt Uhrzeit: Andere Programme auf dem Rechner sollen das Ergebnis nicht ändern.
   for (const t of ['\\"', '/*', '"', "'", ',', '[', '{"a":', '${{', ' #', 'git ', 'steps: [', "- '"]) {
     const s = t.repeat(N);
     leseJsonc(s); leseJsonc('"' + s); autostartTasks(s);
     pwnStellen('on: pull_request_target\n' + s); pwnStellen(`on: pull_request_target\njobs:\n  steps:\n    - uses: actions/checkout@v4\n      ref: ${s}`);
   }
   pwnStellen('on: pull_request_target\nsteps:\n' + '  - uses: actions/checkout\n    ref: ${{ env.X }}\n'.repeat(20000));
-  assert.ok(Date.now() - start < 15000, `${Date.now() - start} ms`);
+  for (const t of ['git -C x${{', 'git -C "', 'git -c a=b ', 'git fetch ${{ a }}@b ', 'archive/', 'gh -R a ', 'git fetch\n          ']) pwnStellen(`on: pull_request_target # head.sha\njobs:\n  steps:\n    - run: ${t.repeat(N)}`);
+  const ms = process.cpuUsage(start).user / 1000;
+  assert.ok(ms < 15000, `${ms} ms Rechenzeit`);
 });

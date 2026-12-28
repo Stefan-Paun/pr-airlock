@@ -7,15 +7,15 @@ import { client } from '../lib/github.mjs';
 import { pruefePr } from '../lib/pruefung.mjs';
 import { toMarkdown } from '../lib/bericht/markdown.mjs';
 import { toSarif } from '../lib/bericht/sarif.mjs';
-import { toConsole } from '../lib/bericht/konsole.mjs';
+import { toConsole, fuersLog } from '../lib/bericht/konsole.mjs';
 import { STUFEN, hoechsteStufe } from '../lib/befund.mjs';
 
-export async function lauf({ env = process.env, fetchImpl = fetch, log = (s) => console.log(s) } = {}) {
+export { fuersLog };
+
+export async function lauf({ env = process.env, fetchImpl = fetch, log = (s) => console.log(s), standWarteSek } = {}) {
   // Der Runner setzt INPUT_<NAME> in Großbuchstaben und lässt Bindestriche stehen (INPUT_FAIL-ON); @actions/core ersetzt nur Leerzeichen.
   const eingabe = (name, std = '') => String(env[`INPUT_${name.toUpperCase()}`] ?? env[`INPUT_${name.toUpperCase().replace(/-/g, '_')}`] ?? std).trim();
-  // Fremdtext darf im Job-Log keine Workflow-Commands bilden: ein `::` am Zeilenanfang wird entschärft.
-  const sicher = (s) => String(s).replace(/^::/gm, '\u200b::').replace(/\r/g, '');
-  const logSicher = (s) => log(sicher(s));
+  const logSicher = (s) => log(fuersLog(s));
   const eventPfad = env.GITHUB_EVENT_PATH;
   if (!eventPfad) throw new Error('GITHUB_EVENT_PATH is missing. Is this running outside GitHub Actions?');
   const event = JSON.parse(await readFile(eventPfad, 'utf8'));
@@ -30,7 +30,7 @@ export async function lauf({ env = process.env, fetchImpl = fetch, log = (s) => 
   const api = env.GITHUB_API_URL || 'https://api.github.com';
   const gh = client({ token, fetchImpl, api, log: (s) => logSicher(`  · ${s}`) });
 
-  const ergebnis = await pruefePr(gh, { owner, repo, nummer: pr.number }, { log: (s) => logSicher(`  · ${s}`), eingaben: { failOn: failOnEingabe } });
+  const ergebnis = await pruefePr(gh, { owner, repo, nummer: pr.number, headSha: pr.head?.sha }, { log: (s) => logSicher(`  · ${s}`), eingaben: { failOn: failOnEingabe }, standWarteSek });
   const failOn = ergebnis.konfig.failOn;
   const stufe = ergebnis.befunde.length ? hoechsteStufe(ergebnis.befunde) : 'none';
   logSicher(toConsole(ergebnis, { farben: false }));
@@ -40,8 +40,6 @@ export async function lauf({ env = process.env, fetchImpl = fetch, log = (s) => 
   const markdown = kappe(bericht, 60_000);
   if (env.GITHUB_STEP_SUMMARY) await appendFile(env.GITHUB_STEP_SUMMARY, kappeBytes(bericht, 1_000_000));
   if (env.GITHUB_OUTPUT) await appendFile(env.GITHUB_OUTPUT, `level=${stufe}\nfindings=${ergebnis.befunde.length}\n`);
-  const sarifPfad = eingabe('sarif');
-  if (sarifPfad) await writeFile(sarifPfad, JSON.stringify(toSarif(ergebnis), null, 1));
 
   if (eingabe('comment', 'false') === 'true') {
     try {
@@ -56,13 +54,19 @@ export async function lauf({ env = process.env, fetchImpl = fetch, log = (s) => 
         await gh.kommentarAendern(owner, repo, meins.id, markdown); // frühere Befunde sind weg → Kommentar auf „sauber“ setzen
       }
     } catch (e) {
-      log(`::warning::Schleuse: could not post the comment (${sicher(e.message)}). The result still counts.`);
+      log(`::warning::Schleuse: could not post the comment (${fuersLog(e.message)}). The result still counts.`);
     }
   }
 
   const rang = (s) => STUFEN.indexOf(s);
   const durchgefallen = ergebnis.befunde.some((b) => rang(b.stufe) >= rang(failOn));
   if (durchgefallen) log(`::error::Schleuse: ${ergebnis.befunde.length} finding(s), highest level ${stufe}. Details in the job summary.`);
+
+  // Zuletzt: Ein falscher Pfad darf weder den Kommentar noch die Meldung zum Ergebnis verschlucken.
+  const sarifPfad = eingabe('sarif');
+  if (sarifPfad) {
+    try { await writeFile(sarifPfad, JSON.stringify(toSarif(ergebnis), null, 1)); } catch (e) { throw new Error(`Could not write sarif ${sarifPfad}: ${e.code === 'ENOENT' ? 'the folder does not exist' : e.message}`); }
+  }
   return { ergebnis, stufe, durchgefallen };
 }
 
@@ -83,5 +87,5 @@ export function istHauptmodul(argv1 = process.argv[1]) {
 }
 
 if (istHauptmodul()) {
-  lauf().then(({ durchgefallen }) => { process.exitCode = durchgefallen ? 1 : 0; }).catch((e) => { console.log(`::error::schleuse: ${String(e.message).replace(/\r?\n/g, ' ')}`); process.exitCode = 2; });
+  lauf().then(({ durchgefallen }) => { process.exitCode = durchgefallen ? 1 : 0; }).catch((e) => { console.log(`::error::schleuse: ${fuersLog(String(e.message).replace(/[\r\n]+/g, ' '))}`); process.exitCode = 2; });
 }

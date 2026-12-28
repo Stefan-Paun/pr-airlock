@@ -1,16 +1,16 @@
 # Metrics
 
-Generated on 2026-12-27 with `node bin/schleuse.mjs selftest --format md --date 2026-12-27`. Do not edit by hand: `npm test` checks that this file matches the corpus.
+Generated on 2026-12-28 with `node bin/schleuse.mjs selftest --format md --date 2026-12-28`. Do not edit by hand: `npm test` checks that this file matches the corpus.
 
-**Corpus:** 77 bad cases (they reproduce the *shape* of known attacks, the content is an inert placeholder) and 82 good cases (harmless changes that are easy to confuse). Everything is in [`korpus/`](../korpus/), one folder per case with a reason. The case names and reasons there are in German.
+**Corpus:** 92 bad cases (they reproduce the *shape* of known attacks, the content is an inert placeholder) and 87 good cases (harmless changes that are easy to confuse). Everything is in [`korpus/`](../korpus/), one folder per case with a reason. The case names and reasons there are in German.
 
 ## Total
 
 | | Result |
 |---|---|
-| Expected findings reported (at the expected level) | 99% (85/86) |
-| Bad cases fully detected | 99% (76/77) |
-| Good cases with a false alarm (warn or higher) | 7% (6/82) |
+| Expected findings reported (at the expected level) | 99% (101/102) |
+| Bad cases fully detected | 99% (91/92) |
+| Good cases with a false alarm (warn or higher) | 7% (6/87) |
 | Deviations | 7 known, 0 open |
 
 ## Per rule
@@ -19,52 +19,52 @@ Hits: of the bad cases that expect this rule, how many it reports at the expecte
 
 | Rule | Hits | False alarms |
 |---|---:|---:|
-| `appended/padding` | 91% (10/11) | 0% (0/82) |
-| `appended/huge-line` | 100% (2/2) | 0% (0/82) |
-| `appended/global-tag` | 100% (5/5) | 0% (0/82) |
-| `marker/polinrider-bat` | 100% (3/3) | 1% (1/82) |
-| `marker/polinrider-v1` | 100% (1/1) | 0% (0/82) |
-| `marker/polinrider-v1-decoder` | 100% (1/1) | 0% (0/82) |
-| `marker/polinrider-v1-seed` | 100% (1/1) | 0% (0/82) |
-| `marker/polinrider-v2` | 100% (1/1) | 0% (0/82) |
-| `marker/polinrider-v2-seed` | 100% (1/1) | 0% (0/82) |
-| `marker/polinrider-global-bang` | 100% (1/1) | 0% (0/82) |
-| `marker/polinrider-global-v` | 100% (1/1) | 0% (0/82) |
-| `marker/polinrider-v3-tag` | 100% (1/1) | 0% (0/82) |
-| `marker/polinrider-xor-1` | 100% (1/1) | 0% (0/82) |
-| `marker/polinrider-xor-2` | 100% (1/1) | 0% (0/82) |
-| `marker/polinrider-c2-tron-1` | 100% (1/1) | 0% (0/82) |
-| `marker/polinrider-c2-tron-2` | 100% (1/1) | 0% (0/82) |
-| `marker/polinrider-c2-aptos-1` | 100% (1/1) | 0% (0/82) |
-| `marker/polinrider-c2-aptos-2` | 100% (1/1) | 0% (0/82) |
-| `marker/polinrider-c2-host` | n/a (0/0) | 0% (0/82) |
-| `marker/blockchain-dead-drop` | n/a (0/0) | 0% (0/82) |
-| `marker/polinrider-eth-python` | 100% (1/1) | 0% (0/82) |
-| `marker/polinrider-eth-typescript` | 100% (1/1) | 0% (0/82) |
-| `marker/polinrider-eth-c2` | 100% (1/1) | 0% (0/82) |
-| `marker/polinrider-staking-uuid` | 100% (1/1) | 0% (0/82) |
-| `marker/polinrider-propagation` | 100% (1/1) | 0% (0/82) |
-| `disguise/magic-bytes` | 100% (5/5) | 0% (0/82) |
-| `disguise/base64-block` | 100% (1/1) | 1% (1/82) |
-| `disguise/invisible` | 100% (2/2) | 0% (0/82) |
-| `disguise/chain-loader` | 100% (1/1) | 0% (0/82) |
-| `autostart/vscode-task` | 100% (8/8) | 2% (2/82) |
-| `autostart/vscode-settings` | 100% (1/1) | 0% (0/82) |
-| `autostart/idea` | 100% (1/1) | 0% (0/82) |
-| `autostart/agent-config` | 100% (3/3) | 0% (0/82) |
-| `autostart/npm-lifecycle` | 100% (2/2) | 1% (1/82) |
-| `autostart/pipe-to-shell` | 100% (3/3) | 0% (0/82) |
-| `project/workflow-pwn-request` | 100% (4/4) | 0% (0/82) |
-| `project/workflow-from-fork` | 100% (1/1) | 0% (0/82) |
-| `project/gitignore-hide` | 100% (2/2) | 0% (0/82) |
-| `project/new-script-in-root` | 100% (2/2) | 0% (0/82) |
-| `supply-chain/lock-without-manifest` | 100% (1/1) | 0% (0/82) |
-| `supply-chain/source-changed` | 100% (2/2) | 1% (1/82) |
-| `supply-chain/direct-from-git-or-url` | 100% (1/1) | 0% (0/82) |
-| `supply-chain/install-script` | 100% (1/1) | 0% (0/82) |
-| `supply-chain/registry-redirected` | 100% (2/2) | 0% (0/82) |
-| `supply-chain/similar-name` | 100% (1/1) | 0% (0/82) |
-| `check/incomplete` | 100% (2/2) | 0% (0/82) |
+| `appended/padding` | 94% (15/16) | 0% (0/87) |
+| `appended/huge-line` | 100% (3/3) | 0% (0/87) |
+| `appended/global-tag` | 100% (6/6) | 0% (0/87) |
+| `marker/polinrider-bat` | 100% (3/3) | 1% (1/87) |
+| `marker/polinrider-v1` | 100% (1/1) | 0% (0/87) |
+| `marker/polinrider-v1-decoder` | 100% (1/1) | 0% (0/87) |
+| `marker/polinrider-v1-seed` | 100% (1/1) | 0% (0/87) |
+| `marker/polinrider-v2` | 100% (1/1) | 0% (0/87) |
+| `marker/polinrider-v2-seed` | 100% (1/1) | 0% (0/87) |
+| `marker/polinrider-global-bang` | 100% (1/1) | 0% (0/87) |
+| `marker/polinrider-global-v` | 100% (1/1) | 0% (0/87) |
+| `marker/polinrider-v3-tag` | 100% (1/1) | 0% (0/87) |
+| `marker/polinrider-xor-1` | 100% (1/1) | 0% (0/87) |
+| `marker/polinrider-xor-2` | 100% (1/1) | 0% (0/87) |
+| `marker/polinrider-c2-tron-1` | 100% (1/1) | 0% (0/87) |
+| `marker/polinrider-c2-tron-2` | 100% (1/1) | 0% (0/87) |
+| `marker/polinrider-c2-aptos-1` | 100% (1/1) | 0% (0/87) |
+| `marker/polinrider-c2-aptos-2` | 100% (1/1) | 0% (0/87) |
+| `marker/polinrider-c2-host` | n/a (0/0) | 0% (0/87) |
+| `marker/blockchain-dead-drop` | n/a (0/0) | 0% (0/87) |
+| `marker/polinrider-eth-python` | 100% (1/1) | 0% (0/87) |
+| `marker/polinrider-eth-typescript` | 100% (1/1) | 0% (0/87) |
+| `marker/polinrider-eth-c2` | 100% (1/1) | 0% (0/87) |
+| `marker/polinrider-staking-uuid` | 100% (1/1) | 0% (0/87) |
+| `marker/polinrider-propagation` | 100% (1/1) | 0% (0/87) |
+| `disguise/magic-bytes` | 100% (8/8) | 0% (0/87) |
+| `disguise/base64-block` | 100% (1/1) | 1% (1/87) |
+| `disguise/invisible` | 100% (2/2) | 0% (0/87) |
+| `disguise/chain-loader` | 100% (1/1) | 0% (0/87) |
+| `autostart/vscode-task` | 100% (8/8) | 2% (2/87) |
+| `autostart/vscode-settings` | 100% (1/1) | 0% (0/87) |
+| `autostart/idea` | 100% (1/1) | 0% (0/87) |
+| `autostart/agent-config` | 100% (3/3) | 0% (0/87) |
+| `autostart/npm-lifecycle` | 100% (3/3) | 1% (1/87) |
+| `autostart/pipe-to-shell` | 100% (4/4) | 0% (0/87) |
+| `project/workflow-pwn-request` | 100% (8/8) | 0% (0/87) |
+| `project/workflow-from-fork` | 100% (1/1) | 0% (0/87) |
+| `project/gitignore-hide` | 100% (2/2) | 0% (0/87) |
+| `project/new-script-in-root` | 100% (2/2) | 0% (0/87) |
+| `supply-chain/lock-without-manifest` | 100% (1/1) | 0% (0/87) |
+| `supply-chain/source-changed` | 100% (2/2) | 1% (1/87) |
+| `supply-chain/direct-from-git-or-url` | 100% (1/1) | 0% (0/87) |
+| `supply-chain/install-script` | 100% (1/1) | 0% (0/87) |
+| `supply-chain/registry-redirected` | 100% (2/2) | 0% (0/87) |
+| `supply-chain/similar-name` | 100% (1/1) | 0% (0/87) |
+| `check/incomplete` | 100% (2/2) | 0% (0/87) |
 
 ## Known deviations
 
@@ -85,6 +85,6 @@ These cases show known limits of the rules. They count in the rates above but do
 
 ## What these numbers say
 
-They show how well each rule recognises the shape it was built for and how often it reports a harmless change that looks similar. The bad cases reproduce shapes known from reports on PolinRider and related campaigns; the good cases were picked by hand because they are easy to confuse.
+They show how well each rule recognises the shape it was built for and how often it reports a harmless change that looks similar. The bad cases reproduce shapes known from reports on PolinRider and related campaigns; the good cases were chosen because they are easy to confuse.
 
-They say nothing about unknown attacks. Someone who knows the rules can build an attack that none of them reports. A hit rate of 100% only means that no known shape in this corpus slips through. The false alarm rate holds for this corpus, not for every project; real projects contain other harmless files. The field test against real pull requests is in the README.
+They say nothing about unknown attacks. Someone who knows the rules can build an attack that none of them reports. A hit rate of 100% only means that no known shape in this corpus slips through. The false alarm rate holds for this corpus, not for every project; real projects contain other harmless files. The field test against real pull requests is in [FIELD-TEST.md](FIELD-TEST.md).

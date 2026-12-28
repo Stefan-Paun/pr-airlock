@@ -1,0 +1,18 @@
+{
+  "kennung": "fuellung-unterbrochen",
+  "art": "boese",
+  "warum": "Füllung mit eingestreuten Kommentaren: Kein Stück ist für sich lang genug, zusammen schieben sie den Platzhalter genauso aus dem Bild.",
+  "erwartet": [
+    {
+      "regel": "appended/padding",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "postcss.config.mjs",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

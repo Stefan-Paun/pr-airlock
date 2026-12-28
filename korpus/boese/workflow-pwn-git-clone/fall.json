@@ -1,0 +1,18 @@
+{
+  "kennung": "workflow-pwn-git-clone",
+  "art": "boese",
+  "warum": "Ohne actions/checkout: git clone holt den Fork des PRs mit den Rechten des Ziel-Repos.",
+  "erwartet": [
+    {
+      "regel": "project/workflow-pwn-request",
+      "stufe": "warn"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": ".github/workflows/test.yml",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

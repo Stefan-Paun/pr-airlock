@@ -1,0 +1,18 @@
+{
+  "kennung": "workflow-pwn-git-option",
+  "art": "boese",
+  "warum": "Wie workflow-pwn-git-variable, aber mit einer globalen Option vor dem Unterbefehl (git -C).",
+  "erwartet": [
+    {
+      "regel": "project/workflow-pwn-request",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": ".github/workflows/bericht.yml",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

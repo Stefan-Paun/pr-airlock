@@ -1,0 +1,18 @@
+{
+  "kennung": "fuellung-verteilt",
+  "art": "boese",
+  "warum": "Der Platzhalter ist auf kurze Zeilen verteilt, jede beginnt mit 500 Leerzeichen.",
+  "erwartet": [
+    {
+      "regel": "appended/padding",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "eslint.config.mjs",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "kennung": "fuellung-leerzeilen",
+  "art": "boese",
+  "warum": "Statt Leerzeichen 500 Leerzeilen, danach der Platzhalter in einer Zeile.",
+  "erwartet": [
+    {
+      "regel": "appended/padding",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "next.config.mjs",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

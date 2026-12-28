@@ -5,8 +5,8 @@ import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { githubToken, client, parsePrRef } from '../lib/github.mjs';
 import { pruefePr, pruefeLokal } from '../lib/pruefung.mjs';
-import { pruefeDiff, pruefeScan, repoPfad } from '../lib/lokal.mjs';
-import { toConsole } from '../lib/bericht/konsole.mjs';
+import { pruefeDiff, pruefeScan, repoPfad, repoWurzel, pfadAb } from '../lib/lokal.mjs';
+import { toConsole, fuersLog } from '../lib/bericht/konsole.mjs';
 import { toMarkdown } from '../lib/bericht/markdown.mjs';
 import { toSarif } from '../lib/bericht/sarif.mjs';
 import { toJson } from '../lib/bericht/json.mjs';
@@ -109,16 +109,25 @@ export function exitCode(ergebnis, failOn) {
   return ergebnis.befunde.some((b) => rang(b.stufe) >= rang(failOn || ergebnis.konfig?.failOn || 'block')) ? 1 : 0;
 }
 
+// Läuft die CLI selbst in einem Actions-Workflow, landet ihre Ausgabe im Job-Log: dann wie in der Action entschärfen.
+const fuersTerminal = (s) => (process.env.GITHUB_ACTIONS === 'true' ? fuersLog(s) : s);
+
 async function schreibeBerichte(o, ergebnis) {
-  if (o.json) await writeFile(o.json, JSON.stringify(toJson(ergebnis), null, 1));
-  if (o.md) await writeFile(o.md, toMarkdown(ergebnis));
-  if (o.sarif) await writeFile(o.sarif, JSON.stringify(toSarif(ergebnis), null, 1));
+  const fehler = [];
+  const schreibe = async (option, pfad, text) => {
+    if (!pfad) return;
+    try { await writeFile(pfad, text()); } catch (e) { fehler.push(`Could not write ${option} ${pfad}: ${e.code === 'ENOENT' ? 'the folder does not exist' : e.message}`); }
+  };
+  await schreibe('--json', o.json, () => JSON.stringify(toJson(ergebnis), null, 1));
+  await schreibe('--md', o.md, () => toMarkdown(ergebnis));
+  await schreibe('--sarif', o.sarif, () => JSON.stringify(toSarif(ergebnis), null, 1));
+  if (fehler.length) throw new Error(fehler.join('; '));
 }
 
 async function main() {
   const o = parseArgs(process.argv.slice(2));
   if (o.befehl === 'help') { process.stdout.write(HILFE); return 0; }
-  const log = (s) => process.stderr.write(`  · ${s}\n`);
+  const log = (s) => process.stderr.write(fuersTerminal(`  · ${s}\n`));
   if (o.befehl === 'config') return configBefehl(o);
   if (o.befehl === 'selftest') {
     const r = await selbsttest({ korpus: o.korpus ? path.resolve(o.korpus) : undefined, regeln: o.regel, format: o.format || 'text', datum: o.datum });
@@ -139,13 +148,16 @@ async function main() {
     ergebnis = await pruefeScan(repoPfad(o.ziel[0]), { log, basis: o.base, eingaben });
   } else {
     const dateien = [];
-    for (const p of o.ziel) dateien.push({ pfad: path.relative(process.cwd(), p) || p, bytes: await readFile(p) });
+    const wurzel = repoWurzel(process.cwd());
+    for (const p of o.ziel) dateien.push({ pfad: pfadAb(wurzel ?? process.cwd(), path.resolve(p)), bytes: await readFile(p) });
     // Konfiguration nur mit --base, und dann vom Merge-Base, nie aus dem Arbeitsstand.
     const basisText = o.base ? (await konfigAusMergeBase(o.base)).text : undefined;
     ergebnis = await pruefeLokal(dateien, { basisText, eingaben });
+    // meta.hinweise ist dieselbe Liste, die auch die Berichte lesen.
+    if (!wurzel) ergebnis.meta.hinweise.push('This folder is not inside a git repository, so file names count from here. Rules for certain paths (.vscode/tasks.json, .github/workflows/, ...) only match if you call this from the top folder of the project.');
   }
+  console.log(fuersTerminal(toConsole(ergebnis))); // zuerst: Ein falscher Berichtspfad darf das Ergebnis nicht verschlucken
   await schreibeBerichte(o, ergebnis);
-  console.log(toConsole(ergebnis));
   return exitCode(ergebnis, o.failOn);
 }
 
@@ -165,7 +177,7 @@ async function configBefehl(o) {
     if (unter === 'show' && text) process.stderr.write('  · Note: this is the file in the working tree. When it checks a PR, Schleuse reads it only from the base branch (--base <ref> shows that one).\n');
   }
   const r = unter === 'check' ? configPruefe(text, datei || '.schleuse.json') : configZeige(text, { failOn: o.failOn, quelle });
-  process.stdout.write(r.stdout); process.stderr.write(r.stderr);
+  process.stdout.write(fuersTerminal(r.stdout)); process.stderr.write(fuersTerminal(r.stderr));
   return r.code;
 }
 
@@ -175,5 +187,5 @@ export function istHauptmodul(argv1 = process.argv[1]) {
 
 if (istHauptmodul()) {
   // exitCode statt exit(): sonst wird die Ausgabe in Pipes bei 64 KB abgeschnitten.
-  main().then((code) => { process.exitCode = code; }).catch((e) => { console.error(`schleuse: ${saeubere(e.message)}`); process.exitCode = 2; });
+  main().then((code) => { process.exitCode = code; }).catch((e) => { console.error(fuersTerminal(`schleuse: ${saeubere(e.message)}`)); process.exitCode = 2; });
 }

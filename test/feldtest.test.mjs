@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, symlinkSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import { ORT, alleBefunde, apiErgebnis, kurz, pruefeEinordnung, pruefeManifest, schluessel, seite, tabelle, uebersicht, vergleiche } from '../scripts/feldtest.mjs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ORT, alleBefunde, apiErgebnis, kurz, pruefeEinordnung, pruefeManifest, schluessel, seite, tabelle, vergleiche } from '../scripts/feldtest.mjs';
 
 const lies = async (d) => JSON.parse(await readFile(d, 'utf8'));
 const sha = (z) => z.repeat(40);
@@ -53,12 +58,22 @@ test('API-Weg: gespeicherte Unterschiede ersetzen das lokale Ergebnis, Befunde z
   assert.equal(pruefeEinordnung(lokal, check, {}).length, 2);
 });
 
-test('Gespeicherter Feldtest: vollständig, eingeordnet, Seite und README stimmen mit den Daten überein', async () => {
+test('Gespeicherter Feldtest: vollständig, eingeordnet, die Seite stimmt mit den Daten überein (das README prüft doku.test.mjs)', async () => {
   const [m, e, k, a] = await Promise.all([lies(ORT.manifest), lies(ORT.ergebnis), lies(ORT.einordnung), lies(ORT.api)]);
   pruefeManifest(m);
   assert.deepEqual(e.map((z) => `${z.repo}#${z.number}`), m.prs.map((p) => `${p.repo}#${p.number}`));
   assert.deepEqual(pruefeEinordnung(e, a, k), []);
   assert.equal(a.checked, e.length);
   assert.equal(await readFile(ORT.seite, 'utf8'), seite(m, e, k, a), 'docs/FIELD-TEST.md: node scripts/feldtest.mjs report');
-  assert.ok((await readFile('README.md', 'utf8')).includes(uebersicht(m.prs, apiErgebnis(e, a))), 'README: Tabelle des Feldtests ist veraltet');
+});
+
+test('Aufruf über einen Symlink-Pfad läuft wirklich, statt still mit 0 zu enden', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'schleuse-feld-'));
+  try {
+    const link = path.join(dir, 'link');
+    symlinkSync(fileURLToPath(new URL('..', import.meta.url)), link);
+    const r = spawnSync(process.execPath, [path.join(link, 'scripts/feldtest.mjs'), 'unsinn'], { encoding: 'utf8' });
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /Usage: node scripts\/feldtest\.mjs/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

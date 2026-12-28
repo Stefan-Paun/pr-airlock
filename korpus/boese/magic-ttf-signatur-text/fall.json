@@ -1,0 +1,18 @@
+{
+  "kennung": "magic-ttf-signatur-text",
+  "art": "boese",
+  "warum": "Eine .ttf, die mit der gültigen Kennung „true“ beginnt und danach nur Text enthält.",
+  "erwartet": [
+    {
+      "regel": "disguise/magic-bytes",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "assets/fonts/inter.ttf",
+      "status": "added",
+      "hex": "747275653b22706c61747a68616c746572206b65696e65207363687269667422"
+    }
+  ]
+}

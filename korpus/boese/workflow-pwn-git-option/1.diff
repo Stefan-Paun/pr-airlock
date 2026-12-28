@@ -1,0 +1,15 @@
+@@ -0,0 +1,14 @@
++name: bericht
++on:
++  pull_request_target:
++permissions:
++  contents: read
++jobs:
++  bericht:
++    runs-on: ubuntu-latest
++    steps:
++      - uses: actions/checkout@v4
++      - run: git -C . fetch origin "$HEAD_SHA" && git -C . checkout "$HEAD_SHA"
++        env:
++          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
++
