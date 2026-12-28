@@ -26,6 +26,14 @@ After setting up the [policy](https://docs.github.com/en/actions/how-tos/adminis
 
 This way needs no policy and no write access. The rules and the configuration from the base branch are the same, but the gate is weaker: a fork can edit the workflow file in its own PR and turn the check into one that always passes. A required check does not prevent that. Schleuse reports a changed workflow from a fork (`project/workflow-from-fork`, warn) only if it still runs. Treat B as a help for reviewers, and read changes under `.github/` yourself.
 
+## When a run starts
+
+By default GitHub starts these events only when a PR is opened or reopened or gets new commits. The examples add `edited`, which [also fires when the target branch of the PR is changed](https://docs.github.com/en/webhooks/webhook-events-and-payloads?actionType=edited#pull_request). The configuration and the list of changed files depend on the target branch, and a required check [belongs to the latest commit](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks), which stays the same. Without `edited`, a PR that passed against an old branch with a looser `.schleuse.json` would keep that result when it is pointed at your main branch.
+
+`edited` also fires for a new title or description, so there are a few more runs. Do not skip them with an `if:`. GitHub reports a skipped job as "Success", so a new title could cover a failed check.
+
+This follows from GitHub's documentation and from the code; it was not tried in a live run.
+
 ## Inputs and outputs
 
 | Input | Default | Meaning |

@@ -48,6 +48,23 @@ test('README: Zahlen des Feldtests wie in den gespeicherten Daten, alte Sprungma
   assert.ok(readme.includes('<a id="field-test-2026-11-01"></a>'), 'das Portfolio verlinkt diese Marke');
 });
 
+test('Beispiel-Workflows: laufen auch nach einem Wechsel des Ziel-Branches, und kein if: überspringt den Lauf', async () => {
+  const beispiele = [await lies('examples/schleuse.yml'), await lies('examples/schleuse-pull-request.yml'), /```yaml\n([\s\S]*?)```/.exec(await lies('README.md'))[1]];
+  for (const text of beispiele) {
+    const zeilen = text.split('\n').filter((z) => !/^\s*#/.test(z));
+    assert.ok(zeilen.some((z) => /^    types: \[opened, synchronize, reopened, edited\]/.test(z)), text.slice(0, 80));
+    assert.ok(!zeilen.some((z) => /^\s*(?:- )?if\s*:/.test(z)), 'GitHub zählt einen übersprungenen Job als bestanden');
+  }
+});
+
+test('CONTRIBUTING.md: jedes deutsche Wort der Liste kommt im Code vor', async () => {
+  const quellen = (await readdir(new URL('lib/', wurzel), { recursive: true })).filter((f) => f.endsWith('.mjs')).map((f) => `lib/${f}`);
+  const code = (await Promise.all(quellen.map(lies))).join('\n') + quellen.join('\n');
+  const worte = (await lies('CONTRIBUTING.md')).split('\n').filter((z) => z.startsWith('| `')).flatMap((z) => [...z.split('|')[1].matchAll(/`([a-z]+)…?`/g)].map((m) => m[1]));
+  assert.ok(worte.length > 25);
+  for (const w of worte) assert.match(code, new RegExp(`\\b${w}`), w);
+});
+
 test('Bild im README: dieselben Zahlen wie in der Beispielausgabe, nichts Aktives, nichts von außen', async () => {
   const bild = await lies('docs/hidden-code.svg');
   const readme = await lies('README.md');

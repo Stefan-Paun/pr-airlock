@@ -57,6 +57,7 @@ A clean run ends with exit code 0 and says:
 name: schleuse
 on:
   pull_request_target:        # runs the workflow of your default branch; the PR is only read through the API
+    types: [opened, synchronize, reopened, edited]   # edited: also when the target branch changes
 permissions:
   contents: read
   pull-requests: write        # for comment: true; without the comment, change it to read
@@ -155,6 +156,10 @@ Limits: five JavaScript and TypeScript projects. Among the 9,074 changed files `
 ## Background
 
 In 2026 a campaign that OpenSourceMalware attributes to North Korea infected thousands of repositories. It appends obfuscated JavaScript to config files such as `postcss.config.mjs` and `next.config.mjs`, behind 500 to 2,000 spaces, ships loaders disguised as `fa-solid-400.woff2`, and uses `.vscode/tasks.json` to run when a folder is opened. Maintainers of large projects (shadcn/ui, NestJS, Prisma, Apache Superset, neutralino) received pull requests with the payload inside otherwise plausible changes, and several of them wrote their own grep workflows. Schleuse is that workflow, packaged and without dependencies.
+
+## Security and contributing
+
+A way around the gate is a security problem: please [report it privately](SECURITY.md). False alarms and ideas go into an issue. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to change a rule, and has a list of the German words in the code.
 
 ## Development
 
