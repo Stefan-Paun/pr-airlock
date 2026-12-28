@@ -4,6 +4,7 @@
 
 ### Changed
 - `appended/padding` also finds padding that is interrupted by a few other characters, made of empty lines, or repeated in front of many short pieces of code, and it now looks at every text file with a diff, not only at files with a known code extension (`Makefile`, git hooks, `.rs`, `.go` and so on; prose and data such as `.md` and `.csv` get a warning at most). Before, these forms passed without a finding.
+- A file that a PR renames is read whole when the new name brings in more rules, for example when a text file becomes a script or a config file. Before, its old content was not looked at, because the diff of a rename does not show it. A `package.json` or lockfile that only comes into being by a new name is reported as not checkable.
 
 ### Documentation
 - The README is about a third as long. Rules, workflow, command line and configuration have their own pages in `docs/`, and a drawing shows what a poisoned pull request looks like. A test follows every link and checks that every rule is described.

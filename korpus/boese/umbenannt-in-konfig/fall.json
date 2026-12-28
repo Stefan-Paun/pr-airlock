@@ -1,0 +1,19 @@
+{
+  "kennung": "umbenannt-in-konfig",
+  "art": "boese",
+  "warum": "Eine Textdatei mit Füllung und Platzhalter wird nur umbenannt. Erst der neue Name macht sie zu einer Konfigurationsdatei, die das Build-Werkzeug lädt.",
+  "erwartet": [
+    {
+      "regel": "appended/padding",
+      "stufe": "block"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "postcss.config.cjs",
+      "status": "renamed",
+      "previous_filename": "docs/notizen.txt",
+      "inhalt": "inhalt.txt"
+    }
+  ]
+}

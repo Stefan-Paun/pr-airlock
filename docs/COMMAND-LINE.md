@@ -65,7 +65,7 @@ node bin/schleuse.mjs selftest --rule 'appended/*'    # one rule or family
 node bin/schleuse.mjs selftest --format md --date 2026-12-28 > docs/METRICS.md
 ```
 
-Every rule runs against a bundled corpus in [`korpus/`](../korpus/): one folder per case with a `fall.json` (id, `boese` = bad or `gut` = good, expected rules, reason; names and reasons are in German) and the diff as a fixture (`kopf` adds the whole file after the change, for rules that read more than the diff).
+Every rule runs against a bundled corpus in [`korpus/`](../korpus/): one folder per case with a `fall.json` (id, `boese` = bad or `gut` = good, expected rules, reason; names and reasons are in German) and the diff as a fixture (`kopf` adds the whole file after the change, for rules that read more than the diff; `inhalt` is the content of a new or only renamed file).
 
 *Bad* cases reproduce only the **shape** of known attacks (padding, appended block, auto-run entry). The payload is an inert placeholder such as `console.log('platzhalter')`, and a hygiene check in `npm test` rejects execution calls, addresses outside reserved example domains, and Base64 or escape runs that decode to text. *Good* cases are harmless changes that are easy to confuse: minified files, build configs, long data lines, editor tasks, translations, lockfile updates.
 

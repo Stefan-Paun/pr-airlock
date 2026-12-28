@@ -2,14 +2,14 @@
 
 Generated on 2026-12-28 with `node bin/schleuse.mjs selftest --format md --date 2026-12-28`. Do not edit by hand: `npm test` checks that this file matches the corpus.
 
-**Corpus:** 91 bad cases (they reproduce the *shape* of known attacks, the content is an inert placeholder) and 87 good cases (harmless changes that are easy to confuse). Everything is in [`korpus/`](../korpus/), one folder per case with a reason. The case names and reasons there are in German.
+**Corpus:** 92 bad cases (they reproduce the *shape* of known attacks, the content is an inert placeholder) and 87 good cases (harmless changes that are easy to confuse). Everything is in [`korpus/`](../korpus/), one folder per case with a reason. The case names and reasons there are in German.
 
 ## Total
 
 | | Result |
 |---|---|
-| Expected findings reported (at the expected level) | 99% (100/101) |
-| Bad cases fully detected | 99% (90/91) |
+| Expected findings reported (at the expected level) | 99% (101/102) |
+| Bad cases fully detected | 99% (91/92) |
 | Good cases with a false alarm (warn or higher) | 7% (6/87) |
 | Deviations | 7 known, 0 open |
 
@@ -19,7 +19,7 @@ Hits: of the bad cases that expect this rule, how many it reports at the expecte
 
 | Rule | Hits | False alarms |
 |---|---:|---:|
-| `appended/padding` | 93% (14/15) | 0% (0/87) |
+| `appended/padding` | 94% (15/16) | 0% (0/87) |
 | `appended/huge-line` | 100% (3/3) | 0% (0/87) |
 | `appended/global-tag` | 100% (6/6) | 0% (0/87) |
 | `marker/polinrider-bat` | 100% (3/3) | 1% (1/87) |

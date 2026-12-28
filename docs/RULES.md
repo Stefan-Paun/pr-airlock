@@ -6,6 +6,8 @@ What each rule looks at, when it blocks, and what it does not see. The [README](
 
 **Execution tokens** are words that a hidden loader can hardly do without: `fromCharCode`, `eval(`, `atob(`, `child_process`, `require(`, `.split(` and similar. **Entropy** measures how evenly the characters of a text are spread; obfuscated code is above that of prose.
 
+**Renamed files.** Most rules look at the lines a PR adds, and a pure rename adds none. If the new name brings in more rules (a text file becomes code, a script becomes a config file), the whole content is read and counts as new.
+
 Contents: [appended code](#appended-code-appended) · [known markers](#known-markers-marker) · [disguised files](#disguised-files-disguise) · [autostart](#autostart-autostart) · [project files](#project-files-project) · [supply chain](#supply-chain-supply-chain) · [configuration and gaps](#configuration-and-gaps-config-check) · [how findings are shown](#how-findings-are-shown)
 
 ## Appended code (`appended/*`)
@@ -31,7 +33,7 @@ It applies to every text file with a diff, also without a known extension (`Make
 
 Config files are the ones a tool loads by itself, recognised by name: `*.config.js`, `.eslintrc.js` and other `.*rc.js`, `*.conf.js`, `.pnpmfile.cjs`, `webpack.*.js` and similar.
 
-Skipped for generated and third-party files: `dist/`, `out/`, `vendor/`, `.next/`, `node_modules/`, `build/` (except config files in it), `*.min.js` and `*-min.js` (also `.mjs`), `*.bundle.js`, lockfiles, source maps, snapshots.
+Skipped for generated and third-party files: `dist/`, `out/`, `vendor/`, `.next/`, `node_modules/`, `build/` (except config files in it), `*.min.js` and `*-min.js` (also `.mjs`), `*.bundle.js`, lockfiles, source maps, snapshots. Not covered: built code that a PR only moves out of such a folder.
 
 ### `appended/global-tag`
 
@@ -147,7 +149,7 @@ Not covered: a PR head that is only passed on as a value, to a script or to an a
 
 ## Supply chain (`supply-chain/*`)
 
-These rules read the diff of manifests and lockfiles, and the head version of a changed `package.json` (up to 1 MB) to rebuild its earlier state exactly. They make no registry requests. When a lockfile or manifest has no diff, or a changed line cannot be tied to a package because the diff context is too short, the run says so with a `check/incomplete` warning (*not checkable*) instead of guessing. Lockfile entries are paired across the whole file, so moving an entry while changing it does not hide the change. In a `scan` only `supply-chain/registry-redirected` applies.
+These rules read the diff of manifests and lockfiles, and the head version of a changed `package.json` (up to 1 MB) to rebuild its earlier state exactly. They make no registry requests. When a lockfile or manifest has no diff or only comes into being by a new name, or a changed line cannot be tied to a package because the diff context is too short, the run says so with a `check/incomplete` warning (*not checkable*) instead of guessing. Lockfile entries are paired across the whole file, so moving an entry while changing it does not hide the change. In a `scan` only `supply-chain/registry-redirected` applies.
 
 ### `supply-chain/source-changed`
 
