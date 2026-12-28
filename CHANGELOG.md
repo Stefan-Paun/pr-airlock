@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Documentation
+- The README is about a third as long. Rules, workflow, command line and configuration have their own pages in `docs/`, and a drawing shows what a poisoned pull request looks like. A test follows every link and checks that every rule is described.
+- The README and the field test page say that an AI assistant classified the findings, not a person.
+
 ### Fixed
 - An `.npmrc` or `.yarnrc*` without a diff (NUL byte, very large) or renamed into place is now read whole. Before, a redirected registry in it passed without a finding.
 - A second `resolved` or `integrity` in the same lockfile entry no longer hides a changed source, and an address added to an npm entry that had none is compared too (another host warns, git and plain `http` block).

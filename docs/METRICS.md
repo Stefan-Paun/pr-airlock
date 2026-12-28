@@ -1,6 +1,6 @@
 # Metrics
 
-Generated on 2026-12-27 with `node bin/schleuse.mjs selftest --format md --date 2026-12-27`. Do not edit by hand: `npm test` checks that this file matches the corpus.
+Generated on 2026-12-28 with `node bin/schleuse.mjs selftest --format md --date 2026-12-28`. Do not edit by hand: `npm test` checks that this file matches the corpus.
 
 **Corpus:** 87 bad cases (they reproduce the *shape* of known attacks, the content is an inert placeholder) and 85 good cases (harmless changes that are easy to confuse). Everything is in [`korpus/`](../korpus/), one folder per case with a reason. The case names and reasons there are in German.
 
@@ -85,6 +85,6 @@ These cases show known limits of the rules. They count in the rates above but do
 
 ## What these numbers say
 
-They show how well each rule recognises the shape it was built for and how often it reports a harmless change that looks similar. The bad cases reproduce shapes known from reports on PolinRider and related campaigns; the good cases were picked by hand because they are easy to confuse.
+They show how well each rule recognises the shape it was built for and how often it reports a harmless change that looks similar. The bad cases reproduce shapes known from reports on PolinRider and related campaigns; the good cases were chosen because they are easy to confuse.
 
-They say nothing about unknown attacks. Someone who knows the rules can build an attack that none of them reports. A hit rate of 100% only means that no known shape in this corpus slips through. The false alarm rate holds for this corpus, not for every project; real projects contain other harmless files. The field test against real pull requests is in the README.
+They say nothing about unknown attacks. Someone who knows the rules can build an attack that none of them reports. A hit rate of 100% only means that no known shape in this corpus slips through. The false alarm rate holds for this corpus, not for every project; real projects contain other harmless files. The field test against real pull requests is in [FIELD-TEST.md](FIELD-TEST.md).

@@ -270,7 +270,7 @@ export function alleBefunde(ergebnis, apiCheck) {
   return [...alle.values()];
 }
 
-/** Jeder Befund braucht genau eine Einordnung von Hand; überzählige Einträge sind ebenfalls ein Fehler. */
+/** Jeder Befund braucht genau eine Einordnung; überzählige Einträge sind ebenfalls ein Fehler. */
 export function pruefeEinordnung(ergebnis, apiCheck, einordnung) {
   const erwartet = new Set(alleBefunde(ergebnis, apiCheck).map((a) => a.k));
   const fehler = [];
@@ -310,7 +310,7 @@ The two ways differ for ${apiCheck.differences.length} of ${apiCheck.checked} PR
 
 ## Findings by rule
 
-Findings of both ways, each counted once. Each was classified by hand from the diff (done by an AI assistant, Claude). *True but harmless*: what the rule says is correct (for example, a workflow file really was changed from a fork), but the change is ordinary. *False alarm*: what the rule says or suspects is not the case.
+Findings of both ways, each counted once. Each was classified by an AI assistant (Claude) that read the diff, not by a person. *True but harmless*: what the rule says is correct (for example, a workflow file really was changed from a fork), but the change is ordinary. *False alarm*: what the rule says or suspects is not the case.
 
 | Rule | Findings | PRs | Attack | True but harmless | False alarm |
 |---|---:|---:|---:|---:|---:|
