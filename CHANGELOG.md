@@ -2,16 +2,23 @@
 
 ## Unreleased
 
+## 1.2.0
+
+### Upgrading from 1.1.0
+- Rule ids, options, output fields and the format of `.schleuse.json` stay the same. The checks are stricter, so a PR that passed with 1.1.0 can now be reported or blocked.
+- If you copied an example workflow, add `edited` to its `types`. The check then also runs when the target branch of a PR changes.
+- A family in `rules`, such as `"disguise/*": "block"`, now raises protected rules too.
+- If a newer push arrives while a run reads the PR, that run ends with an error and judges nothing. The new push has its own run.
+
 ### Changed
 - `appended/padding` also finds padding that is interrupted by a few other characters, made of empty lines, or repeated in front of many short pieces of code, and it now looks at every text file with a diff, not only at files with a known code extension (`Makefile`, git hooks, `.rs`, `.go` and so on; prose and data such as `.md` and `.csv` get a warning at most). Before, these forms passed without a finding.
 - A file that a PR renames is read whole when the new name brings in more rules, for example when a text file becomes a script or a config file. Before, its old content was not looked at, because the diff of a rename does not show it. A `package.json` or lockfile that only comes into being by a new name is reported as not checkable.
 - Findings are listed by level, `block` first, in every report. Before, many warnings could push a block out of the shortened comment on a PR. The console ends with one line that says whether the check passed, and shows the same excerpt only once per line of code.
-
 - The example workflows also run when the target branch of a PR changes (`edited`). Before, a PR that had passed against a branch with a looser configuration kept its result. If you copied an example, add `edited` to its `types`.
 
 ### Documentation
 - `SECURITY.md` says how to report a way around the gate privately, `CONTRIBUTING.md` how to change a rule, with a list of the German words in the code.
-- The README is about a third as long. Rules, workflow, command line and configuration have their own pages in `docs/`, and a drawing shows what a poisoned pull request looks like. A test follows every link and checks that every rule is described.
+- The README is less than half as long. Rules, workflow, command line and configuration have their own pages in `docs/`, and a drawing shows what a poisoned pull request looks like. A test follows every link and checks that every rule is described.
 - The README and the field test page say that an AI assistant classified the findings, not a person.
 - The field test was repeated with the current rules, through git and through the GitHub API: the same findings for all 500 pull requests.
 

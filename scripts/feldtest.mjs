@@ -48,7 +48,7 @@ const ABFRAGE = `query($owner:String!,$name:String!,$zweig:String,$anzahl:Int!){
 
 async function graphql(token, variables) {
   const res = await fetch('https://api.github.com/graphql', {
-    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'schleuse/1.1', 'Content-Type': 'application/json' },
+    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'schleuse/1.2', 'Content-Type': 'application/json' },
     body: JSON.stringify({ query: ABFRAGE, variables }),
   });
   const json = await res.json().catch(() => null);

@@ -57,6 +57,24 @@ test('Auszug und Grund enthalten keine Bidi-Zeichen', async () => {
   assert.doesNotMatch(JSON.stringify(r.befunde), /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/);
 });
 
+test('Befunde: Auch bei Namen über 300 Zeichen trifft eine Ausnahme nur die genannte Datei', async () => {
+  const kurz = `test/fixtures/${'a/'.repeat(141)}b.js`; // genau 300 Zeichen
+  const lang = `${kurz}x/c.js`; // gekürzt derselbe Anzeigename
+  const k = konfig({ exceptions: [{ path: 'test/fixtures/**/b.js', rule: 'appended/global-tag', reason: 'Attrappen für den Test' }] });
+  const inhalt = ["global['!']='8-270-2';" + 'x'.repeat(320)];
+  for (const namen of [[kurz, lang], [lang, kurz]]) {
+    const r = schluss(await pruefeDateien(namen.map((n) => datei(n, inhalt))), k);
+    const tag = r.befunde.filter((b) => b.regel === 'appended/global-tag');
+    assert.deepEqual([tag.length, tag[0]?.unsauber, r.unterdrueckt.length], [1, true, 1]);
+  }
+});
+
+test('Details enthalten keine Bidi-Zeichen', async () => {
+  const zeile = '{ "mcpServers": { "na\u202eme": { "command": "wer\u2066kzeug", "args": ["pro\u200fbe"] } } }';
+  const r = await pruefeDateien([datei('.mcp.json', [zeile], { status: 'added' })]);
+  assert.deepEqual(r.befunde.find((b) => b.regel === 'autostart/agent-config').details, ['MCP server name: werkzeug probe']);
+});
+
 test('Familien-Stufe hebt geschützte Regeln an, senkt sie aber nie; ihr Entfernen zählt als Lockerung', () => {
   const b = (regel, stufe) => befund({ regel, stufe, datei: 'x.ico', warum: 'w' });
   const mit = (stufe, liste) => wendeKonfigAn(liste, wirksameKonfig(konfig({ rules: { 'disguise/*': stufe } }))).befunde.map((x) => x.stufe);
