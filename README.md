@@ -54,7 +54,7 @@ To look at everything that is open right now, for example before you set up the 
 node bin/schleuse.mjs prs owner/repo                   # the 50 newest open PRs, worst first; --limit <n> for more or fewer
 ```
 
-It prints one line per PR and says which ones could not be checked, and how many are older than the limit. Exit code 1: at least one PR reaches the threshold. 2: none does, but at least one could not be checked. 0: neither; PRs beyond the limit do not count. Set a token first, because every PR takes at least three requests. [More](docs/COMMAND-LINE.md#prs-all-open-pull-requests-of-a-repository).
+It prints an overview and says which ones could not be checked, and how many are older than the limit. Exit code 1: at least one PR reaches the threshold. 2: none does, but at least one could not be checked. 0: neither; PRs beyond the limit do not count. Set a token first, because every PR takes at least three requests. [More](docs/COMMAND-LINE.md#prs-all-open-pull-requests-of-a-repository).
 
 All commands, checking a branch before you merge it, exit codes and limits: [docs/COMMAND-LINE.md](docs/COMMAND-LINE.md).
 

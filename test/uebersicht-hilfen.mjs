@@ -11,7 +11,7 @@ const antwort = (daten, status = 200, headers = {}) => new Response(typeof daten
  * prs: [{ nummer, titel, dateien, basis }] in beliebiger Reihenfolge. `stoere(url)` liefert null oder
  * { status } | { wirf: code } | { limit: true } (Stundenlimit verbraucht, Rückstellung weit weg).
  */
-export function fakeGithub(prs, { konfig = null, stoere = () => null, dauer = () => 0 } = {}) {
+export function fakeGithub(prs, { konfig = null, stoere = () => null, dauer = () => 0, blob = null } = {}) {
   const urls = []; const aktiv = new Set(); let hoechstens = 0;
   const voll = (p) => ({ number: p.nummer, title: p.titel ?? `PR ${p.nummer}`, user: { login: 'someone' }, changed_files: p.dateien?.length ?? 1,
     head: { sha: sha(p.nummer), repo: { full_name: 'someone/b' } }, base: { sha: p.basis ?? sha('ba'), repo: { full_name: 'a/b' } } });
@@ -25,7 +25,7 @@ export function fakeGithub(prs, { konfig = null, stoere = () => null, dauer = ()
     const liste = /\/pulls\?.*[?&]page=(\d+)/.exec(url);
     if (liste) return antwort([...prs].sort((a, b) => b.nummer - a.nummer).slice((liste[1] - 1) * 100, liste[1] * 100).map(voll));
     if (url.includes('/contents/')) return konfig ? antwort(JSON.stringify(konfig)) : antwort({}, 404);
-    if (url.includes('/git/blobs/')) return new Response(Buffer.concat([Buffer.from('774f46320001000000015ff000130000', 'hex'), Buffer.alloc(200, 1)]));
+    if (url.includes('/git/blobs/')) return new Response(blob ?? Buffer.concat([Buffer.from('774f46320001000000015ff000130000', 'hex'), Buffer.alloc(200, 1)]));
     const nummer = Number(/\/pulls\/(\d+)/.exec(url)[1]);
     const p = prs.find((x) => x.nummer === nummer);
     if (url.includes('/files?')) return antwort(p.dateien ?? [datei('README.md', ['hi'])]);

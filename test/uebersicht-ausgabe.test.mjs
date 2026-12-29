@@ -20,7 +20,7 @@ const konsole = (u) => uebersichtKonsole(u, { farben: false });
 test('parseArgs: prs mit Limit; unpassende Optionen werden klar abgelehnt', () => {
   assert.equal(parseArgs(['prs', 'a/b']).limit, 50);
   assert.equal(parseArgs(['prs', 'a/b', '--limit', '7', '--fail-on', 'warn']).limit, 7);
-  for (const l of ['0', '-1', '1.5', 'x', '', '1e3']) assert.throws(() => parseArgs(['prs', 'a/b', '--limit', l]), /--limit must be/, l);
+  for (const l of ['0', '-1', '1.5', 'x', '', '1e3', '3001']) assert.throws(() => parseArgs(['prs', 'a/b', '--limit', l]), /--limit must be/, l);
   assert.throws(() => parseArgs(['prs']), /Which repository/);
   assert.throws(() => parseArgs(['prs', 'a/b', 'c/d']), /Which repository/);
   assert.throws(() => parseArgs(['prs', 'a/b', '--sarif', 'x']), /different commits/);
@@ -62,7 +62,7 @@ test('Präparierter Titel: keine Steuerzeichen, keine zweite Zeile, kein Markdow
   for (const t of [konsole(u), uebersichtMarkdown(u), JSON.stringify(uebersichtJson(u))]) assert.doesNotMatch(t, steuer);
   assert.ok(konsole(u).split('\n').every((z) => !z.trimStart().startsWith('::')));
   const m = uebersichtMarkdown(u);
-  const zeilen = m.split('\n').filter((z) => /^\| .*#[12] /.test(z));
+  const zeilen = m.split('\n').filter((z) => /^\| .*#[12]` /.test(z));
   assert.equal(zeilen.length, 2);
   assert.deepEqual(zeilen.map((z) => z.split('|').length), [8, 6], 'der Titel öffnet keine neue Spalte');
   assert.doesNotMatch(m.replace(/`[^`\n]*`/g, ''), /evil|<img|@someone|\*\*f/);
@@ -104,4 +104,10 @@ test('CLI prs: alle drei Exit-Codes, Berichte auf der Platte, --sarif und kaputt
     assert.deepEqual([kaputt.status, kaputt.stdout], [2, '']);
     assert.match(kaputt.stderr, /^schleuse: GitHub 404/m);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('Hinweise stehen im Klartext da: Ein PR mit ungelesener Datei sieht nicht sauber aus; Emoji im Titel bleibt ganz', async () => {
+  const exe = { filename: 'tool.exe', status: 'added', additions: 0, deletions: 0, sha: sha(9) };
+  const u = await uebersicht([{ nummer: 1, dateien: [exe], titel: 'x'.repeat(78) + '😀'.repeat(80) }]);
+  for (const t of [konsole(u), uebersichtMarkdown(u)]) { assert.match(t, /tool\.exe/); assert.ok(t.isWellFormed()); }
 });

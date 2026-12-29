@@ -26,7 +26,7 @@ test('Pagination: mehr als 100 offene PRs, jeder genau einmal, auch wenn beim Bl
   const { prs, mehr } = await client({ fetchImpl: gh.fetchImpl }).offenePrs('a', 'b');
   assert.equal(mehr, false);
   assert.deepEqual(prs.map((p) => p.number), Array.from({ length: 230 }, (_, i) => 230 - i));
-  assert.equal(gh.urls.length, 3);
+  assert.equal(gh.urls.length, 6, 'zweimal gelesen, weil es mehrere Seiten sind');
   assert.ok(gh.urls.every((u) => /pulls\?state=open&sort=created&direction=desc&per_page=100&page=\d$/.test(u)));
 
   const verrutscht = fakeGithub(viele(150));
@@ -40,7 +40,9 @@ test('Pagination: mehr als 100 offene PRs, jeder genau einmal, auch wenn beim Bl
 test('Pagination: Nach 30 Seiten ist die Zahl als Mindestwert gekennzeichnet', async () => {
   const gh = fakeGithub(viele(3100));
   const { u } = await lauf(gh, { limit: 1 });
-  assert.deepEqual([u.offen, u.offenMindestens, u.jenseits], [3000, true, 2999]);
+  assert.deepEqual([u.offen, u.offenMindestens, u.jenseits], [3000, true, 3000]);
+  const voll = (await lauf(gh, { limit: 3000 })).u;
+  assert.deepEqual([voll.geprueft.length, voll.jenseits], [3000, 1], 'die abgeschnittenen verschwinden nicht still');
 });
 
 test('Limit: die neuesten zuerst, der Rest wird gezählt und ändert den Exit-Code nicht', async () => {
@@ -92,8 +94,8 @@ test('Konfiguration: ein Fehler beim Laden wird nicht für die übrigen PRs geme
   let n = 0;
   const gh = fakeGithub(viele(6), { stoere: (url) => (url.includes('/contents/') && n++ < 2 ? { status: 502 } : null) });
   const { u } = await lauf(gh);
-  assert.ok(u.geprueft.filter((p) => p.regeln.includes('config/invalid')).length <= 3);
-  assert.equal(u.geprueft.find((p) => p.nummer === 1).stufe, 'none');
+  assert.ok(u.geprueft.every((p) => p.stufe === 'none'), 'kein falscher Block config/invalid');
+  assert.ok(u.geprueft.some((p) => p.nummer === 1));
 });
 
 test('Ein kaputter PR zwischen zwei guten: nicht geprüft mit Grund, der Lauf geht weiter, Exit 2', async () => {
@@ -145,4 +147,54 @@ test('Scheitert schon die Liste, ist das ein Fehler und kein leeres Ergebnis; ke
   await assert.rejects(lauf(fakeGithub([], { stoere: () => ({ status: 404 }) })), /GitHub 404 for \/repos\/a\/b\/pulls/);
   const leer = await lauf(fakeGithub([]));
   assert.deepEqual([leer.u.offen, leer.code], [0, 0]);
+});
+
+test('Pagination: Schließt beim Blättern ein PR, geht trotzdem keiner verloren', async () => {
+  const gh = fakeGithub(viele(150).map((p) => (p.nummer === 50 ? { ...p, dateien: [BOESE] } : p)));
+  let erste = true;
+  const fetchImpl = async (...a) => { const r = await gh.fetchImpl(...a); if (erste) { erste = false; gh.prs.splice(gh.prs.findIndex((p) => p.nummer === 140), 1); } return r; };
+  const r = await client({ fetchImpl }).offenePrs('a', 'b');
+  assert.ok(r.prs.some((p) => p.number === 50));
+  assert.deepEqual(r.prs.map((p) => p.number), [...r.prs.map((p) => p.number)].sort((a, b) => b - a));
+});
+
+test('Pagination: Eine kurze Seite mit Link auf die nächste ist nicht das Ende; eine nie ruhende Liste ist ein Fehler', async () => {
+  const seite = (nummern, link) => new Response(JSON.stringify(nummern.map((number) => ({ number }))), { headers: link ? { link } : {} });
+  const kurz = async (url) => (/page=1$/.test(url) ? seite([3, 2], '<https://api.github.com/x>; rel="next"') : seite([1], '<https://api.github.com/x>; rel="prev"'));
+  assert.deepEqual((await client({ fetchImpl: kurz }).offenePrs('a', 'b')).prs.map((p) => p.number), [3, 2, 1]);
+  let n = 1000;
+  const unruhig = async (url) => (/page=1$/.test(url) ? seite([2000], '<https://api.github.com/x>; rel="next"') : seite([n--]));
+  await assert.rejects(client({ fetchImpl: unruhig }).offenePrs('a', 'b'), /kept changing/);
+});
+
+test('Netzfehler bei Konfiguration oder Datei: nicht geprüft und Exit 2, weder falscher Block noch bestanden', async () => {
+  for (const teil of ['/contents/', '/git/blobs/']) {
+    for (const stoerung of [{ status: 502 }, { wirf: 'ECONNRESET' }]) {
+      const { u, code } = await lauf(fakeGithub([{ nummer: 1, dateien: [BINAER] }], { stoere: (url) => (url.includes(teil) ? stoerung : null) }));
+      assert.deepEqual([nummern(u.geprueft), nummern(u.nichtGeprueft), u.gestoppt, code], [[], [1], false, 2], teil);
+    }
+  }
+  // Ein 4xx auf die Datei selbst hängt am PR: derselbe Befund wie bei `pr`.
+  const { u } = await lauf(fakeGithub([{ nummer: 1, dateien: [BINAER] }], { stoere: (url) => (url.includes('/git/blobs/') ? { status: 422 } : null) }));
+  assert.deepEqual(u.geprueft.map((p) => p.regeln), [['check/incomplete']]);
+});
+
+test('Ungelesene Datei: grob geratene Befunde zählen nicht, echte Funde in gelesenen Dateien schon', async () => {
+  const task = '      "runOptions": { "runOn": "folderOpen" }, "command": "npm run dev"';
+  const d = { filename: '.vscode/tasks.json', status: 'modified', additions: 1, deletions: 1, sha: sha('7a'), patch: `@@ -1,1 +1,1 @@\n-${task}\n+  ${task}` };
+  const gesperrt = { stoere: (url) => (url.includes('/git/blobs/') ? { limit: true } : null) };
+  const allein = await lauf(fakeGithub([{ nummer: 1, dateien: [d] }], gesperrt));
+  assert.deepEqual([nummern(allein.u.nichtGeprueft), allein.code], [[1], 2]);
+  const mit = await lauf(fakeGithub([{ nummer: 1, dateien: [d, BOESE] }], gesperrt));
+  assert.deepEqual([mit.u.geprueft[0].teilweise, mit.code], [true, 1]);
+  assert.ok(!mit.u.geprueft[0].regeln.some((r) => /vscode-task|incomplete/.test(r)), mit.u.geprueft[0].regeln.join());
+});
+
+test('Sekundäres Limit: Nach der ersten Sperre geht keine Anfrage mehr hinaus, auch nicht für die übrigen Dateien', async () => {
+  const schriften = Array.from({ length: 40 }, (_, i) => ({ ...BINAER, filename: `public/${i}.woff2`, sha: sha(900 + i) }));
+  const gh = fakeGithub([{ nummer: 1, dateien: schriften }], { stoere: (url) => (url.includes('/git/blobs/') ? { status: 429 } : null) });
+  const { u, code } = await lauf(gh);
+  assert.deepEqual([u.gestoppt, code], [true, 2]);
+  const blobs = gh.urls.filter((x) => x.includes('/git/blobs/')).length;
+  assert.ok(blobs < 40, `${blobs} Anfragen`);
 });

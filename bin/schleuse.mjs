@@ -3,7 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { githubToken, client, parsePrRef, parseRepoRef } from '../lib/github.mjs';
+import { githubToken, client, parsePrRef, parseRepoRef, MAX_LISTE_SEITEN } from '../lib/github.mjs';
 import { pruefePr, pruefeLokal } from '../lib/pruefung.mjs';
 import { pruefeOffene, uebersichtCode, STANDARD_LIMIT } from '../lib/uebersicht.mjs';
 import { pruefeDiff, pruefeScan, repoPfad, repoWurzel, pfadAb } from '../lib/lokal.mjs';
@@ -111,7 +111,7 @@ export function parseArgs(argv) {
     if (o.ziel.length !== 1) throw new Error('Which repository? e.g. schleuse prs owner/repo');
     if (o.sarif) throw new Error('--sarif does not work with prs: the findings belong to different commits. Use schleuse pr owner/repo#123 --sarif <path> for one pull request');
     if (o.base || o.repo) throw new Error('prs: --base and --repo do not apply, the configuration comes from the target commit of each pull request');
-    if (o.limit !== null && !/^[1-9]\d{0,5}$/.test(o.limit)) throw new Error('--limit must be a whole number from 1');
+    if (o.limit !== null && !(/^[1-9]\d{0,3}$/.test(o.limit) && Number(o.limit) <= MAX_LISTE_SEITEN * 100)) throw new Error(`--limit must be a whole number from 1 to ${MAX_LISTE_SEITEN * 100}`);
     o.limit = o.limit === null ? STANDARD_LIMIT : Number(o.limit);
     return o;
   }
