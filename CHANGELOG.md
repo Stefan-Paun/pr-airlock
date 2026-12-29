@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- `schleuse prs owner/repo` checks all open pull requests of a repository and prints an overview, worst first (`--limit`, `--json`, `--md`). A pull request that could not be checked is listed with the reason and never counts as clean.
+
 ## 1.2.0
 
 ### Upgrading from 1.1.0
