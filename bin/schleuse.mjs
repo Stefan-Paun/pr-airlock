@@ -3,13 +3,15 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { githubToken, client, parsePrRef } from '../lib/github.mjs';
+import { githubToken, client, parsePrRef, parseRepoRef, MAX_LISTE_SEITEN } from '../lib/github.mjs';
 import { pruefePr, pruefeLokal } from '../lib/pruefung.mjs';
+import { pruefeOffene, uebersichtCode, STANDARD_LIMIT } from '../lib/uebersicht.mjs';
 import { pruefeDiff, pruefeScan, repoPfad, repoWurzel, pfadAb } from '../lib/lokal.mjs';
 import { toConsole, fuersLog } from '../lib/bericht/konsole.mjs';
 import { toMarkdown } from '../lib/bericht/markdown.mjs';
 import { toSarif } from '../lib/bericht/sarif.mjs';
 import { toJson } from '../lib/bericht/json.mjs';
+import { uebersichtKonsole, uebersichtMarkdown, uebersichtJson } from '../lib/bericht/uebersicht.mjs';
 import { STUFEN } from '../lib/befund.mjs';
 import { saeubere } from '../lib/diff.mjs';
 import { configPruefe, configZeige } from '../lib/konfig/befehl.mjs';
@@ -21,6 +23,7 @@ const HILFE = `schleuse – gate for incoming pull requests (PolinRider-style re
 
 Usage (from a clone, "schleuse" is short for: node <clone>/bin/schleuse.mjs):
   schleuse pr <owner/repo#123 | PR URL>   check a pull request via the GitHub API (never checks out or runs it)
+  schleuse prs <owner/repo | repo URL>    check all open pull requests of a repository, newest first, and print an overview
   schleuse files <path...>                check local files as if they were fully added
   schleuse config check [file]            validate a .schleuse.json (default ./.schleuse.json)
   schleuse config show [file]             print the effective configuration (defaults + file + --fail-on)
@@ -35,9 +38,10 @@ Options:
   --repo <path>               repository for diff (default: current directory)
   --base <ref>                files/config show: read .schleuse.json from the merge-base with <ref>, never from the working tree;
                               diff/scan: main branch for the base (default: origin/HEAD, main, master)
+  --limit <n>                 prs: check at most this many pull requests (default: ${STANDARD_LIMIT}); the output says how many are left
   --json <path>               write findings as JSON
   --md <path>                 write a Markdown report
-  --sarif <path>              write a SARIF 2.1.0 report (GitHub code scanning)
+  --sarif <path>              write a SARIF 2.1.0 report (GitHub code scanning); not for prs
   -h, --help                  this help
 
 Selftest options:
@@ -51,6 +55,8 @@ Selftest options:
 
 Order: --fail-on > .schleuse.json (base branch only; for pr via API at the target commit) > defaults.
 Token: GITHUB_TOKEN, GH_TOKEN or \`gh auth token\`. Exit codes: 0 clean/below threshold, 1 findings at threshold, 2 usage/API error.
+  prs: 1 if any pull request reaches the threshold, else 2 if any could not be checked (error, rate limit), else 0.
+  Pull requests beyond --limit do not change the exit code.
 `;
 
 // Alte deutsche Namen laufen weiter, stehen aber nicht mehr in der Hilfe.
@@ -58,7 +64,7 @@ const ALTE_BEFEHLE = new Map([['selbsttest', 'selftest']]);
 const ALTE_UNTERBEFEHLE = new Map([['pruefe', 'check'], ['zeige', 'show']]);
 
 export function parseArgs(argv) {
-  const o = { befehl: null, ziel: [], failOn: null, base: null, json: null, md: null, sarif: null, repo: null, format: null, regel: [], datum: null, korpus: null };
+  const o = { befehl: null, ziel: [], failOn: null, base: null, json: null, md: null, sarif: null, repo: null, limit: null, format: null, regel: [], datum: null, korpus: null };
   let ende = false;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -72,6 +78,7 @@ export function parseArgs(argv) {
     else if (a === '--json') o.json = next();
     else if (a === '--md') o.md = next();
     else if (a === '--sarif') o.sarif = next();
+    else if (a === '--limit') o.limit = next();
     else if (a === '--format') o.format = next();
     else if (a === '--rule' || a === '--regel') o.regel.push(next());
     else if (a === '--date' || a === '--datum') o.datum = next();
@@ -82,7 +89,8 @@ export function parseArgs(argv) {
   }
   if (!o.befehl) return { ...o, befehl: 'help' };
   o.befehl = neuerName(ALTE_BEFEHLE, o.befehl);
-  if (!['pr', 'files', 'diff', 'scan', 'config', 'selftest'].includes(o.befehl)) throw new Error(`Unknown command ${o.befehl}`);
+  if (!['pr', 'prs', 'files', 'diff', 'scan', 'config', 'selftest'].includes(o.befehl)) throw new Error(`Unknown command ${o.befehl}`);
+  if (o.limit !== null && o.befehl !== 'prs') throw new Error('--limit only applies to prs');
   const nurSelbsttest = o.format !== null || o.regel.length || o.datum !== null || o.korpus !== null;
   if (o.befehl === 'selftest') {
     if (o.ziel.length) throw new Error('selftest takes no arguments');
@@ -99,6 +107,14 @@ export function parseArgs(argv) {
     if (o.ziel.length > 2) throw new Error('At most one file');
     return o;
   }
+  if (o.befehl === 'prs') {
+    if (o.ziel.length !== 1) throw new Error('Which repository? e.g. schleuse prs owner/repo');
+    if (o.sarif) throw new Error('--sarif does not work with prs: the findings belong to different commits. Use schleuse pr owner/repo#123 --sarif <path> for one pull request');
+    if (o.base || o.repo) throw new Error('prs: --base and --repo do not apply, the configuration comes from the target commit of each pull request');
+    if (o.limit !== null && !(/^[1-9]\d{0,3}$/.test(o.limit) && Number(o.limit) <= MAX_LISTE_SEITEN * 100)) throw new Error(`--limit must be a whole number from 1 to ${MAX_LISTE_SEITEN * 100}`);
+    o.limit = o.limit === null ? STANDARD_LIMIT : Number(o.limit);
+    return o;
+  }
   if ((o.befehl === 'diff' || o.befehl === 'scan') && o.ziel.length > 1) throw new Error(`${o.befehl}: at most one argument`);
   if (o.befehl !== 'diff' && o.befehl !== 'scan' && !o.ziel.length) throw new Error(o.befehl === 'pr' ? 'Which PR? e.g. schleuse pr owner/repo#123' : 'Which files?');
   return o;
@@ -112,15 +128,15 @@ export function exitCode(ergebnis, failOn) {
 // Läuft die CLI selbst in einem Actions-Workflow, landet ihre Ausgabe im Job-Log: dann wie in der Action entschärfen.
 const fuersTerminal = (s) => (process.env.GITHUB_ACTIONS === 'true' ? fuersLog(s) : s);
 
-async function schreibeBerichte(o, ergebnis) {
+async function schreibeBerichte(o, texte) {
   const fehler = [];
   const schreibe = async (option, pfad, text) => {
     if (!pfad) return;
     try { await writeFile(pfad, text()); } catch (e) { fehler.push(`Could not write ${option} ${pfad}: ${e.code === 'ENOENT' ? 'the folder does not exist' : e.message}`); }
   };
-  await schreibe('--json', o.json, () => JSON.stringify(toJson(ergebnis), null, 1));
-  await schreibe('--md', o.md, () => toMarkdown(ergebnis));
-  await schreibe('--sarif', o.sarif, () => JSON.stringify(toSarif(ergebnis), null, 1));
+  await schreibe('--json', o.json, texte.json);
+  await schreibe('--md', o.md, texte.md);
+  await schreibe('--sarif', o.sarif, texte.sarif);
   if (fehler.length) throw new Error(fehler.join('; '));
 }
 
@@ -134,14 +150,13 @@ async function main() {
     process.stdout.write(r.stdout.endsWith('\n') ? r.stdout : r.stdout + '\n');
     return r.code;
   }
+  if (o.befehl === 'prs') return prsBefehl(o, log);
   let ergebnis;
   const eingaben = { failOn: o.failOn };
   if (o.befehl === 'pr') {
     if (o.ziel.length > 1) throw new Error('One PR at a time');
     const ref = parsePrRef(o.ziel[0]);
-    const token = await githubToken();
-    if (!token) log('no GitHub token found: GitHub allows 60 requests per hour without one (set GITHUB_TOKEN or run gh auth login)');
-    ergebnis = await pruefePr(client({ token, log }), ref, { log, eingaben });
+    ergebnis = await pruefePr(await github(log), ref, { log, eingaben });
   } else if (o.befehl === 'diff') {
     ergebnis = await pruefeDiff(repoPfad(o.repo), o.ziel[0], { log, basis: o.base, eingaben });
   } else if (o.befehl === 'scan') {
@@ -157,8 +172,26 @@ async function main() {
     if (!wurzel) ergebnis.meta.hinweise.push('This folder is not inside a git repository, so file names count from here. Rules for certain paths (.vscode/tasks.json, .github/workflows/, ...) only match if you call this from the top folder of the project.');
   }
   console.log(fuersTerminal(toConsole(ergebnis))); // zuerst: Ein falscher Berichtspfad darf das Ergebnis nicht verschlucken
-  await schreibeBerichte(o, ergebnis);
+  await schreibeBerichte(o, {
+    json: () => JSON.stringify(toJson(ergebnis), null, 1),
+    md: () => toMarkdown(ergebnis),
+    sarif: () => JSON.stringify(toSarif(ergebnis), null, 1),
+  });
   return exitCode(ergebnis, o.failOn);
+}
+
+async function github(log) {
+  const token = await githubToken();
+  if (!token) log('no GitHub token found: GitHub allows 60 requests per hour without one (set GITHUB_TOKEN or run gh auth login)');
+  return client({ token, log });
+}
+
+async function prsBefehl(o, log) {
+  const ref = parseRepoRef(o.ziel[0]);
+  const u = await pruefeOffene(await github(log), ref, { limit: o.limit, log, eingaben: { failOn: o.failOn } });
+  console.log(fuersTerminal(uebersichtKonsole(u)));
+  await schreibeBerichte(o, { json: () => JSON.stringify(uebersichtJson(u), null, 1), md: () => uebersichtMarkdown(u) });
+  return uebersichtCode(u);
 }
 
 async function configBefehl(o) {

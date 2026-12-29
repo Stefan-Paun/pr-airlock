@@ -13,20 +13,36 @@ cd ~/my-project
 node ~/pr-airlock/bin/schleuse.mjs scan                       # every git-tracked file: "I cloned this, is it clean?"
 node ~/pr-airlock/bin/schleuse.mjs diff main...some-branch    # a branch, before you merge or check it out
 node ~/pr-airlock/bin/schleuse.mjs files postcss.config.mjs public/fonts/icons.woff2
+node ~/pr-airlock/bin/schleuse.mjs prs owner/repo             # all open pull requests, as an overview
 node ~/pr-airlock/bin/schleuse.mjs pr owner/repo#1 --md report.md --sarif report.sarif --fail-on warn
 ```
 
 `--help` lists all commands and options. It writes `schleuse` for `node <clone>/bin/schleuse.mjs`.
 
-**Exit codes:** 0 clean or below the threshold, 1 findings at or above `--fail-on`, 2 usage or API error.
+**Exit codes:** 0 clean or below the threshold, 1 findings at or above `--fail-on`, 2 usage or API error. [`prs`](#prs-all-open-pull-requests-of-a-repository) also uses 2 when a pull request could not be checked.
 
-**Reports:** `--json`, `--md` and `--sarif` write files, in addition to the output in the terminal.
+**Reports:** `--json`, `--md` and `--sarif` write files, in addition to the output in the terminal. `prs` has no `--sarif`.
 
 ## `pr`: a pull request on GitHub
 
 **Token.** `pr` works without a token for public repositories, but GitHub then allows only [60 requests per hour](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) for your IP address. A PR takes at least four requests, plus one for each file that has to be read whole. For more than a few PRs set `GITHUB_TOKEN`, or log in once with `gh auth login`; Schleuse then uses that token. When the limit is used up and the reset is more than six minutes away, it stops with a message instead of waiting.
 
 **Network.** A read from the API that fails on the way (connection error, or status 500, 502, 503, 504) is repeated up to two times, at most ten times per run. If it still fails, the file counts as unchecked, or the run ends with exit code 2 and the reason. Behind a proxy: Node ignores `HTTPS_PROXY` unless you also set `NODE_USE_ENV_PROXY=1`, which needs [Node 22.21](https://nodejs.org/docs/latest-v22.x/api/cli.html#node_use_env_proxy1) or 24.
+
+## `prs`: all open pull requests of a repository
+
+```sh
+node ~/pr-airlock/bin/schleuse.mjs prs owner/repo --limit 100 --md overview.md --json overview.json
+```
+
+Checks every open pull request the way `pr` does, up to three at a time, and prints an overview: level, number, commit, number of findings, title and rules. The worst come first, and within a level the newest. For the findings themselves call `pr` with the number. It only reads; nothing is written to GitHub.
+
+- **Limit.** The 50 newest pull requests are checked, `--limit <n>` changes that (up to 3,000). The output always says how many older ones were left out (`beyondLimit` in the JSON). The list itself is read up to 3,000 pull requests; if there are more, the number is marked as *at least* (`openIsMinimum`).
+- **Not checked is not clean.** If a pull request cannot be read (not found, network error, new push while reading), it is listed under *Not checked* with the reason, and the run goes on. When the rate limit is used up, the run stops, keeps its results and lists the remaining pull requests as not checked. If only some files of a pull request could not be read because of the network or that limit, it counts as checked only if the files that were read already reach the threshold; it is then marked *only partly read* (`partlyRead`). `pr` is different here: it reports such files as [`check/incomplete`](RULES.md#checkincomplete).
+- **Exit codes.** 1 if at least one pull request reaches its threshold. 2 if none does, but at least one could not be checked. Otherwise 0. Pull requests beyond the limit do not change the exit code, because you chose the limit. A wrong call, or a list of pull requests that cannot be read, is also 2.
+- **Configuration.** The `.schleuse.json` of each pull request's target commit applies, loaded once per commit. `--fail-on` overrides its `failOn` for all of them.
+- **Requests.** One per 100 open pull requests (at least twice that if there are more than 100, because pull requests that close in between shift the pages), at least three per checked pull request, and one per target commit for the configuration. Without a token the 60 requests per hour are used up after fewer than 20 pull requests.
+- **No SARIF.** `--sarif` is refused: the findings belong to different commits, and a SARIF report describes one.
 
 ## `files`: single files
 
