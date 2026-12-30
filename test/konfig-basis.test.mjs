@@ -16,7 +16,7 @@ function attrappe({ basisText = null, dateien, kopfText, basisFehler }) {
   const aufrufe = [];
   return {
     aufrufe,
-    pr: async () => ({ number: 1, title: 't', user: { login: 'u' }, head: { sha: 'h', repo: { full_name: 'x/r' } }, base: { sha: BASIS, repo: { full_name: 'o/r' } }, changed_files: dateien.length }),
+    pr: async () => ({ number: 1, title: 't', user: { login: 'u' }, head: { sha: 'd'.repeat(40), repo: { full_name: 'x/r' } }, base: { sha: BASIS, repo: { full_name: 'o/r' } }, changed_files: dateien.length }),
     prDateien: async () => dateien,
     dateiAn: async (o, r, pfad, sha) => { aufrufe.push({ pfad, sha }); if (basisFehler) throw new Error(basisFehler); return basisText == null ? null : Buffer.from(basisText); },
     blobBytes: async (o, r, sha) => (sha === KOPF_SHA ? Buffer.from(kopfText ?? '') : null),
@@ -107,7 +107,7 @@ test('Ohne Datei exakt wie vorher: alte Fixtures, gleiche Befunde mit und ohne B
   assert.deepEqual(lokal.unterdrueckt, []);
   assert.equal(lokal.konfig.failOn, 'block');
   const a = await pruefePr(attrappe({ dateien: [boese] }), ref);
-  const ohneBase = { ...attrappe({ dateien: [boese] }), pr: async () => ({ number: 1, head: { sha: 'h', repo: { full_name: 'x/r' } }, base: { repo: { full_name: 'o/r' } } }) };
+  const ohneBase = { ...attrappe({ dateien: [boese] }), pr: async () => ({ number: 1, head: { sha: 'd'.repeat(40), repo: { full_name: 'x/r' } }, base: { repo: { full_name: 'o/r' } } }) };
   const b = await pruefePr(ohneBase, ref);
   assert.deepEqual(a.befunde, b.befunde);
   assert.equal(a.befunde.length, 1);

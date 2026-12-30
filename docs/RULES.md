@@ -200,7 +200,8 @@ Without a diff (NUL byte, too large), or when the file was renamed or moved to t
 - code, an `.npmrc` or `.yarnrc*`, a font, a changed workflow, `tasks.json` or agent configuration that could not be loaded whole;
 - a code file larger than 5 MB, built JavaScript included;
 - a file whose content makes a rule stop with an error;
-- the file list itself, cut at 3,000 files or shorter than the PR says.
+- the file list itself, cut at 3,000 files or shorter than the PR says;
+- the whole PR, because it or its base kept changing while it was read, or GitHub did not name its head commit.
 
 It warns when it is only an image, the end of a generated JSON or YAML file over 5 MB (a lockfile, or data in `dist/`, `build/`, `out/`, `vendor/`), or a manifest or lockfile whose dependencies could not be compared.
 

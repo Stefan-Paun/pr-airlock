@@ -74,7 +74,7 @@ test('pruefePr: erkennt Fork, lädt Blobs nur für Binärdateien, liefert Meta',
   const font = { filename: 'public/fonts/fa-solid-400.woff2', status: 'added', additions: 0, deletions: 0, sha: 'b'.repeat(40) };
   const blobs = [];
   const gh = {
-    pr: async () => ({ title: 'feat: x', user: { login: 'someone' }, head: { sha: 'abc1234', repo: { full_name: 'someone/ui' } }, base: { repo: { full_name: 'org/ui' } } }),
+    pr: async () => ({ title: 'feat: x', user: { login: 'someone' }, head: { sha: 'c'.repeat(40), repo: { full_name: 'someone/ui' } }, base: { repo: { full_name: 'org/ui' } } }),
     prDateien: async () => [boese, font, datei('README.md', ['hi'])],
     blobBytes: async (o, r, sha) => { blobs.push(sha); return Buffer.from("global['r']=require;eval(" + pseudoBlob(200)); },
   };
