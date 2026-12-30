@@ -27,7 +27,7 @@ async function simuliere({ basisText, dateien, failOn }) {
   await writeFile(event, JSON.stringify({ pull_request: { number: 7 }, repository: { full_name: 'org/repo' } }));
   const summary = path.join(dir, 's.md'); await writeFile(summary, '');
   const fetchImpl = async (url) => {
-    if (url.endsWith('/pulls/7')) return antwort({ number: 7, head: { sha: 'abc', repo: { full_name: 'org/repo' } }, base: { sha: BASIS, repo: { full_name: 'org/repo' } } });
+    if (url.endsWith('/pulls/7')) return antwort({ number: 7, head: { sha: 'c'.repeat(40), repo: { full_name: 'org/repo' } }, base: { sha: BASIS, repo: { full_name: 'org/repo' } } });
     if (url.includes('/pulls/7/files')) return antwort(dateien);
     if (url.includes('/contents/.schleuse.json')) {
       if (basisText == null) return { ok: false, status: 404, headers: new Headers(), text: async () => '{}' };

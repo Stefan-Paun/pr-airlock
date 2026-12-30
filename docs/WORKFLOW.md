@@ -47,7 +47,7 @@ Outputs: `level` (`block`, `warn`, `info` or `none`) and `findings` (their numbe
 
 ## Which commit is judged
 
-A run judges only the commit it was started for. GitHub's file list always shows the newest state of a PR, so Schleuse compares the head commit before and after reading the list. If a newer push is already there, the run fails with a message and judges nothing; the push has its own run. Re-running the job of an older commit fails for the same reason. The report and the comment name the commit.
+A run judges only the commit it was started for. GitHub's file list always shows the newest state of a PR, so Schleuse compares the head commit before and after reading the list. If a newer push is already there, the run fails with a message and judges nothing; the push has its own run. Re-running the job of an older commit fails for the same reason. If only the base commit changes meanwhile, the run starts again once, so that the configuration comes from the new base; if it changes again, the result is a `check/incomplete` at `block`. The report and the comment name the commit.
 
 ## Versions
 

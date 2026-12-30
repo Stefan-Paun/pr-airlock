@@ -8,7 +8,7 @@ import { pseudoBlob, fuellung, datei } from './hilfen.mjs';
 
 const antwort = (daten) => ({ ok: true, status: 200, headers: new Headers(), text: async () => JSON.stringify(daten) });
 
-async function simuliere({ dateien, comment = 'false', failOn = 'block', vorhandeneKommentare = [], eventHead, apiHeads = ['abc'], sarifOrdner = '' }) {
+async function simuliere({ dateien, comment = 'false', failOn = 'block', vorhandeneKommentare = [], eventHead, apiHeads = ['a'.repeat(40)], sarifOrdner = '' }) {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'schleuse-action-'));
   const event = path.join(dir, 'event.json');
   await writeFile(event, JSON.stringify({ pull_request: { number: 7, ...(eventHead ? { head: { sha: eventHead } } : {}) }, repository: { full_name: 'org/repo' } }));
@@ -118,7 +118,7 @@ test('Action: beurteilt nur den Commit, für den der Lauf gilt', async () => {
   const mit = (eventHead, apiHeads, mehr = {}) => simuliere({ dateien: harmlos, eventHead, apiHeads, ...mehr });
   await assert.rejects(mit(A, [B]), /This run is for commit aaaaaaa, but the pull request is at bbbbbbb now\. Nothing was judged/);
   await assert.rejects(mit(A, [A, B]), /changed from commit aaaaaaa to bbbbbbb while its files were being read\. Nothing was judged/);
-  await assert.rejects(mit(undefined, [A, B]), /while its files were being read/, 'auch ohne SHA im Event');
+  assert.ok((await mit(undefined, [A, B])).logs.some((l) => /commit bbbbbbb/.test(l)), 'ohne SHA im Event gilt der neue Stand');
   // Kurz nach dem Push kann die API noch den alten Stand liefern: dann noch einmal lesen statt rot werden.
   const spaet = await mit(A, [B, A]);
   assert.equal(spaet.stufe, 'none');

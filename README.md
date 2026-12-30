@@ -79,6 +79,8 @@ Then allow the event for this one file ([GitHub's guide](https://docs.github.com
 
 Make the check required in branch protection. A PR cannot edit it away, because the workflow file comes from your default branch. Add no other steps to this workflow: it needs no checkout, and running PR code with this event is what leaks secrets.
 
+A result holds for exactly one commit, the one named in the report: if a newer push arrives while the PR is being read, that run fails and the push has its own; if only the target branch moves, or you called the command line tool, Schleuse starts again once with the new state and blocks if that changes too.
+
 There is a weaker way without a policy, [`examples/schleuse-pull-request.yml`](examples/schleuse-pull-request.yml): a fork can change that check in its own PR. **Neither way has been run live since the change of 2 December 2026**; the steps follow GitHub's documentation. The comparison, inputs, outputs and versions are in [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
 This page describes the `main` branch. What came after the last release is in the [changelog](CHANGELOG.md) under *Unreleased*; `@v1` does not have it yet.

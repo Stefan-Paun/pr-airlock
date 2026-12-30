@@ -26,6 +26,8 @@ node ~/pr-airlock/bin/schleuse.mjs pr owner/repo#1 --md report.md --sarif report
 
 **Token.** `pr` works without a token for public repositories, but GitHub then allows only [60 requests per hour](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) for your IP address. A PR takes at least four requests, plus one for each file that has to be read whole. For more than a few PRs set `GITHUB_TOKEN`, or log in once with `gh auth login`; Schleuse then uses that token. When the limit is used up and the reset is more than six minutes away, it stops with a message instead of waiting.
 
+**Which commit.** The result holds for the commit named in the report. Schleuse reads the pull request again after the file list, which is one of the requests above. If its head or base commit has changed, it starts again once with the new state. If that changes too, or GitHub does not name the head commit, nothing is judged and the only finding is a [`check/incomplete`](RULES.md#checkincomplete) at `block`.
+
 **Network.** A read from the API that fails on the way (connection error, or status 500, 502, 503, 504) is repeated up to two times, at most ten times per run. If it still fails, the file counts as unchecked, or the run ends with exit code 2 and the reason. Behind a proxy: Node ignores `HTTPS_PROXY` unless you also set `NODE_USE_ENV_PROXY=1`, which needs [Node 22.21](https://nodejs.org/docs/latest-v22.x/api/cli.html#node_use_env_proxy1) or 24.
 
 ## `files`: single files
