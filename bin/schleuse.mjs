@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { githubToken, client, parsePrRef } from '../lib/github.mjs';
 import { pruefePr, pruefeLokal } from '../lib/pruefung.mjs';
 import { pruefeDiff, pruefeScan, repoPfad, repoWurzel, pfadAb } from '../lib/lokal.mjs';
+import { pruefePatch, liesPatch } from '../lib/patchdatei.mjs';
 import { toConsole, fuersLog } from '../lib/bericht/konsole.mjs';
 import { toMarkdown } from '../lib/bericht/markdown.mjs';
 import { toSarif } from '../lib/bericht/sarif.mjs';
@@ -27,6 +28,8 @@ Usage (from a clone, "schleuse" is short for: node <clone>/bin/schleuse.mjs):
   schleuse diff [range]                   check a local commit range via git, no network (a..b, a...b, or one revision;
                                           default: HEAD against the merge-base with main/master)
   schleuse scan [path]                    check every git-tracked file of HEAD in a checked-out repo, no network
+  schleuse patch <file | ->               check the output of git diff or git format-patch as text, without applying it
+                                          (- reads standard input)
   schleuse selftest                       run every rule against the bundled, defused corpus and print
                                           hit rate and false-alarm rate per rule, no network
 
@@ -57,6 +60,15 @@ Token: GITHUB_TOKEN, GH_TOKEN or \`gh auth token\`. Exit codes: 0 clean/below th
 const ALTE_BEFEHLE = new Map([['selbsttest', 'selftest']]);
 const ALTE_UNTERBEFEHLE = new Map([['pruefe', 'check'], ['zeige', 'show']]);
 
+// `patch` steht für sich: kein Repo, keine Basis. Jeder andere gesetzte Schalter ist ein Irrtum und wird nicht still übergangen.
+const PATCH_SCHALTER = new Set(['befehl', 'ziel', 'failOn', 'json', 'md', 'sarif']);
+function patchArgs(o) {
+  if (Object.entries(o).some(([k, v]) => !PATCH_SCHALTER.has(k) && v !== null && v.length !== 0)) throw new Error('patch: only --fail-on, --json, --md and --sarif apply, a patch is checked on its own');
+  if (o.failOn !== null && !STUFEN.includes(o.failOn)) throw new Error('--fail-on must be block, warn or info');
+  if (o.ziel.length !== 1) throw new Error('Which patch? e.g. schleuse patch change.patch, or schleuse patch - for standard input');
+  return o;
+}
+
 export function parseArgs(argv) {
   const o = { befehl: null, ziel: [], failOn: null, base: null, json: null, md: null, sarif: null, repo: null, format: null, regel: [], datum: null, korpus: null };
   let ende = false;
@@ -76,10 +88,11 @@ export function parseArgs(argv) {
     else if (a === '--rule' || a === '--regel') o.regel.push(next());
     else if (a === '--date' || a === '--datum') o.datum = next();
     else if (a === '--corpus' || a === '--korpus') o.korpus = next();
-    else if (a.startsWith('-')) throw new Error(`Unknown option ${a}`);
+    else if (a.startsWith('-') && !(a === '-' && o.befehl === 'patch')) throw new Error(`Unknown option ${a}`);
     else if (!o.befehl) o.befehl = a;
     else o.ziel.push(a);
   }
+  if (o.befehl === 'patch') return patchArgs(o);
   if (!o.befehl) return { ...o, befehl: 'help' };
   o.befehl = neuerName(ALTE_BEFEHLE, o.befehl);
   if (!['pr', 'files', 'diff', 'scan', 'config', 'selftest'].includes(o.befehl)) throw new Error(`Unknown command ${o.befehl}`);
@@ -146,6 +159,8 @@ async function main() {
     ergebnis = await pruefeDiff(repoPfad(o.repo), o.ziel[0], { log, basis: o.base, eingaben });
   } else if (o.befehl === 'scan') {
     ergebnis = await pruefeScan(repoPfad(o.ziel[0]), { log, basis: o.base, eingaben });
+  } else if (o.befehl === 'patch') {
+    ergebnis = await pruefePatch(await liesPatch(o.ziel[0]), { name: o.ziel[0], eingaben });
   } else {
     const dateien = [];
     const wurzel = repoWurzel(process.cwd());

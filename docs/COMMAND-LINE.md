@@ -34,6 +34,20 @@ node ~/pr-airlock/bin/schleuse.mjs pr owner/repo#1 --md report.md --sarif report
 
 `files` checks files as if they were completely new. It names each one by its path from the root of the repository you are in, so it does not matter from which subfolder you call it. Outside a git repository call it from the top folder of the project; a note reminds you.
 
+## `patch`: a patch from another platform or a mail
+
+```sh
+node ~/pr-airlock/bin/schleuse.mjs patch change.patch
+git format-patch --stdout main..some-branch | node ~/pr-airlock/bin/schleuse.mjs patch -     # - is standard input
+```
+
+Reads the output of `git diff` or `git format-patch` (several commits in a row are fine) as text. Nothing is applied, run or downloaded.
+
+- **Strict.** The line counts in each hunk header must fit the lines, all names in a file header must agree, header lines must not contradict each other, and in a mail the number of files must reach what the overview announces. Otherwise the command stops with exit code 2 and the line. The same goes for empty input, more than 50 MB, encoded mails (base64, quoted-printable, `format=flowed`, a character set other than UTF-8), mails with several parts (`--attach`, `--inline`), merge commits (`diff --cc`), and patches without the `a/` and `b/` prefixes. Two cuts cannot be seen in the text: a plain `git diff` that ends exactly between two files, and a series without part numbers that ends exactly between two mails. A series whose numbers (`[PATCH 2/3]`) show a missing end is an error, a single mail out of a series gets a note, and so does a mail without a diff. An empty commit at the very end of an export with `--no-signature` counts as cut off.
+- **Only the patch is known.** Binary files, and files that a rule has to read whole (a changed workflow, `tasks.json` or agent configuration, a file renamed into a new role), are reported as [`check/incomplete`](RULES.md#checkincomplete); binary files of an unknown type get a note. More than 5,000 changed files are not all read, which is a block. A pure change of the file mode and a new empty file count as fully known. If you have the repository, `diff` on a branch sees more.
+- **Several commits.** Each commit's change to a file is checked on its own, so a finding also counts if a later commit removes it.
+- **Origin and configuration.** The origin counts as foreign, as with a PR from a fork. The default configuration applies, because a patch has no base; if it changes `.schleuse.json`, that is a `config/changed` finding. `--base` and `--repo` are refused.
+
 ## `diff` and `scan`: a local repository, without GitHub
 
 Run these inside the repository you want to check, or name it (`--repo <path>` for `diff`, `scan <path>`).

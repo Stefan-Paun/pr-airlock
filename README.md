@@ -83,6 +83,14 @@ A result holds for exactly one commit, the one named in the report: if a newer p
 
 There is a weaker way without a policy, [`examples/schleuse-pull-request.yml`](examples/schleuse-pull-request.yml): a fork can change that check in its own PR. **Neither way has been run live since the change of 2 December 2026**; the steps follow GitHub's documentation. The comparison, inputs, outputs and versions are in [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+**Not on GitHub?** Most platforms offer a merge request as a patch; on GitLab, Codeberg and Gitea add `.patch` to its address. `patch` checks that text before you apply it:
+
+```sh
+curl -sSfL https://gitlab.example/group/project/-/merge_requests/1.patch | node bin/schleuse.mjs patch -
+```
+
+A patch that is empty, visibly cut off or not in the git format ends with exit code 2 instead of a result. What a patch cannot show is in [docs/COMMAND-LINE.md](docs/COMMAND-LINE.md#patch-a-patch-from-another-platform-or-a-mail).
+
 This page describes the `main` branch. What came after the last release is in the [changelog](CHANGELOG.md) under *Unreleased*; `@v1` does not have it yet.
 
 ## What it checks
@@ -172,7 +180,7 @@ node --test test/*.test.mjs
 
 The shell has to expand `test/*.test.mjs` on Node 20. Newer versions (21 and up) also do it themselves, which matters on Windows.
 
-Test fixtures are synthetic: they reproduce the *shape* of the payloads, never working code. The rules are in `lib/regeln/` (one file per family, pure functions over added lines and file bytes), the API client in `lib/github.mjs`, the local git mode in `lib/lokal.mjs` and `lib/git.mjs`, the configuration in `lib/konfig/`, the reports in `lib/bericht/`, the self-test in `lib/selbsttest/`, and the entry points in `bin/`. `scripts/feldtest.mjs` is the field test and not part of the action.
+Test fixtures are synthetic: they reproduce the *shape* of the payloads, never working code. The rules are in `lib/regeln/` (one file per family, pure functions over added lines and file bytes), the API client in `lib/github.mjs`, the local git mode in `lib/lokal.mjs` and `lib/git.mjs`, the patch reader in `lib/patchdatei.mjs`, the configuration in `lib/konfig/`, the reports in `lib/bericht/`, the self-test in `lib/selbsttest/`, and the entry points in `bin/`. `scripts/feldtest.mjs` is the field test and not part of the action.
 
 ## Credits
 
