@@ -1,0 +1,18 @@
+{
+  "kennung": "datenende-woff2-token",
+  "art": "boese",
+  "warum": "Schrift im Format WOFF2, hinter deren Ende ein kurzer Aufruf mit Platzhalter steht.",
+  "erwartet": [
+    {
+      "regel": "disguise/data-after-end",
+      "stufe": "warn"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "public/fonts/fa-solid-900.woff2",
+      "status": "added",
+      "hex": "774f4632000100000000005000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007070707070707070707070707070707070707073b6576616c2827706c61747a68616c74657227293b"
+    }
+  ]
+}
