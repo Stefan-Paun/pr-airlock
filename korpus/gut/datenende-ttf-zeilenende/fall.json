@@ -1,0 +1,13 @@
+{
+  "kennung": "datenende-ttf-zeilenende",
+  "art": "gut",
+  "warum": "Schrift im Format TTF mit einem einzelnen Zeilenende hinter der letzten Tabelle.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": "public/fonts/text.ttf",
+      "status": "added",
+      "hex": "000100000002000000000000676c7966000000000000003400000005636d6170000000000000002c00000008050505050505050506060606060000000d0a"
+    }
+  ]
+}

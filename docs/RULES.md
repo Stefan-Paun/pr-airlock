@@ -63,7 +63,19 @@ The attacker has already changed the markers twice. They catch today's variants;
 
 `.llf`, a fake font extension named in the [CSA note of 29 November 2026](https://labs.cloudsecurityalliance.org/wp-content/uploads/2026/11/CSA_research_note_polinrider_github_repo_poisoning_20261129-csa-styled.pdf), must start like a real font.
 
-Only the first 256 KB of a binary file are read. At most 300 files and 50 MB are loaded per PR, riskiest first (code, then fonts, images last).
+Only the first 256 KB of a binary file are read for this rule. At most 300 files and 50 MB are loaded per PR, riskiest first (code, then fonts, images last).
+
+### `disguise/data-after-end`
+
+**Warn when text or code follows the end of an image or font, info when it is other data.** The rule reads the structure of `.png`, `.gif`, `.webp`, `.jpg`, `.jpeg`, `.woff`, `.woff2`, `.ttf`, `.otf` and `.llf` files (chunks, segments or the length in the header), nothing is decoded. Behind the end that this structure gives,
+
+- NUL bytes and up to 16 other bytes are fine;
+- an execution token, or 200 or more printable characters that make up most of the rest, is a warning;
+- anything else is an info with its size. Some cameras and phones append data of their own to a JPEG.
+
+It never blocks for now: there is no experience with false alarms yet. Only data *behind* the end counts. What sits inside the format (metadata, extra chunks or tables) is not judged.
+
+Files of 256 KB or more are loaded a second time, up to 2 MB each and at most 40 files and 20 MB per run, fonts first. This budget is separate from the one for code, and it is the same for `pr`, `diff`, `scan` and `files`. When a file is larger, cut off or damaged, was not loaded, or the budget is used up, the report has a note "End of file not checked" with the file name (at most 30 names per reason). A file larger than 2 MB still gets a warning when text or code follows the end within the part that was read; other data behind the end is then covered by the note only. Empty files, Git LFS pointers and files whose first bytes do not fit are left to [`disguise/magic-bytes`](#disguisemagic-bytes).
 
 ### `disguise/base64-block`
 

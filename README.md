@@ -94,6 +94,7 @@ It recognises attacks mainly by their *shape* and additionally by known markers.
 | [`appended/global-tag`](docs/RULES.md#appendedglobal-tag) | block, warn | the version tag that PolinRider loaders set, or their way back to `require` |
 | [`marker/*`](docs/RULES.md#known-markers-marker) | block, warn | strings, addresses and file names known from published reports |
 | [`disguise/magic-bytes`](docs/RULES.md#disguisemagic-bytes) | block, warn | a font or image that is really text or a script |
+| [`disguise/data-after-end`](docs/RULES.md#disguisedata-after-end) | warn, info | text, code or other data appended to an image or font. Files of 256 KB or more are loaded a second time for this, at most 40 files and 20 MB per run |
 | [`disguise/base64-block`](docs/RULES.md#disguisebase64-block) | warn | a large Base64 block in a source file |
 | [`disguise/invisible`](docs/RULES.md#disguiseinvisible) | warn | 16 or more invisible characters in a row |
 | [`disguise/chain-loader`](docs/RULES.md#disguisechain-loader) | warn | code that fetches its next stage from a blockchain transaction |
