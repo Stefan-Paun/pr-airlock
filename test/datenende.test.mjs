@@ -53,6 +53,7 @@ test('Einordnung des Rests: Grenzen, Code-Token, andere Kodierungen', () => {
   assert.equal(stufe('Платzhalter текст '.repeat(20)), 'warn', 'UTF-8 außerhalb von ASCII');
   assert.equal(stufe(mit(binaer(150), Buffer.from('x'.repeat(300)))), 'warn', 'überwiegend Text');
   assert.equal(stufe(mit(binaer(2000), Buffer.from('x'.repeat(300)))), 'info', 'überwiegend binär');
+  assert.equal(stufe(mit(Buffer.from('текст '.repeat(100)), Buffer.from([0xff, 0xd1]))), 'warn', 'UTF-8 mit einzelnen ungültigen Bytes');
   assert.equal(stufe(Buffer.alloc(100_000)), null);
 });
 
@@ -113,13 +114,30 @@ test('Budget: nach 40 Dateien oder 20 MB nennt ein Hinweis jede weitere Datei, S
   assert.match(b.hinweise.join('\n'), /for 3 .*20 MB in one run\): 13\.png, 14\.png, 15\.png$/);
 });
 
+test('Budget fast aufgebraucht: Reicht der Platz nicht für den Dateikopf, steht die Datei trotzdem im Hinweis', async () => {
+  for (const frei of [1, 7, 8, 11, 400, 1023, 1024]) {
+    const dateien = { a: png(chunk('IDAT', Buffer.alloc(5000, 1))), b: mit(png(), Buffer.alloc(3000), TEXT) };
+    const grenzen = { datei: 2 * MB, budget: dateien.a.length + frei, dateien: 40 };
+    const r = await pruefeDatenende([eintrag('a.png'), eintrag('b.png')], { grenzen, ladeBytes: async (d, max) => dateien[d.filename[0]].subarray(0, max) });
+    assert.deepEqual(r.befunde, []);
+    assert.match(r.hinweise.join(), /in one run\): b\.png$/, `${frei} Bytes frei`);
+  }
+});
+
+test('Kleine Dateien werden immer geprüft und nie doppelt geladen, auch über 20 MB hinaus', async () => {
+  const bild = png(chunk('IDAT', Buffer.alloc(200 * 1024, 1)));
+  const viele = Object.fromEntries(Array.from({ length: 120 }, (_, i) => [`${i}.png`, bild]));
+  const r = await pruefe({ ...viele, 'z.png': mit(bild, TEXT) });
+  assert.deepEqual([r.befunde.map((b) => b.datei), r.hinweise, r.abrufe.length], [['z.png'], [], 121]);
+});
+
 test('Nicht ladbar: Hinweis mit Namen, kein zweiter Versuch, höchstens 30 Namen', async () => {
   let abrufe = 0;
   const r = await pruefeDateien(Array.from({ length: 35 }, (_, i) => eintrag(`${i}.png`)), { ladeBytes: async () => { abrufe++; throw new Error('weg'); } });
   assert.equal(abrufe, 35);
-  assert.match(r.hinweise[0], /^End of file not checked for 35 image\(s\) or font\(s\) \(content could not be loaded\): 0\.png, .*, 29\.png and 5 more$/);
+  assert.match(r.hinweise[0], /^End of file not checked for 35 image\(s\) or font\(s\) \(content was not loaded\): 0\.png, .*, 29\.png and 5 more$/);
   const zweites = await pruefeDatenende([eintrag('a.png')], { ladeBytes: async () => { throw new Error('weg'); } });
-  assert.match(zweites.hinweise[0], /could not be loaded\): a\.png$/);
+  assert.match(zweites.hinweise[0], /was not loaded\): a\.png$/);
 });
 
 test('Die Regel lässt sich in .schleuse.json einstellen', async () => {

@@ -23,6 +23,10 @@ test('endeVon: Sonderfälle', () => {
   assert.equal(endeVon('png', png(chunk('tEXt', Buffer.from('IEND')))), png(chunk('tEXt', Buffer.from('IEND'))).length, 'IEND in den Daten');
   const ohneAuffuellung = sfnt(undefined, false);
   assert.equal(endeVon('ttf', ohneAuffuellung), ohneAuffuellung.length);
+  const leereTabelle = sfnt(); leereTabelle.fill(0, 36, 44); // Ort 0, Länge 0
+  assert.equal(endeVon('ttf', leereTabelle), leereTabelle.length);
+  const imVerzeichnis = sfnt(); imVerzeichnis.writeUInt32BE(12, 36);
+  assert.equal(endeVon('ttf', imVerzeichnis), null, 'Tabelle im Verzeichnis');
   const leer = png(); leer.writeUInt32BE(4, leer.length - 12);
   assert.equal(endeVon('png', Buffer.concat([leer, Buffer.alloc(4)])), null, 'IEND mit Inhalt');
   assert.equal(endeVon('png', FORMATE.gif.gut), null, 'anderes Format');
