@@ -4,9 +4,14 @@
 
 ### Added
 - `schleuse prs owner/repo` checks all open pull requests of a repository and prints an overview, worst first (`--limit`, `--json`, `--md`). A pull request that could not be checked is listed with the reason and never counts as clean.
+- `schleuse --version` prints the version.
+- The SARIF report gives every finding a fingerprint that does not depend on the line number, and every rule its usual level and a `security-severity`, so GitHub code scanning can recognise and sort findings.
 
 ### Changed
 - A request to the GitHub API that gets no answer for 30 seconds is cut off; before, it could hold up a run for minutes. Reads that fail on the way are repeated up to three times instead of two and follow `Retry-After`. After five minutes lost to such failures a run no longer repeats anything.
+
+### Fixed
+- File names with spaces, `%`, `#` or brackets (`app/[slug]/page.tsx`) are valid addresses in the SARIF report. Before, such a finding could point to the wrong file.
 
 ## 1.2.0
 

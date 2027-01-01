@@ -13,6 +13,7 @@ import { toSarif } from '../lib/bericht/sarif.mjs';
 import { toJson } from '../lib/bericht/json.mjs';
 import { uebersichtKonsole, uebersichtMarkdown, uebersichtJson } from '../lib/bericht/uebersicht.mjs';
 import { STUFEN } from '../lib/befund.mjs';
+import { VERSION } from '../lib/version.mjs';
 import { saeubere } from '../lib/diff.mjs';
 import { configPruefe, configZeige } from '../lib/konfig/befehl.mjs';
 import { neuerName } from '../lib/konfig/alte-namen.mjs';
@@ -43,6 +44,7 @@ Options:
   --md <path>                 write a Markdown report
   --sarif <path>              write a SARIF 2.1.0 report (GitHub code scanning); not for prs
   -h, --help                  this help
+  --version                   print the version
 
 Selftest options:
   --format text|md|json       output format (md = the page docs/METRICS.md)
@@ -72,6 +74,7 @@ export function parseArgs(argv) {
     if (ende) { if (!o.befehl) o.befehl = a; else o.ziel.push(a); }
     else if (a === '--') ende = true;
     else if (a === '-h' || a === '--help') return { ...o, befehl: 'help' };
+    else if (a === '--version') return { ...o, befehl: 'version' };
     else if (a === '--fail-on') o.failOn = next();
     else if (a === '--repo') o.repo = next();
     else if (a === '--base') o.base = next();
@@ -143,6 +146,7 @@ async function schreibeBerichte(o, texte) {
 async function main() {
   const o = parseArgs(process.argv.slice(2));
   if (o.befehl === 'help') { process.stdout.write(HILFE); return 0; }
+  if (o.befehl === 'version') { process.stdout.write(`${VERSION}\n`); return 0; }
   const log = (s) => process.stderr.write(fuersTerminal(`  · ${s}\n`));
   if (o.befehl === 'config') return configBefehl(o);
   if (o.befehl === 'selftest') {

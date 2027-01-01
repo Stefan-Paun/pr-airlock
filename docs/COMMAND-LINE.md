@@ -21,7 +21,7 @@ node ~/pr-airlock/bin/schleuse.mjs pr owner/repo#1 --md report.md --sarif report
 
 **Exit codes:** 0 clean or below the threshold, 1 findings at or above `--fail-on`, 2 usage or API error. [`prs`](#prs-all-open-pull-requests-of-a-repository) also uses 2 when a pull request could not be checked.
 
-**Reports:** `--json`, `--md` and `--sarif` write files, in addition to the output in the terminal. `prs` has no `--sarif`.
+**Reports:** `--json`, `--md` and `--sarif` write files, in addition to the output in the terminal. `prs` has no `--sarif`. The SARIF report carries a fingerprint per finding made of rule, file and excerpt, so GitHub code scanning recognises a finding again when its line moves.
 
 ## `pr`: a pull request on GitHub
 
