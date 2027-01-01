@@ -5,6 +5,9 @@
 ### Added
 - `schleuse prs owner/repo` checks all open pull requests of a repository and prints an overview, worst first (`--limit`, `--json`, `--md`). A pull request that could not be checked is listed with the reason and never counts as clean.
 
+### Changed
+- A request to the GitHub API that gets no answer for 30 seconds is cut off; before, it could hold up a run for minutes. Reads that fail on the way are repeated up to three times instead of two and follow `Retry-After`. After five minutes lost to such failures a run no longer repeats anything.
+
 ## 1.2.0
 
 ### Upgrading from 1.1.0
