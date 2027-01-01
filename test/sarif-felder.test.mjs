@@ -9,7 +9,7 @@ import { alsUri } from '../lib/bericht/sarif-felder.mjs';
 import { befund } from '../lib/befund.mjs';
 import { client } from '../lib/github.mjs';
 import { pruefeLokal } from '../lib/pruefung.mjs';
-import { REGEL_STUFEN } from '../lib/konfig/regelliste.mjs';
+import { REGEL_STUFEN, REGEL_SPANNE } from '../lib/konfig/regelliste.mjs';
 import { pseudoBlob, fuellung } from './hilfen.mjs';
 
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
@@ -86,8 +86,9 @@ test('Fingerabdruck: gleiche Funde bekommen eine laufende Nummer, auch Unterdrü
 
 test('Regeln: übliche Stufe aus der Regelliste, unbekannte Kennungen gelten als block', () => {
   const regeln = new Map(lauf([fund({ regel: 'config/changed' }), fund({ regel: 'marker/eth-c2' })]).tool.driver.rules.map((r) => [r.id, r]));
-  const soll = { block: ['error', '8.0'], warn: ['warning', '5.0'], info: ['note', '2.0'] };
-  for (const [id, r] of regeln) assert.deepEqual([r.defaultConfiguration.level, r.properties['security-severity']], soll[REGEL_STUFEN.get(id) ?? 'block'], id);
+  const level = { block: 'error', warn: 'warning', info: 'note' }; const schwere = { block: '8.0', warn: '5.0', info: '2.0' };
+  for (const [id, r] of regeln) assert.deepEqual([r.defaultConfiguration.level, r.properties['security-severity']], [level[REGEL_STUFEN.get(id) ?? 'block'], schwere[REGEL_SPANNE.get(id)?.max ?? 'block']], id);
+  assert.equal(regeln.get('check/incomplete').properties['security-severity'], '8.0', 'kann block melden, auch wenn warn üblich ist');
   assert.deepEqual(['marker/*', 'config/changed', 'disguise/base64-block', 'supply-chain/lock-without-manifest'].map((id) => regeln.get(id).defaultConfiguration.level), ['error', 'error', 'warning', 'note']);
 });
 

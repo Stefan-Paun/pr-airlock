@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { client } from '../lib/github.mjs';
 import { pruefePr } from '../lib/pruefung.mjs';
-import { retryAfterSek, mitZufall, frist } from '../lib/netz.mjs';
+import { retryAfterSek, mitZufall, frist, ZEITLIMIT_MS, ZEITLIMIT_KURZ_MS } from '../lib/netz.mjs';
 import { fakeGithub, sha, BOESE } from './uebersicht-hilfen.mjs';
 
 const json = (daten, status = 200, headers = {}) => new Response(JSON.stringify(daten), { status, headers });
@@ -90,15 +90,37 @@ test('Blob: Das Zeitlimit gilt je Leseschritt, ein langsamer, aber stetiger Stro
 });
 
 test('Retry-After hat Vorrang, und nach fünf Minuten Ausfall im Lauf wird nichts mehr wiederholt', async () => {
-  const f = mitAntworten([() => json('x', 503, { 'retry-after': '100' })]);
+  const f = mitAntworten([() => json('x', 503, { 'retry-after': '110' })]);
   await assert.rejects(f.gh.pr('a', 'b', 1));
-  assert.deepEqual(f.pausen, [100, 100], 'eine dritte Pause läge über der Grenze');
+  assert.deepEqual(f.pausen, [110, 110], 'eine dritte Pause läge über der Grenze');
   await assert.rejects(f.gh.pr('a', 'b', 2));
   assert.deepEqual([f.pausen.length, f.anfragen.length], [2, 4], 'gilt für den ganzen Lauf');
   // GitHub schickt x-ratelimit-reset bei jeder Antwort mit. Bei einem Serverfehler sagt der Wert nichts.
   const mitReset = mitAntworten([() => json('x', 502, { 'x-ratelimit-reset': String(Math.floor(Date.now() / 1000) + 90) }), gut]);
   await mitReset.gh.pr('a', 'b', 1);
   assert.deepEqual(mitReset.pausen, [1]);
+});
+
+test('Auch die Zeit in hängenden Versuchen zählt; danach gilt das kurze Zeitlimit statt 30 Sekunden', async (t) => {
+  assert.deepEqual([ZEITLIMIT_MS, ZEITLIMIT_KURZ_MS], [30_000, 5_000]);
+  const fristen = []; const echt = globalThis.setTimeout;
+  t.mock.method(globalThis, 'setTimeout', (fn, ms, ...r) => { fristen.push(ms); return echt(fn, ms, ...r); });
+  let uhrzeit = 0; // jeder Versuch kostet 160 Sekunden
+  const f = mitAntworten([() => { uhrzeit += 160_000; return reset(); }], { zeitlimitMs: undefined, jetzt: () => uhrzeit });
+  await assert.rejects(f.gh.pr('a', 'b', 1));
+  assert.deepEqual([f.anfragen.length, f.pausen], [2, [1]]);
+  await assert.rejects(f.gh.pr('a', 'b', 1));
+  assert.deepEqual([f.anfragen.length, fristen], [3, [30_000, 30_000, 5_000]]);
+});
+
+test('Pausen enthalten den Zufallsanteil, und ein Abbruch des Datenstroms, der nie fertig wird, hält nichts auf', { timeout: 5000 }, async () => {
+  const f = mitAntworten([reset, gut], { zufall: () => 1 });
+  await f.gh.pr('a', 'b', 1);
+  assert.deepEqual(f.pausen, [1.25]);
+  let abgebrochen = 0;
+  const gross = () => new Response(new ReadableStream({ pull(c) { c.enqueue(Buffer.from('xxxx')); }, cancel() { abgebrochen++; return new Promise(() => {}); } }));
+  assert.equal((await mitAntworten([gross]).gh.blobBytes('a', 'b', BLOB, 6)).toString(), 'xxxxxx');
+  assert.equal(abgebrochen, 1);
 });
 
 test('retryAfterSek, mitZufall, frist', async () => {
