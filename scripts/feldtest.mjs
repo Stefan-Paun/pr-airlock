@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { client, githubToken } from '../lib/github.mjs';
 import { git, gitUmgebung } from '../lib/git.mjs';
 import { pruefeDiff } from '../lib/lokal.mjs';
+import { VERSION } from '../lib/version.mjs';
 import { pruefePr } from '../lib/pruefung.mjs';
 import { hoechsteStufe } from '../lib/befund.mjs';
 import { MAX_BLOBS, BLOB_BUDGET } from '../lib/regeln/index.mjs';
@@ -48,7 +49,7 @@ const ABFRAGE = `query($owner:String!,$name:String!,$zweig:String,$anzahl:Int!){
 
 async function graphql(token, variables) {
   const res = await fetch('https://api.github.com/graphql', {
-    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'schleuse/1.2', 'Content-Type': 'application/json' },
+    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'User-Agent': `schleuse/${VERSION}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ query: ABFRAGE, variables }),
   });
   const json = await res.json().catch(() => null);
