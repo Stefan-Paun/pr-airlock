@@ -1,0 +1,13 @@
+{
+  "kennung": "pre-commit-versionssprung",
+  "art": "gut",
+  "warum": "pre-commit autoupdate: nur neue Versionen derselben Quellen.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": ".pre-commit-config.yaml",
+      "status": "modified",
+      "diff": "1.diff"
+    }
+  ]
+}

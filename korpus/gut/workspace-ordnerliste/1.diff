@@ -1,0 +1,5 @@
+@@ -0,0 +1,4 @@
++{
++  "folders": [{ "path": "web" }, { "path": "api" }],
++  "settings": { "editor.formatOnSave": true }
++}

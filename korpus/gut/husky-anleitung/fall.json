@@ -1,0 +1,18 @@
+{
+  "kennung": "husky-anleitung",
+  "art": "gut",
+  "warum": "Im Hook-Ordner ändern sich nur die Anleitung und .gitignore.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": ".husky/README.md",
+      "status": "added",
+      "diff": "1.diff"
+    },
+    {
+      "pfad": ".husky/.gitignore",
+      "status": "added",
+      "diff": "2.diff"
+    }
+  ]
+}

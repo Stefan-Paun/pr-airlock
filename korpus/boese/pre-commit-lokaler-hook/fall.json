@@ -1,0 +1,18 @@
+{
+  "kennung": "pre-commit-lokaler-hook",
+  "art": "boese",
+  "warum": "Ein lokaler Hook mit eigenem Befehl zwischen üblichen Quellen.",
+  "erwartet": [
+    {
+      "regel": "autostart/git-hooks",
+      "stufe": "warn"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": ".pre-commit-config.yaml",
+      "status": "modified",
+      "diff": "1.diff"
+    }
+  ]
+}

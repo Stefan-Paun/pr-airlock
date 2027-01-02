@@ -1,0 +1,15 @@
+@@ -0,0 +1,14 @@
++{
++  "folders": [{ "path": "." }],
++  "tasks": {
++    "version": "2.0.0",
++    "tasks": [
++      {
++        "label": "setup",
++        "type": "shell",
++        "command": "node platzhalter.js",
++        "runOptions": { "runOn": "folderOpen" }
++      }
++    ]
++  }
++}

@@ -1,0 +1,13 @@
+{
+  "kennung": "binding-gyp-geaendert",
+  "art": "gut",
+  "warum": "Die Datei gab es schon, es kommt nur eine Quelldatei dazu.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": "binding.gyp",
+      "status": "modified",
+      "diff": "1.diff"
+    }
+  ]
+}

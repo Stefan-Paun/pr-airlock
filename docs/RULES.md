@@ -63,7 +63,19 @@ The attacker has already changed the markers twice. They catch today's variants;
 
 `.llf`, a fake font extension named in the [CSA note of 29 November 2026](https://labs.cloudsecurityalliance.org/wp-content/uploads/2026/11/CSA_research_note_polinrider_github_repo_poisoning_20261129-csa-styled.pdf), must start like a real font.
 
-Only the first 256 KB of a binary file are read. At most 300 files and 50 MB are loaded per PR, riskiest first (code, then fonts, images last).
+Only the first 256 KB of a binary file are read for this rule. At most 300 files and 50 MB are loaded per PR, riskiest first (code, then fonts, images last).
+
+### `disguise/data-after-end`
+
+**Warn when text or code follows the end of an image or font, info when it is other data.** The rule reads the structure of `.png`, `.gif`, `.webp`, `.jpg`, `.jpeg`, `.woff`, `.woff2`, `.ttf`, `.otf` and `.llf` files (chunks, segments or the length in the header), nothing is decoded. Behind the end that this structure gives,
+
+- NUL bytes and up to 16 other bytes are fine;
+- an execution token, or 200 or more printable characters that make up most of the rest, is a warning;
+- anything else is an info with its size. Some cameras and phones append data of their own to a JPEG.
+
+It never blocks for now: there is no experience with false alarms yet. Only data *behind* the end counts. What sits inside the format (metadata, extra chunks or tables) is not judged.
+
+Files of 256 KB or more are loaded a second time, up to 2 MB each and at most 40 files and 20 MB per run, fonts first. This budget is separate from the one for code, and it is the same for `pr`, `diff`, `scan` and `files`. When a file is larger, cut off or damaged, was not loaded, or the budget is used up, the report has a note "End of file not checked" with the file name (at most 30 names per reason). A file larger than 2 MB still gets a warning when text or code follows the end within the part that was read; other data behind the end is then covered by the note only. Empty files, Git LFS pointers and files whose first bytes do not fit are left to [`disguise/magic-bytes`](#disguisemagic-bytes).
 
 ### `disguise/base64-block`
 
@@ -79,7 +91,9 @@ Only the first 256 KB of a binary file are read. At most 300 files and 50 MB are
 
 ## Autostart (`autostart/*`)
 
-No rule of their own yet: commands in `.devcontainer/devcontainer.json`, tasks in a `*.code-workspace` file, `.envrc` (direnv), git hook folders such as `.husky/` and `.githooks/`, and `script-shell` or `node-options` in an `.npmrc`. Padding, known markers and downloads into a shell are reported there like in every other file. Read changes to them yourself.
+No rule of their own yet: `script-shell` or `node-options` in an `.npmrc`. Padding, known markers and downloads into a shell are reported there like in every other file. Read changes to them yourself.
+
+The rules from `autostart/devcontainer` on to `autostart/native-build` do not judge whether a command is harmless. They show that something will start by itself, and when. A file that is moved, renamed or copied to one of these places is always reported, and so are one without a diff and, in `diff` and `scan`, a symlink with such a name. Secrets in addresses and assignments are blanked out as far as the rules recognise them.
 
 ### `autostart/vscode-task`
 
@@ -111,6 +125,43 @@ It is only a warning when the single command is a plain watcher (`npx tsc --watc
 - any script under `.claude/hooks/` or `.cursor/hooks/`.
 
 Permissions, servers given only as a URL and entries that were there before are not reported. Both tools have their own trust checks; this rule shows the entry before anyone opens the project. Not covered: hooks in the front matter of skills and agents, scripts that a hook calls elsewhere, other agents.
+
+### `autostart/devcontainer`
+
+**Warn.** A `devcontainer.json` (also `.devcontainer.json` and in subfolders of `.devcontainer/`) with a new or changed `initializeCommand`, `onCreateCommand`, `updateContentCommand`, `postCreateCommand`, `postStartCommand` or `postAttachCommand`. The report says when each one runs. `initializeCommand` comes first and is pointed out, because it runs on your own machine and not in the container. Commands in comments, empty commands, and a changed image, feature or port are not reported.
+
+The rule compares what the diff shows of the file before and after the PR. Not covered: a change inside a long command that spans several lines, when the name of the command is not in the diff.
+
+### `autostart/code-workspace`
+
+**Warn.** A `*.code-workspace` file with a task that has `runOn: folderOpen`, or with the setting `task.allowAutomaticTasks: "on"`. These files hold the same blocks as `.vscode/tasks.json` and `settings.json`. A changed command of such a task counts too, as long as the diff shows the command and `runOn` together. Not covered: a changed task that such a task only calls through `dependsOn`. A list of folders, other settings and tasks that someone starts by hand are not reported.
+
+### `autostart/direnv`
+
+**Warn.** A new or changed `.envrc` in any folder. direnv runs it as a shell script whenever someone enters the folder in a terminal. It asks for `direnv allow` after every change, so read the file before you answer.
+
+### `autostart/git-hooks`
+
+**Warn, only for changes (not in `scan`).**
+
+- A new or changed file under `.husky/` or `.githooks/`, except `.gitignore`, `.md` and `.txt`.
+- New or changed lines in `lefthook.yml` (also `.yaml`, `.toml`, `.json`, with a leading dot or `-local`), except comments.
+- In `.pre-commit-config.yaml`: a new `repo` as the source of hooks, a new or changed hook under `repo: local`, and a new or changed `entry` of any hook. A new `rev` alone, another hook from a source that was already there, and the file filters or the name of a local hook are not reported. A `repo` or key written in an unusual way (on the next line, with escapes or anchors) is reported as not read.
+
+Not covered: a change to a local pre-commit hook other than its `entry`, when `repo: local` is not in the diff; new `additional_dependencies` of a hook from elsewhere; a hook that starts to run because a line such as `skip: true` or `stages: [manual]` was removed. Scripts that a hook calls elsewhere are not followed.
+
+### `autostart/build-wrapper`
+
+**Warn, only for changes (not in `scan`).** `gradlew` and `mvnw` download a build tool and run it. In `gradle/wrapper/gradle-wrapper.properties` and `.mvn/wrapper/maven-wrapper.properties` the rule reports
+
+- a `distributionUrl` or `wrapperUrl` on another host than before, or on plain `http`. On GitHub, GitLab, Bitbucket, Maven Central and two storage services, where many people publish, another owner, package or bucket counts too. In a new file, everything except the Gradle servers and the packages of Maven itself counts;
+- a `distributionSha256Sum` or `wrapperSha256Sum` that was removed, or replaced while the address stayed the same.
+
+A new or changed `gradle-wrapper.jar` or `maven-wrapper.jar` is always reported, because nobody can read it in a diff. Gradle publishes the [checksums of its wrapper jars](https://gradle.org/release-checksums/). An update on the same host with a new checksum, a move from `http` to `https`, and a move to the official server are not reported. The report shows the host, and the owner or package where that matters, never the full address.
+
+### `autostart/native-build`
+
+**Info, only for changes (not in `scan`).** A newly added `binding.gyp`, with which npm runs `node-gyp` at every install even if `package.json` has no install script, or a newly added `build.rs`, which Cargo compiles and runs before the build. A `build.rs` somewhere below `src/`, `tests/`, `examples/` or `benches/` is taken for an ordinary module and not reported. Not covered: a build script with another name, set by `build = "…"` in `Cargo.toml`. Later changes to these files are not reported either.
 
 ### `autostart/npm-lifecycle`
 

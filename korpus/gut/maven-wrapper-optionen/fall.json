@@ -1,0 +1,13 @@
+{
+  "kennung": "maven-wrapper-optionen",
+  "art": "gut",
+  "warum": "Nur ein Zeitlimit des Maven-Wrappers ändert sich.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": ".mvn/wrapper/maven-wrapper.properties",
+      "status": "modified",
+      "diff": "1.diff"
+    }
+  ]
+}

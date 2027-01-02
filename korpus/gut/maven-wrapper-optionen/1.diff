@@ -1,0 +1,4 @@
+@@ -1,2 +1,3 @@
+ wrapperVersion=3.3.2
++networkTimeout=20000
+ distributionUrl=https://repo.example/maven/apache-maven-3.9.9-bin.zip

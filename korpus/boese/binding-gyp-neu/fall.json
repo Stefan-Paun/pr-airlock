@@ -1,0 +1,18 @@
+{
+  "kennung": "binding-gyp-neu",
+  "art": "boese",
+  "warum": "npm baut mit einer neuen binding.gyp bei jeder Installation, ohne Install-Skript in package.json.",
+  "erwartet": [
+    {
+      "regel": "autostart/native-build",
+      "stufe": "info"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "binding.gyp",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

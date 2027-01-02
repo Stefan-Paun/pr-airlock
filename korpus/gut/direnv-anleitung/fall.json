@@ -1,0 +1,13 @@
+{
+  "kennung": "direnv-anleitung",
+  "art": "gut",
+  "warum": "Die Anleitung nennt .envrc nur.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": "docs/envrc.md",
+      "status": "modified",
+      "diff": "1.diff"
+    }
+  ]
+}

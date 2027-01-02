@@ -1,0 +1,13 @@
+{
+  "kennung": "datenende-jpeg-kamera",
+  "art": "gut",
+  "warum": "JPEG mit binären Zusatzdaten hinter dem Bildende, wie manche Kameras sie anhängen: höchstens ein Hinweis.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": "docs/foto.jpg",
+      "status": "added",
+      "hex": "ffd8ffe10006ffd8ffd9ffda00080101010101010102ff0003ffd004ffffc40005010101ffda00080101010101010506ffd9832ad1781fc66d14bb6209b057fea54cf39a41e88f36dd842bd27920c76e15bc630ab158ffa64df49b42e99037de852cd37a21c86f16bd640bb25900a74ef59c43ea9138df862dd47b22c97017be650cb35a01a84ff69d44eb9239e0872ed57c23ca7118bf660db45b02a950f79e45ec933ae1882fd67d24cb7219c0670eb55c03aa51f89f46ed943be28930d77e25cc731ac1680fb65d04ab52f9a047ee953ce38a31d87f26cd741bc26910b75e05ac53faa148ef963de48b32d98027ce751cc36a11b85f06ad54fba249f0973ee58c33da8128cf761dc46b12b96007ae55fca34af1983fe68d34db8229d0771ec56c13ba6108af56fda44bf29940e78e35dc832ad1781fc66d14bb6209b057fea54cf39a41e88f36dd842bd27920c76e15bc630ab158ffa64df49b42e990"
+    }
+  ]
+}

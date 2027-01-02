@@ -94,12 +94,19 @@ It recognises attacks mainly by their *shape* and additionally by known markers.
 | [`appended/global-tag`](docs/RULES.md#appendedglobal-tag) | block, warn | the version tag that PolinRider loaders set, or their way back to `require` |
 | [`marker/*`](docs/RULES.md#known-markers-marker) | block, warn | strings, addresses and file names known from published reports |
 | [`disguise/magic-bytes`](docs/RULES.md#disguisemagic-bytes) | block, warn | a font or image that is really text or a script |
+| [`disguise/data-after-end`](docs/RULES.md#disguisedata-after-end) | warn, info | text, code or other data appended to an image or font. Files of 256 KB or more are loaded a second time for this, at most 40 files and 20 MB per run |
 | [`disguise/base64-block`](docs/RULES.md#disguisebase64-block) | warn | a large Base64 block in a source file |
 | [`disguise/invisible`](docs/RULES.md#disguiseinvisible) | warn | 16 or more invisible characters in a row |
 | [`disguise/chain-loader`](docs/RULES.md#disguisechain-loader) | warn | code that fetches its next stage from a blockchain transaction |
 | [`autostart/vscode-task`](docs/RULES.md#autostartvscode-task) | block, warn | a VS Code task that runs when the folder is opened |
 | [`autostart/vscode-settings`](docs/RULES.md#autostartvscode-settings), [`autostart/idea`](docs/RULES.md#autostartidea) | warn | settings that turn on automatic tasks; JetBrains startup configuration |
 | [`autostart/agent-config`](docs/RULES.md#autostartagent-config) | warn | hooks, MCP servers and commands that an AI coding agent starts by itself |
+| [`autostart/devcontainer`](docs/RULES.md#autostartdevcontainer) | warn | commands that a dev container runs by itself, above all `initializeCommand`, which runs on your own machine |
+| [`autostart/code-workspace`](docs/RULES.md#autostartcode-workspace) | warn | a VS Code workspace file with a task that runs when it is opened |
+| [`autostart/direnv`](docs/RULES.md#autostartdirenv) | warn | a new or changed `.envrc`, which direnv runs as a shell script |
+| [`autostart/git-hooks`](docs/RULES.md#autostartgit-hooks) | warn | new or changed git hooks (`.husky/`, `.githooks/`, lefthook), a new source or command for pre-commit |
+| [`autostart/build-wrapper`](docs/RULES.md#autostartbuild-wrapper) | warn | a Gradle or Maven wrapper that downloads from elsewhere, loses its checksum or gets another jar |
+| [`autostart/native-build`](docs/RULES.md#autostartnative-build) | info | a new `binding.gyp` or `build.rs`, which npm or Cargo runs by itself |
 | [`autostart/npm-lifecycle`](docs/RULES.md#autostartnpm-lifecycle) | block, warn | new or changed install scripts in `package.json` |
 | [`autostart/pipe-to-shell`](docs/RULES.md#autostartpipe-to-shell) | warn, info | a download that goes straight into a shell |
 | [`project/workflow-pwn-request`](docs/RULES.md#projectworkflow-pwn-request) | block, warn | a `pull_request_target` workflow that checks out the PR's code |
@@ -151,7 +158,7 @@ Limits: five JavaScript and TypeScript projects. Among the 9,074 changed files `
 
 - It does not run, install or really understand the PR's code. A payload split across many short lines without padding would need a different detector.
 - It does not read every file type. Code files are read even when GitHub leaves out their diff; other types without a diff (`.go`, `.css`, `Makefile`, `.exe`, …) only get a note in the report, which does not change the exit code. [Details](docs/RULES.md#checkincomplete).
-- It does not know every file that starts something by itself: dev containers, VS Code workspace files, direnv and git hooks have [no rule of their own yet](docs/RULES.md#autostart-autostart).
+- It does not know every file that starts something by itself; `script-shell` and `node-options` in an `.npmrc`, for example, have [no rule of their own yet](docs/RULES.md#autostart-autostart).
 - It is not a replacement for scanning your own machine or organisation after an infection; see [wormward](https://github.com/0fatihyildiz/wormward) and the [OpenSourceMalware dossier](https://github.com/OpenSourceMalware/PolinRider) for that.
 
 ## Background

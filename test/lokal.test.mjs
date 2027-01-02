@@ -165,7 +165,7 @@ test('scan: findet dieselben Befunde wie der API-Weg, ohne node_modules und ohne
     assert.ok(r.befunde.some((b) => b.regel === 'disguise/magic-bytes' && b.datei === 'font.woff2'));
     assert.ok(!r.befunde.some((b) => /node_modules|ignoriert/.test(b.datei)));
     assert.ok(!r.befunde.some((b) => b.regel === 'project/new-script-in-root'));
-    assert.deepEqual(r.meta.nichtAnwendbar.map((x) => x.id), ['project/workflow-from-fork', 'project/new-script-in-root', 'supply-chain/lock-without-manifest', 'supply-chain/source-changed', 'supply-chain/direct-from-git-or-url', 'supply-chain/install-script', 'supply-chain/similar-name']);
+    assert.deepEqual(r.meta.nichtAnwendbar.map((x) => x.id), ['project/workflow-from-fork', 'project/new-script-in-root', 'autostart/git-hooks', 'autostart/build-wrapper', 'autostart/native-build', 'supply-chain/lock-without-manifest', 'supply-chain/source-changed', 'supply-chain/direct-from-git-or-url', 'supply-chain/install-script', 'supply-chain/similar-name']);
     assert.ok(r.meta.hinweise.some((h) => /node_modules/.test(h)));
     assert.match(toConsole(r, { farben: false }), /not applicable in a scan: project\/workflow-from-fork/);
     assert.match(toMarkdown(r), /Not applicable in a scan/);

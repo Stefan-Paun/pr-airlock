@@ -1,0 +1,13 @@
+{
+  "kennung": "workspace-task-von-hand",
+  "art": "gut",
+  "warum": "Ein Build-Task, den man selbst startet.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": "app.code-workspace",
+      "status": "modified",
+      "diff": "1.diff"
+    }
+  ]
+}

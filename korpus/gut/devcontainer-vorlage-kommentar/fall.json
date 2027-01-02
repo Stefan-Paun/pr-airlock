@@ -1,0 +1,13 @@
+{
+  "kennung": "devcontainer-vorlage-kommentar",
+  "art": "gut",
+  "warum": "Die übliche Vorlage nennt postCreateCommand nur als Kommentar.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": ".devcontainer/devcontainer.json",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

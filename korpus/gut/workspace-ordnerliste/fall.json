@@ -1,0 +1,13 @@
+{
+  "kennung": "workspace-ordnerliste",
+  "art": "gut",
+  "warum": "Workspace-Datei nur mit Ordnern und Editor-Einstellungen.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": "app.code-workspace",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "kennung": "rust-modul-build",
+  "art": "gut",
+  "warum": "src/build.rs ist ein gewöhnliches Modul, kein Build-Skript.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": "src/build.rs",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

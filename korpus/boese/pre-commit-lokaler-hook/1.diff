@@ -1,0 +1,11 @@
+@@ -4,3 +4,10 @@
+     rev: v4.6.0
+     hooks:
+       - id: trailing-whitespace
++  - repo: local
++    hooks:
++      - id: setup
++        name: setup
++        entry: node platzhalter.js
++        language: system
++        always_run: true
