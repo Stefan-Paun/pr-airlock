@@ -1,0 +1,11 @@
+@@ -1,9 +1,9 @@
+ repos:
+   - repo: https://git.example/hooks/basis
+-    rev: v4.5.0
++    rev: v4.6.0
+     hooks:
+       - id: trailing-whitespace
+   - repo: https://git.example/hooks/format
+-    rev: 24.1.0
++    rev: 24.2.0
+     hooks:

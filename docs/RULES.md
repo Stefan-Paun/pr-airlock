@@ -91,7 +91,9 @@ Files of 256 KB or more are loaded a second time, up to 2 MB each and at most 40
 
 ## Autostart (`autostart/*`)
 
-No rule of their own yet: `.envrc` (direnv), git hook folders such as `.husky/` and `.githooks/`, and `script-shell` or `node-options` in an `.npmrc`. Padding, known markers and downloads into a shell are reported there like in every other file. Read changes to them yourself.
+No rule of their own yet: `script-shell` or `node-options` in an `.npmrc`. Padding, known markers and downloads into a shell are reported there like in every other file. Read changes to them yourself.
+
+The rules from `autostart/devcontainer` on to `autostart/git-hooks` do not judge whether a command is harmless. They show that something will start by itself, and when. A file that is renamed or copied to one of these names is reported as a whole, and so is one without a diff.
 
 ### `autostart/vscode-task`
 
@@ -133,6 +135,20 @@ The rule compares what the diff shows of the file before and after the PR. Not c
 ### `autostart/code-workspace`
 
 **Warn.** A `*.code-workspace` file with a task that has `runOn: folderOpen`, or with the setting `task.allowAutomaticTasks: "on"`. These files hold the same blocks as `.vscode/tasks.json` and `settings.json`. A changed command of such a task counts too, as long as the diff shows the command and `runOn` together. A list of folders, other settings and tasks that someone starts by hand are not reported.
+
+### `autostart/direnv`
+
+**Warn.** A new or changed `.envrc` in any folder. direnv runs it as a shell script whenever someone enters the folder in a terminal. It asks for `direnv allow` after every change, so read the file before you answer.
+
+### `autostart/git-hooks`
+
+**Warn, only for changes (not in `scan`).**
+
+- A new or changed file under `.husky/` or `.githooks/`, except `.gitignore`, `.md` and `.txt`.
+- New or changed lines in `lefthook.yml` (also `.yaml`, `.toml`, `.json`, with a leading dot or `-local`), except comments.
+- In `.pre-commit-config.yaml`: a new `repo` as the source of hooks, a new or changed hook under `repo: local`, and a new or changed `entry` of any hook. A new `rev` alone, another hook from a source that was already there, and the file filters or the name of a local hook are not reported. Addresses appear without user name and password.
+
+Not covered: a change to a local pre-commit hook other than its `entry`, when `repo: local` is not in the diff. Scripts that a hook calls elsewhere are not followed.
 
 ### `autostart/npm-lifecycle`
 

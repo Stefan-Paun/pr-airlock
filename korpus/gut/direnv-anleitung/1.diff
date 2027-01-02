@@ -1,0 +1,4 @@
+@@ -3,2 +3,3 @@
+ ## Setup
++Copy `.envrc.example` to `.envrc` and run `direnv allow`.
+ 

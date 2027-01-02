@@ -1,0 +1,18 @@
+{
+  "kennung": "direnv-neu",
+  "art": "boese",
+  "warum": "direnv führt .envrc beim Betreten des Ordners als Shell-Skript aus.",
+  "erwartet": [
+    {
+      "regel": "autostart/direnv",
+      "stufe": "warn"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": ".envrc",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

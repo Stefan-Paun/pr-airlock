@@ -94,3 +94,66 @@ test('code-workspace: eine präparierte Datei mit sehr vielen Tasks bremst nicht
   const tief = '{"b":{"runOn":"folderOpen"},"c":'.repeat(25000);
   await einer('code-workspace', { viele: neu('a.code-workspace', viele), tief: neu('a.code-workspace', tief) });
 });
+
+test('direnv: jede neue oder geänderte .envrc, in jedem Ordner und auch im Scan', async () => {
+  const b = await einer('direnv', {
+    neu: neu('.envrc', '\nexport A=1'), geaendert: eintrag('api/.envrc', ['-a', '+b']), nurWeg: eintrag('.envrc', [' a', '-b']), ohneDiff: eintrag('.envrc', null, { status: 'added' }),
+  });
+  assert.match(b.neu.warum, /every time someone enters this folder/);
+  assert.equal(b.neu.auszug, 'export A=1');
+  await einer('direnv', { scan: neu('.envrc', 'a') }, 'warn', { kontext: { scan: true } });
+  await still('direnv', {
+    vorlage: neu('.envrc.example', 'a'), anleitung: neu('docs/envrc.md', '.envrc'), weg: eintrag('.envrc', ['-a'], { status: 'removed' }),
+    verschoben: eintrag('b/.envrc', null, { status: 'renamed', previous_filename: 'a/.envrc', additions: 0, changes: 0 }),
+  });
+});
+
+const PC = '.pre-commit-config.yaml';
+
+test('git-hooks: Hook-Ordner und lefthook', async () => {
+  const b = await einer('git-hooks', {
+    husky: neu('.husky/pre-commit', '#!/bin/sh\nnpm test'),
+    unterordner: eintrag('web/.githooks/tools/a.sh', ['-a', '+b']),
+    umbenannt: eintrag('.husky/pre-push', null, { status: 'renamed', previous_filename: '.husky/alt', additions: 0, changes: 0 }),
+    hervorgeholt: eintrag('.husky/pre-push', null, { status: 'renamed', previous_filename: '.husky/ablage/pre-push', additions: 0, changes: 0 }),
+    nurModus: eintrag('.githooks/post-checkout', null, { additions: 0, changes: 0 }),
+    lefthook: eintrag('lefthook.yml', [' pre-commit:', '   commands:', '-    a: { run: eins }', '+    a: { run: zwei }']),
+    lefthookPunkt: neu('.lefthook-local.toml', '[a]\nrun = "x"'),
+  });
+  assert.equal(b.husky.auszug, 'npm test');
+  assert.match(b.lefthook.auszug, /zwei/);
+  const alltag = {
+    doku: neu('.husky/README.md', 'a'), ignore: neu('.husky/.gitignore', '_'), kommentar: eintrag('lefthook.yml', ['-# alt', '+# neu', ' a: b']),
+    eingerueckt: eintrag('lefthook.yml', ['-run: a', '+  run: a']), andererName: neu('husky/a.js', 'a'),
+  };
+  await still('git-hooks', alltag);
+  await still('git-hooks', { scan: neu('.husky/pre-commit', 'npm test'), scanPc: neu(PC, '- repo: local') }, { kontext: { scan: true } });
+});
+
+test('git-hooks: pre-commit meldet neue Quellen und eigene Befehle', async () => {
+  const geheim = ['nutzer', 'geheim'].join(':');
+  const b = await einer('git-hooks', {
+    quelle: eintrag(PC, [' repos:', `+  - repo: https://${geheim}@git.example/a/b.git?x=${geheim}`, '+    rev: v1']),
+    getauscht: eintrag(PC, ['-  - repo: https://git.example/a/b', '+  - repo: https://git.example/c/b', '     rev: v1']),
+    scp: eintrag(PC, [`+  - repo: ${geheim}@git.example:a/b.git`]),
+    lokal: eintrag(PC, ['   - repo: local', '     hooks:', '       - id: a', '-        entry: eins', '+        entry: zwei']),
+    lokaleAbhaengigkeit: eintrag(PC, ['   - repo: local', '     hooks:', '       - id: a', "+        additional_dependencies: ['x']"]),
+    ueberschrieben: eintrag(PC, ['       - id: a', '+        entry: zwei']),
+    folgezeile: eintrag(PC, ['         entry: >-', '-          eins', '+          zwei']),
+    klammern: neu(PC, 'repos: [{repo: local, hooks: [{id: a, name: a, entry: b, language: system}]}]'),
+    klammerNachFilter: eintrag(PC, ['   - repo: local', '     hooks:', '       - id: a', '         exclude: x', '+      - {id: b, entry: c}']),
+    wagenruecklauf: eintrag(PC, ['   - repo: local', '+  # Kommentar\r        entry: zwei']),
+  });
+  assert.deepEqual(b.quelle.details, ['New source of hooks: https://git.example/a/b']);
+  assert.deepEqual(b.scp.details, ['New source of hooks: git.example:a/b.git']);
+  assert.ok(!JSON.stringify(b).includes('geheim'));
+  assert.deepEqual(b.lokal.details, ['Hook command: entry: zwei']);
+  await still('git-hooks', {
+    version: eintrag(PC, ['   - repo: https://git.example/a', '-    rev: v1', '+    rev: v2', '     hooks:']),
+    hookDazu: eintrag(PC, ['   - repo: https://git.example/a', '     hooks:', '       - id: a', "+        args: ['--fix']", '+      - id: b']),
+    eingebaut: eintrag(PC, ['+  - repo: meta', '+    hooks:', '+      - id: check-hooks-apply']),
+    schreibweise: eintrag(PC, ['-  - repo: https://git.example/a', '+  - repo: "https://git.example/a.git"']),
+    filter: eintrag(PC, ['   - repo: local', '     hooks:', '       - id: a', '         entry: x', '+        exclude: |', '+          (?x)^(a|b)$']),
+    kommentar: eintrag(PC, ['   - repo: local', '+    # entry: x']),
+  });
+});

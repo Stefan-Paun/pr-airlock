@@ -103,6 +103,8 @@ It recognises attacks mainly by their *shape* and additionally by known markers.
 | [`autostart/agent-config`](docs/RULES.md#autostartagent-config) | warn | hooks, MCP servers and commands that an AI coding agent starts by itself |
 | [`autostart/devcontainer`](docs/RULES.md#autostartdevcontainer) | warn | commands that a dev container runs by itself, above all `initializeCommand`, which runs on your own machine |
 | [`autostart/code-workspace`](docs/RULES.md#autostartcode-workspace) | warn | a VS Code workspace file with a task that runs when it is opened |
+| [`autostart/direnv`](docs/RULES.md#autostartdirenv) | warn | a new or changed `.envrc`, which direnv runs as a shell script |
+| [`autostart/git-hooks`](docs/RULES.md#autostartgit-hooks) | warn | new or changed git hooks (`.husky/`, `.githooks/`, lefthook), a new source or command for pre-commit |
 | [`autostart/npm-lifecycle`](docs/RULES.md#autostartnpm-lifecycle) | block, warn | new or changed install scripts in `package.json` |
 | [`autostart/pipe-to-shell`](docs/RULES.md#autostartpipe-to-shell) | warn, info | a download that goes straight into a shell |
 | [`project/workflow-pwn-request`](docs/RULES.md#projectworkflow-pwn-request) | block, warn | a `pull_request_target` workflow that checks out the PR's code |
@@ -154,7 +156,7 @@ Limits: five JavaScript and TypeScript projects. Among the 9,074 changed files `
 
 - It does not run, install or really understand the PR's code. A payload split across many short lines without padding would need a different detector.
 - It does not read every file type. Code files are read even when GitHub leaves out their diff; other types without a diff (`.go`, `.css`, `Makefile`, `.exe`, …) only get a note in the report, which does not change the exit code. [Details](docs/RULES.md#checkincomplete).
-- It does not know every file that starts something by itself: direnv and git hooks have [no rule of their own yet](docs/RULES.md#autostart-autostart).
+- It does not know every file that starts something by itself; `script-shell` and `node-options` in an `.npmrc`, for example, have [no rule of their own yet](docs/RULES.md#autostart-autostart).
 - It is not a replacement for scanning your own machine or organisation after an infection; see [wormward](https://github.com/0fatihyildiz/wormward) and the [OpenSourceMalware dossier](https://github.com/OpenSourceMalware/PolinRider) for that.
 
 ## Background
