@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pruefeDateien } from '../lib/regeln/index.mjs';
+import { ladeKonfig } from '../lib/konfig/schema.mjs';
 
 /** Diff aus Zeilen mit Vorzeichen (' ', '+', '-'); `ab` ist die erste Zeile. */
 const diff = (zeilen, ab = 1) => [`@@ -${ab},9 +${ab},9 @@`, ...zeilen].join('\n');
@@ -156,4 +157,66 @@ test('git-hooks: pre-commit meldet neue Quellen und eigene Befehle', async () =>
     filter: eintrag(PC, ['   - repo: local', '     hooks:', '       - id: a', '         entry: x', '+        exclude: |', '+          (?x)^(a|b)$']),
     kommentar: eintrag(PC, ['   - repo: local', '+    # entry: x']),
   });
+});
+
+const GRADLE = 'gradle/wrapper/gradle-wrapper.properties';
+const MAVEN = '.mvn/wrapper/maven-wrapper.properties';
+const url = (host, v = '8.9', k = 'distributionUrl') => `${k}=https\\://${host}/distributions/gradle-${v}-bin.zip`;
+
+test('build-wrapper: anderer Host, entfernte Prüfsumme, geänderte jar', async () => {
+  const geheim = ['nutzer', 'geheim'].join(':');
+  const b = await einer('build-wrapper', {
+    host: eintrag(GRADLE, [`-${url('a.example')}`, `+${url(`${geheim}@b.example`)}`]),
+    summe: eintrag(GRADLE, [` ${url('a.example')}`, '-distributionSha256Sum=aa']),
+    summeKommentar: eintrag(GRADLE, ['-distributionSha256Sum=aa', '+#distributionSha256Sum=aa']),
+    summeLeer: eintrag(GRADLE, ['-distributionSha256Sum=aa', '+distributionSha256Sum=']),
+    ohneTls: eintrag(GRADLE, ['-distributionUrl=https://a.example/x.zip', '+distributionUrl=http://a.example/x.zip']),
+    besitzer: eintrag(MAVEN, ['-wrapperUrl=https://github.com/a/b/x.jar', '+wrapperUrl=https://github.com/c/b/x.jar']),
+    neueDatei: neu(`sub/${GRADLE}`, url('a.example')),
+    keineAdresse: eintrag(GRADLE, [`-${url('a.example')}`, '+distributionUrl=x.zip']),
+    escape: eintrag(GRADLE, [`-${url('a.example')}`, String.raw`+distribution\u0055rl : https://b.example/x.zip`]),
+    fortsetzung: eintrag(GRADLE, [`-${url('a.example')}`, '+distributionUrl=https://\\', '+  b.example/x.zip']),
+    letzterGilt: eintrag(GRADLE, [` ${url('a.example')}`, `+${url('b.example')}`]),
+    wagenruecklauf: eintrag(GRADLE, [`-${url('a.example')}`, `+#\r${url('b.example')}`]),
+    jar: eintrag('gradle/wrapper/gradle-wrapper.jar', null, { additions: 0 }),
+    jarNeu: eintrag('.mvn/wrapper/maven-wrapper.jar', null, { status: 'added' }),
+    ohneDiff: eintrag(GRADLE, null),
+  });
+  assert.deepEqual(b.host.details, ['distributionUrl: now from b.example, before from a.example']);
+  assert.ok(!JSON.stringify(b).includes('geheim'));
+  assert.deepEqual(b.summe.details, ['distributionSha256Sum: the checksum was removed']);
+  assert.match(b.jar.warum, /wrapper jar/);
+});
+
+test('build-wrapper: Alltag bleibt still', async () => {
+  const alltag = {
+    update: eintrag(GRADLE, [`-${url('a.example')}`, '-distributionSha256Sum=aa', `+${url('a.example', '8.10')}`, '+distributionSha256Sum=bb']),
+    summeDazu: eintrag(GRADLE, [` ${url('a.example')}`, '+distributionSha256Sum=aa']),
+    option: eintrag(MAVEN, ['+networkTimeout=1']),
+    offiziell: neu(GRADLE, url('services.gradle.org')),
+    masken: eintrag(GRADLE, [`-${url('a.example')}`, `+${url('a.example').replace('\\', '')}`]),
+    andereDatei: neu('gradle.properties', url('a.example')),
+    jarVerschoben: eintrag('b/gradle/wrapper/gradle-wrapper.jar', null, { status: 'renamed', previous_filename: 'gradle/wrapper/gradle-wrapper.jar', additions: 0, changes: 0 }),
+  };
+  await still('build-wrapper', alltag);
+  await still('build-wrapper', { scan: neu(GRADLE, url('a.example')), jar: eintrag('gradle/wrapper/gradle-wrapper.jar', null, { status: 'added' }) }, { kontext: { scan: true } });
+});
+
+test('native-build: nur neu hinzugefügte binding.gyp und build.rs, als info', async () => {
+  const b = await einer('native-build', {
+    gyp: neu('binding.gyp', '{}'), gypTief: neu('packages/a/binding.gyp', '{}'), rust: neu('crates/a/build.rs', 'fn main() {}'),
+    umbenannt: eintrag('build.rs', null, { status: 'renamed', previous_filename: 'docs/beispiel.rs', additions: 0, changes: 0 }),
+  }, 'info');
+  assert.match(b.gyp.warum, /node-gyp/); assert.match(b.rust.warum, /Cargo/);
+  await still('native-build', {
+    geaendert: eintrag('binding.gyp', ['-a', '+b']), rustGeaendert: eintrag('build.rs', ['-a', '+b']), modul: neu('src/build.rs', 'a'), andererName: neu('prebuild.rs', 'a'),
+    verschoben: eintrag('b/build.rs', null, { status: 'renamed', previous_filename: 'a/build.rs', additions: 0, changes: 0 }), weg: eintrag('build.rs', ['-a'], { status: 'removed' }),
+  });
+  await still('native-build', { scan: neu('build.rs', 'a') }, { kontext: { scan: true } });
+});
+
+test('Die neuen Regeln lassen sich in .schleuse.json einstellen, und keine ist geschützt', () => {
+  for (const r of ['devcontainer', 'code-workspace', 'direnv', 'git-hooks', 'build-wrapper', 'native-build']) {
+    assert.equal(ladeKonfig(JSON.stringify({ version: 1, rules: { [`autostart/${r}`]: 'off' } })).konfig?.regeln[`autostart/${r}`], 'off', r);
+  }
 });

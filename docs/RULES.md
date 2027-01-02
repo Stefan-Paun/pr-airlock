@@ -93,7 +93,7 @@ Files of 256 KB or more are loaded a second time, up to 2 MB each and at most 40
 
 No rule of their own yet: `script-shell` or `node-options` in an `.npmrc`. Padding, known markers and downloads into a shell are reported there like in every other file. Read changes to them yourself.
 
-The rules from `autostart/devcontainer` on to `autostart/git-hooks` do not judge whether a command is harmless. They show that something will start by itself, and when. A file that is renamed or copied to one of these names is reported as a whole, and so is one without a diff.
+The rules from `autostart/devcontainer` on to `autostart/native-build` do not judge whether a command is harmless. They show that something will start by itself, and when. A file that is renamed or copied to one of these names is reported as a whole, and so is one without a diff.
 
 ### `autostart/vscode-task`
 
@@ -149,6 +149,19 @@ The rule compares what the diff shows of the file before and after the PR. Not c
 - In `.pre-commit-config.yaml`: a new `repo` as the source of hooks, a new or changed hook under `repo: local`, and a new or changed `entry` of any hook. A new `rev` alone, another hook from a source that was already there, and the file filters or the name of a local hook are not reported. Addresses appear without user name and password.
 
 Not covered: a change to a local pre-commit hook other than its `entry`, when `repo: local` is not in the diff. Scripts that a hook calls elsewhere are not followed.
+
+### `autostart/build-wrapper`
+
+**Warn, only for changes (not in `scan`).** `gradlew` and `mvnw` download a build tool and run it. In `gradle/wrapper/gradle-wrapper.properties` and `.mvn/wrapper/maven-wrapper.properties` the rule reports
+
+- a `distributionUrl` or `wrapperUrl` on another host than before, or on plain `http`. On hosts such as GitHub, where many people publish, another owner or repository counts too. In a new file, everything except the official servers of Gradle and Maven counts;
+- a removed `distributionSha256Sum` or `wrapperSha256Sum`.
+
+A new or changed `gradle-wrapper.jar` or `maven-wrapper.jar` is always reported, because nobody can read it in a diff. Gradle publishes the [checksums of its wrapper jars](https://gradle.org/release-checksums/). An update on the same host with a new checksum is not reported. Only the host is shown, never the full address.
+
+### `autostart/native-build`
+
+**Info, only for changes (not in `scan`).** A newly added `binding.gyp`, with which npm runs `node-gyp` at every install even if `package.json` has no install script, or a newly added `build.rs`, which Cargo compiles and runs before the build. `src/build.rs` is an ordinary module and is not reported. Later changes to these files are not reported either.
 
 ### `autostart/npm-lifecycle`
 

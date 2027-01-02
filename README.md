@@ -105,6 +105,8 @@ It recognises attacks mainly by their *shape* and additionally by known markers.
 | [`autostart/code-workspace`](docs/RULES.md#autostartcode-workspace) | warn | a VS Code workspace file with a task that runs when it is opened |
 | [`autostart/direnv`](docs/RULES.md#autostartdirenv) | warn | a new or changed `.envrc`, which direnv runs as a shell script |
 | [`autostart/git-hooks`](docs/RULES.md#autostartgit-hooks) | warn | new or changed git hooks (`.husky/`, `.githooks/`, lefthook), a new source or command for pre-commit |
+| [`autostart/build-wrapper`](docs/RULES.md#autostartbuild-wrapper) | warn | a Gradle or Maven wrapper that downloads from elsewhere, loses its checksum or gets another jar |
+| [`autostart/native-build`](docs/RULES.md#autostartnative-build) | info | a new `binding.gyp` or `build.rs`, which npm or Cargo runs by itself |
 | [`autostart/npm-lifecycle`](docs/RULES.md#autostartnpm-lifecycle) | block, warn | new or changed install scripts in `package.json` |
 | [`autostart/pipe-to-shell`](docs/RULES.md#autostartpipe-to-shell) | warn, info | a download that goes straight into a shell |
 | [`project/workflow-pwn-request`](docs/RULES.md#projectworkflow-pwn-request) | block, warn | a `pull_request_target` workflow that checks out the PR's code |

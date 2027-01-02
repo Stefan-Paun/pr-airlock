@@ -1,0 +1,18 @@
+{
+  "kennung": "gradle-wrapper-fremder-host",
+  "art": "boese",
+  "warum": "Der Wrapper lädt Gradle von einem anderen Host, und die Prüfsumme ist weg.",
+  "erwartet": [
+    {
+      "regel": "autostart/build-wrapper",
+      "stufe": "warn"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "gradle/wrapper/gradle-wrapper.properties",
+      "status": "modified",
+      "diff": "1.diff"
+    }
+  ]
+}

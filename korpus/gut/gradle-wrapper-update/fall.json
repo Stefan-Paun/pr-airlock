@@ -1,0 +1,13 @@
+{
+  "kennung": "gradle-wrapper-update",
+  "art": "gut",
+  "warum": "Gradle-Update auf demselben Host mit neuer Prüfsumme.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": "gradle/wrapper/gradle-wrapper.properties",
+      "status": "modified",
+      "diff": "1.diff"
+    }
+  ]
+}
