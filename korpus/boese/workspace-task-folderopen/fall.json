@@ -1,0 +1,18 @@
+{
+  "kennung": "workspace-task-folderopen",
+  "art": "boese",
+  "warum": "Workspace-Datei mit einem Task, der beim Öffnen startet; der Ort neben .vscode/ fällt leicht durch.",
+  "erwartet": [
+    {
+      "regel": "autostart/code-workspace",
+      "stufe": "warn"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": "app.code-workspace",
+      "status": "added",
+      "diff": "1.diff"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "kennung": "devcontainer-initialize",
+  "art": "boese",
+  "warum": "initializeCommand läuft beim Öffnen auf dem eigenen Rechner, nicht im Container.",
+  "erwartet": [
+    {
+      "regel": "autostart/devcontainer",
+      "stufe": "warn"
+    }
+  ],
+  "dateien": [
+    {
+      "pfad": ".devcontainer/devcontainer.json",
+      "status": "modified",
+      "diff": "1.diff"
+    }
+  ]
+}

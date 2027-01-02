@@ -1,0 +1,13 @@
+{
+  "kennung": "devcontainer-image",
+  "art": "gut",
+  "warum": "Nur das Image des Dev-Containers wird angehoben, der Befehl daneben bleibt gleich.",
+  "erwartet": [],
+  "dateien": [
+    {
+      "pfad": ".devcontainer/devcontainer.json",
+      "status": "modified",
+      "diff": "1.diff"
+    }
+  ]
+}

@@ -91,7 +91,7 @@ Files of 256 KB or more are loaded a second time, up to 2 MB each and at most 40
 
 ## Autostart (`autostart/*`)
 
-No rule of their own yet: commands in `.devcontainer/devcontainer.json`, tasks in a `*.code-workspace` file, `.envrc` (direnv), git hook folders such as `.husky/` and `.githooks/`, and `script-shell` or `node-options` in an `.npmrc`. Padding, known markers and downloads into a shell are reported there like in every other file. Read changes to them yourself.
+No rule of their own yet: `.envrc` (direnv), git hook folders such as `.husky/` and `.githooks/`, and `script-shell` or `node-options` in an `.npmrc`. Padding, known markers and downloads into a shell are reported there like in every other file. Read changes to them yourself.
 
 ### `autostart/vscode-task`
 
@@ -123,6 +123,16 @@ It is only a warning when the single command is a plain watcher (`npx tsc --watc
 - any script under `.claude/hooks/` or `.cursor/hooks/`.
 
 Permissions, servers given only as a URL and entries that were there before are not reported. Both tools have their own trust checks; this rule shows the entry before anyone opens the project. Not covered: hooks in the front matter of skills and agents, scripts that a hook calls elsewhere, other agents.
+
+### `autostart/devcontainer`
+
+**Warn.** A `devcontainer.json` (also `.devcontainer.json` and in subfolders of `.devcontainer/`) with a new or changed `initializeCommand`, `onCreateCommand`, `updateContentCommand`, `postCreateCommand`, `postStartCommand` or `postAttachCommand`. The report says when each one runs. `initializeCommand` comes first and is pointed out, because it runs on your own machine and not in the container. Commands in comments, empty commands, and a changed image, feature or port are not reported.
+
+The rule compares what the diff shows of the file before and after the PR. Not covered: a change inside a long command that spans several lines, when the name of the command is not in the diff.
+
+### `autostart/code-workspace`
+
+**Warn.** A `*.code-workspace` file with a task that has `runOn: folderOpen`, or with the setting `task.allowAutomaticTasks: "on"`. These files hold the same blocks as `.vscode/tasks.json` and `settings.json`. A changed command of such a task counts too, as long as the diff shows the command and `runOn` together. A list of folders, other settings and tasks that someone starts by hand are not reported.
 
 ### `autostart/npm-lifecycle`
 

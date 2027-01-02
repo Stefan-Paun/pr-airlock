@@ -1,0 +1,8 @@
+@@ -0,0 +1,7 @@
++{
++  "name": "app",
++  "image": "mcr.example/node:22",
++  // Use 'postCreateCommand' to run commands after the container is created.
++  // "postCreateCommand": "yarn install",
++  "forwardPorts": [3000]
++}

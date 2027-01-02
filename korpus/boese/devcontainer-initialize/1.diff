@@ -1,0 +1,6 @@
+@@ -1,4 +1,5 @@
+ {
+   "name": "app",
++  "initializeCommand": "node platzhalter.js",
+   "image": "mcr.example/node:22"
+ }

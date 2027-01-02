@@ -1,0 +1,7 @@
+@@ -1,5 +1,5 @@
+ {
+   "name": "app",
+-  "image": "mcr.example/node:20",
++  "image": "mcr.example/node:22",
+   "postCreateCommand": "npm ci"
+ }
